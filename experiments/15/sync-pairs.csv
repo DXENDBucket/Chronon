@@ -1,0 +1,7 @@
+fork,metric,samples,median_prepared_minus_live,prepared_faster
+0,write,100,-908700.0,98
+0,total,100,-915350.0,90
+1,write,100,-681700.0,93
+1,total,100,-642150.0,79
+2,write,100,-688500.0,94
+2,total,100,-783650.0,86

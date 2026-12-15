@@ -1,0 +1,131 @@
+{
+  "base": "2d66bd12bdec333b9e2a913aec031edc75821cfc",
+  "sources": {
+    "experiments/11/Switching.java": "acaf0251100fdc0e64db807c472f5b1ddc77017802d14f319c8a26ab5d7992f0",
+    "experiments/11/Check.java": "12c0de54171ba046e76472ebb3cd013843dcc099c2ee0a86e6e9f40498c3c060",
+    "experiments/13/DeadlineRun.java": "4a7b8ab316fbc027ab37739225fd81a7bab6e38fb1b283af0fa287f5a08a3893",
+    "experiments/13/Oracle.java": "6c82a804e68211ad4467aa6007a3605c61ba8458aa37bc0b6234c86ebad524a6",
+    "experiments/13/Server13.java": "f840062c24cc22e31256058395fa99e34a6fef00efbd6521ff8112b38c741199",
+    "experiments/13/Tick13.java": "ba4027d55c5ca8f5cfdfaaee8e5e401277728056e0ce79bf07e76479c3f47eb8",
+    "experiments/12/results/inputs.json": "29bbf7e7c2acd98451601f4a13b728992409b2b05a7ef5646d21fcb43b341918",
+    "experiments/01/results/snapshot.zip": "46ad78b6afa25d285e5606181af6590e30431d07d1a71de624fc24366af6bbd7",
+    "dist/chronon-neoforge-1.21.1-0.1.0-alpha.5.jar": "97e0a7a7ed84702f6ac14ac122507b6ca51d11bc8f73b851066b57453784f045",
+    "tools/deadlines.py": "f6cf8265b05867d65f10ccff21104c1c3c525650330d1877268982f561927f3a",
+    "tools/lab.py": "79c1734811a0f6aa64281a671e5ded08c4c177384b6b374c7005094939e5da65",
+    "tools/matrix.py": "d502a0640ddc3c22041bf91a6e301a3131541f3ede12277af1f86432930543e3",
+    "tools/wheel.py": "b8c32b9a3e757172f68e86d0856eefc87e2b5161a4df64b8dc689ef6d50ea4ba",
+    "experiments/13/Wheel.java": "b213f053c203764eaf62b25bb03a8c9308ab9236c6ea8a514670a4ac407b49c5",
+    "experiments/13/results/manifest.json": "969b586e63aa1f2e76318c3333414308734e20ff3eb84588571cf65b3e88e9b5",
+    "experiments/14/LayoutRun.java": "80b6db4c3b938a4a17afb7651831d5cf9f1a9b969085d0bb5ef524d647bda1e0",
+    "tools/layout.py": "4726848cc2195aba123a2b744b5cc81495f0d5681043d4c69841e1abe47e628a",
+    "experiments/13/results/reference.csv.gz": "d56e9627e2b15104748655af2b3538a9c954c9c1ecf1854583315b518e5dabd9",
+    "tools/saves.py": "38e7071a94a8b72122fd1cbb6b64fec4095a693836632d93f46cc04522cdde28",
+    "experiments/15/Clocks.java": "4c018945a51245a2957a4d4e492be060a4dda0c5e2a5a2a7791567297c290622",
+    "experiments/15/Save15.java": "73b1f424166f750bee3cdfe3410388508c4590f6eb6743e2e94f489599b1bfec",
+    "experiments/14/ticks/manifest.json": "dbeb08b1dcb9ae034057b40b0d9e5f691602f43c3268020f2b3cb4cfcee31aa0"
+  },
+  "classes": {
+    "research/deadlines/Check.class": "3b9710c078a6dc99a03f64e9fe254e5e96ea40d0aaa12f6e6c29d4536d115be0",
+    "research/deadlines/DeadlineRun.class": "59ffc7ccfc98af55dd9f9271e5e141b7bb6b1d668034240248f33f5f485db012",
+    "research/deadlines/LayoutRun.class": "b6806ff3258713bdfb0d587c2a0d5a65410301255292b1b824f0dbba54eddf6b",
+    "research/deadlines/mixin/DataClock.class": "77a93f0729b88c4375d2feb582d0481e2c7bfad38c3effe9d54c78fa1e0fda53",
+    "research/deadlines/mixin/LevelClock.class": "4045e27ed5e8a98cd9d602890d1154a333ca27ea268fe0ba29059be65682ad4c",
+    "research/deadlines/mixin/MapClock.class": "517b3f2cb3565fe76b2666679819b0ae55db58e025b3195deb98c090aebfafbe",
+    "research/deadlines/mixin/PlayersClock.class": "cac4f165b957d815934e9bd10c316d6a2323e62361b5cd0dee0b43dab1c8a9ee",
+    "research/deadlines/mixin/SaveClock.class": "c996ed9865acac9827bee6fa1ba3df029ae573f02f9f0d6893171e6ce265542b",
+    "research/deadlines/mixin/SerializeClock.class": "80e4d9d5358b3b475ab26a8061eed6cdfccfaf3516172a6b852fb8fd88ee1319",
+    "research/deadlines/mixin/StorageClock.class": "19b255021b6ea0f9985fc68a34b2f56e20689a4da91b604c4d16c167dd8f7f25",
+    "research/deadlines/mixin/SubmitClock.class": "dc3e0e527d961234af3ad20469e3aee113911a434e858776a857802e20d09139",
+    "research/deadlines/mixin/Tick13.class": "6203df8c89f727141c5af09fc6797253f4d71f15897cd6dc3ccfe5b27954ebff",
+    "research/deadlines/Oracle.class": "a8756baa1a66b63385b5fae63639f09bed56e4d8c3cd9d7ec7eddbe7cd38c7e4",
+    "research/deadlines/Save15$Event.class": "604b1685ecd861e13605607146cd5359e06f7eea76ffc1156206d041b15e903e",
+    "research/deadlines/Save15$Write.class": "ee7ec3347c7b96a3647d9a7c224eb95b488bf9bd68c2bbbbc2743e9db193e362",
+    "research/deadlines/Save15.class": "23588e51a1a135419729a0e867f0bbefc05adeafc095e82a81f6d63f23a525fc",
+    "research/deadlines/Server13.class": "fc202d365b4b9f18a7a1909500775a4bb97f393d5b0fa07fdd62707516738864",
+    "research/deadlines/Switching$Frame.class": "058e879bbf482bf1f92ce783d24ab372c98b1cc5c3f67e5e4a4383159de8e4a6",
+    "research/deadlines/Switching$Policy.class": "04e3f172c1479d396f2289cfcdf93f18df12204248d1f4f861083b40ba6ce759",
+    "research/deadlines/Switching.class": "175838961c2ef04f75c9d0fbf1116bbbd09d445882d85bd1dc59f0cf175d4477",
+    "research/deadlines/Wheel.class": "170160a7c3f2dc2962037ac2104555604f8a4021482ab0e001ea82ef7604fcc8"
+  },
+  "probe": "64baed74922dbd37bb6fd06f9ef68e36974088ef80f57107eeff22d919e7e2da",
+  "flags": [
+    "-Xms512m",
+    "-Xmx1536m",
+    "-XX:+UseG1GC",
+    "-Dfile.encoding=UTF-8"
+  ],
+  "properties": "level-type=minecraft\\:flat\nlevel-seed=1002026\ngenerate-structures=false\nserver-ip=127.0.0.1\nserver-port=0\nenable-status=false\nenable-query=false\nenable-rcon=false\nwhite-list=true\nview-distance=6\nsimulation-distance=6\nspawn-animals=false\nspawn-monsters=false\nspawn-npcs=false\ndifficulty=peaceful\n",
+  "java": "java version \"21.0.9\" 2025-10-21 LTS\nJava(TM) SE Runtime Environment (build 21.0.9+7-LTS-338)\nJava HotSpot(TM) 64-Bit Server VM (build 21.0.9+7-LTS-338, mixed mode, sharing)\n",
+  "logical": 16,
+  "order": [
+    0,
+    3,
+    4,
+    1,
+    2,
+    5
+  ],
+  "hardware": [
+    "Intel(R) Core(TM) Ultra 7 255H",
+    "16193752",
+    "10.0.26300.0"
+  ],
+  "checks": {
+    "0": {
+      "init_bytes": 20929720,
+      "reload_game_time": 44257,
+      "checked_barrels": 36,
+      "level_sha256": "40a8938eb0b60764d4e6c5c67764e0a88e62a53009489976fa8b2207eebfde7d"
+    },
+    "3": {
+      "init_bytes": 20929912,
+      "reload_game_time": 44257,
+      "checked_barrels": 36,
+      "level_sha256": "a9949fe21b14d4b9ad8a85a7d94ebeec73a407b97f07d747c34d5d4aff713b9a"
+    },
+    "4": {
+      "init_bytes": 20929672,
+      "reload_game_time": 44257,
+      "checked_barrels": 36,
+      "level_sha256": "f1c31ba9c419574b52bc4f45c001118bff67882c27500d2f11ed3e4bd327448e"
+    },
+    "1": {
+      "init_bytes": 20930616,
+      "reload_game_time": 44257,
+      "checked_barrels": 36,
+      "level_sha256": "4622513d3aad989a8ab2eca92f7c47b6f968b557c081dc05a294150358592f96"
+    },
+    "2": {
+      "init_bytes": 20929792,
+      "reload_game_time": 44257,
+      "checked_barrels": 36,
+      "level_sha256": "e30eb7f71c838627bed9fd36e48408522534de6d0472815f3e0c40cb2a4f064f"
+    },
+    "5": {
+      "init_bytes": 20929872,
+      "reload_game_time": 44257,
+      "checked_barrels": 36,
+      "level_sha256": "8eb563447500e63c9a2402b63574623a746507bb94cd5e9c8fb2be629ae8ffcb"
+    }
+  },
+  "files": {
+    "events0.csv": "aa5be28a9cba1da7af8699bf0912ef75b44c41b6029565dcdd23387e043f1d53",
+    "events1.csv": "d97a795961834dd66140d089b6bbf1123dcf015f340ba2a63771ac486e0b8afc",
+    "events2.csv": "742a6651882deca01f8f54dc27a4c4cf8db40e5ad3f4ccac03994b9611340003",
+    "events3.csv": "3d02e4ee323600225cf596c20dfcd603eb84183a09a1d8dbcc255a77536b1f8b",
+    "events4.csv": "1a3a04834b618b9b9422ae55ffa2ba323fca40c3098357251148ecc920a210f5",
+    "events5.csv": "b3fd004b0148c540559e08dc6cb2b3d41ff7ebda685ff81cb91fac15116b9778",
+    "server0.csv.gz": "9bc9f9bfbd69be737617906a4438671b785a09ab72712abd1529506fe9a0cc6d",
+    "server1.csv.gz": "da8877735ccd7e099899057f5b30a2705e527664f0411791f26bb594f433e8f5",
+    "server2.csv.gz": "f05f03877528bab40eecd7c2c6c00702e7b616da865519129d88bd9ddcbb4fac",
+    "server3.csv.gz": "1cb5bb7f4107cfa7064e0e6e49b2da81d3c161708f8c9a5a95f48fa1f38f5d56",
+    "server4.csv.gz": "83f261052e62a4587ca1fe20c2f4c97bfcaaa66e73c5edb3149bbc692122fe68",
+    "server5.csv.gz": "63b365d84e82178935874ec91ea4c7fabbf019636acc492a8ffa351bedda9146",
+    "writes0.csv": "fb5d01fefc810a5d50a4c5b73d78bce4f15c5a962e5e70129b3bdcc31831010a",
+    "writes1.csv": "3ab48e413a0b8b723fb57ca35dd8047f3c6d9106e9ab76cad4655480ecb35ee7",
+    "writes2.csv": "07d703f8d0dd41bdf3dc4c2f469838198dd19870b7a5c72c267700330618c918",
+    "writes3.csv": "21fabb980a719d3cdfee190eb339e831109f08087fc366b2d15f04cba02c2e4b",
+    "writes4.csv": "eb4657f012b7b4ebb795b58841f98ef60abd0fbbec39b913689c9d64d80262cd",
+    "writes5.csv": "63af2de3e51d25614198059aa2f11059dc729fce9a2b46dc33755368489f8744"
+  }
+}

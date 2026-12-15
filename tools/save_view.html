@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chronon 15 · 自动保存的耗时</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f4ed;color:#173638;font:15px/1.6 system-ui,sans-serif}
+main{max-width:1080px;margin:auto;padding:26px 4vw}header,nav,.row{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+small,a{color:#006451}small{font-weight:750;letter-spacing:.14em}
+h1{font-size:clamp(24px,4vw,34px);margin:6px 0}h2{font-size:18px;margin:0}
+section{background:white;border-radius:14px;padding:18px;margin:17px 0}p{margin:6px 0 12px}
+select,button{color:inherit;border:1px solid #bdcdc6;border-radius:6px;background:white;font:inherit;padding:5px 9px;cursor:pointer}
+label,footer,.note{font-size:14px;color:#496461}#bars{overflow:auto}
+#legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;margin:10px 0}
+i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px}
+button{display:grid;grid-template-columns:94px 1fr 86px;gap:12px;align-items:center;width:100%;min-width:540px;margin:4px 0;text-align:right;font-variant-numeric:tabular-nums;border:1px solid transparent}
+button[aria-pressed=true]{border-color:#26786e;background:#f1f6f3}button:hover{border-color:#739f96}
+.track{display:flex;height:21px;background:#f4f5f3;border-radius:3px;overflow:hidden}
+#desc{padding:10px 14px;background:#e6f1ed;border-radius:8px;margin:14px 0}
+#detail{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:12px 0}
+#detail div{padding:8px 12px;border-left:3px solid #589d91;background:#f6f8f5}
+strong{display:block;font-size:19px}#io{font-variant-numeric:tabular-nums}
+</style>
+<main>
+<header><small>CHRONON &nbsp; / &nbsp; EXPERIMENT 15</small><a href="README.md">实验报告</a></header>
+<h1>保存世界时，主线程在做什么？</h1>
+<p>六次 NeoForge 独立服启动 · 10 万台合成机器 · 逐次查看保存过程，单位为毫秒</p>
+<nav>
+<label>对比方式　<select id="mode"><option>同一场景的六个进程</option><option>同一进程的六次保存</option></select></label>
+<label>选择　<select id="group"></select></label>
+<label>范围　<select id="scope"><option>保存调用</option><option>整个服务端刻</option></select></label>
+</nav>
+<section>
+<h2 id="title"></h2>
+<div id="legend"></div>
+<div id="bars"></div>
+<div id="desc"></div>
+<p class="note">点击横条查看明细。第 6,000 刻自然触发，其余五次由实验主动调用。数字 1、3、12 表示这次放置 12 个木桶所覆盖的区块数。两次空白对照没有放置木桶。</p>
+</section>
+<section>
+<h2 id="selected"></h2>
+<div id="detail"></div>
+<p id="io"></p>
+<p class="note">后台工作与主线程并行，未叠加到条形图中。写入完成按 Java 回调计，无法说明物理介质持久化时点。整刻包含放置木桶，排除准备实验所需的主动等待。</p>
+</section>
+<footer><a href="events.csv">逐次明细</a> · <a href="windows.csv">前后各 100 刻</a> · <a href="controls.csv">与实验 14 对比</a></footer>
+</main>
+<script>
+const data=__EVENTS__, $=id=>document.getElementById(id);
+const cases=["natural","early","1","3","12","late"], labels=["自然保存","前置空白","1 区块","3 区块","12 区块","后置空白"];
+const ms=x=>(x/1e6).toFixed(3);
+const name=e=>labels[cases.indexOf(e.case)];
+let chosen=0;
+function select(){
+ const g=$("group");
+ g.replaceChildren();
+ const options=$("mode").selectedIndex?cases.map((_,i)=>"进程 "+i):labels;
+ options.forEach(label=>g.add(new Option(label)));
+ chosen=0;
+ render();
+}
+function render(){
+ const i=$("group").selectedIndex, byFork=$("mode").selectedIndex, full=$("scope").selectedIndex;
+ const rows=data.filter(e=>byFork?e.fork===i:e.case===cases[i]);
+ const parts=[
+  ["维度与玩家","#33617a",e=>e.levels-e.maps+e.players],
+  ["区块序列化","#d87c44",e=>e.serialize],
+  ["区块管理其余","#dcb65b",e=>e.maps-e.serialize],
+  ["世界数据准备","#67aca1",e=>e.metadata-e.file],
+  ["临时文件等","#98c9b4",e=>e.file-e.compress-e.replace],
+  ["压缩写入","#087765",e=>e.compress],
+  ["文件替换","#7566a5",e=>e.replace],
+  ["保存其余","#b2b1b8",e=>e.save-e.metadata-e.levels-e.players]];
+ if(full)parts.push(["放置与核验","#c26983",e=>e.prepare],["刻内其余","#8cabbc",e=>e.wall-e.save-e.prepare]);
+ const key=full?"wall":"save", max=Math.max(...rows.map(e=>e[key]));
+ $("title").textContent=$("group").selectedOptions[0].text+" · "+$("scope").selectedOptions[0].text;
+ $("legend").innerHTML=parts.map(([n,c])=>'<span><i style="background:'+c+'"></i>'+n+'</span>').join("");
+ $("bars").replaceChildren();
+ rows.forEach((e,j)=>{
+  const b=document.createElement("button");
+  b.setAttribute("aria-pressed",j===chosen);
+  b.innerHTML="<span>"+(byFork?name(e):"进程 "+e.fork)+'</span><span class="track">'+parts.map(([n,c,fn])=>
+    '<span title="'+n+' '+ms(fn(e))+' ms" style="background:'+c+';width:'+100*fn(e)/max+'%"></span>').join("")+'</span><b>'+ms(e[key])+'</b>';
+  b.onclick=()=>{chosen=j;render();$("bars").children[j].focus({preventScroll:true})};
+  $("bars").appendChild(b);
+ });
+ const e=rows[chosen];
+ $("desc").textContent="选中项　"+parts.map(([n,c,fn])=>n+" "+ms(fn(e))).join("　");
+ $("selected").textContent="进程 "+e.fork+" · 第 "+e.tick.toLocaleString("zh-CN")+" 刻 · "+name(e);
+ $("detail").innerHTML=[["整刻",ms(e.wall)+" ms"],["保存调用",ms(e.save)+" ms"],["世界元数据",ms(e.metadata)+" ms"],["三个维度合计",ms(e.levels)+" ms"],
+ ["实际提交",e.submitted+" 个区块"],["保存返回时未完成",e.unfinished_at_return+" 个"],["本刻结束时未完成",e.unfinished_at_tick_end+" 个"],["记录到的最大在途数",e.peak_pending+" 个"]]
+ .map(([k,v])=>"<div>"+k+"<strong>"+v+"</strong></div>").join("");
+ $("io").textContent=(e.submitted?"从保存入口到最后一次区块完成回调共 "+ms(e.last_complete)+" ms。最后回调出现在第 "+e.last_tick+" 刻结束前。":"本次保存未提交区块写入。")+
+ (e.dirty<0?"未在首次保存入口读取冷却表。":"16 个目标区块里有 "+e.dirty+" 个标记为脏，其中 "+e.blocked+" 个仍在冷却。")+
+ (e.fixture_wait?"本刻计时前，实验等待冷却 "+ms(e.fixture_wait)+" ms。":"");
+}
+$("group").onchange=render;$("mode").onchange=select;$("scope").onchange=render;select();
+</script></html>

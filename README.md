@@ -10,6 +10,8 @@
 
 **给模组作者**　[Chronon 0.1.0-alpha.5 库](dist/chronon-neoforge-1.21.1-0.1.0-alpha.5.jar) · [压机迁移与调度 API](docs/scheduler.md) · [批量查询接入](docs/library.md)
 
+[实验 15　第 6,000 刻与世界保存](experiments/15/README.md) · [主线程与后台写入](experiments/15/saves.html) · [冷却反例](experiments/15/counterexample/events0.csv)
+
 [实验 14　密集写入值得先分块吗](experiments/14/README.md) · [分块与对照波动交互图](experiments/14/layout.html) · [异常慢刻](experiments/14/spikes.csv)
 
 [实验 13　预约改写与整刻成本](experiments/13/README.md) · [时间轮与扫描交互对照](experiments/13/deadlines.html) · [分进程复核](experiments/13/sensitivity.csv)
@@ -86,6 +88,7 @@ python tools/switch_report.py experiments/11/results
 python tools/challenge_report.py experiments/12/results
 python tools/deadline_report.py experiments/13/results --wheel experiments/13/wheel
 python tools/layout_report.py experiments/14/ticks
+python -S tools/save_report.py experiments/15/ticks --counterexample experiments/15/counterexample --files experiments/15/replay --sync experiments/15/sync
 
 # 另用 JDK 21 编译压机示例并核对带取消与同刻读取的轨迹
 python tools/inputs.py experiments/09/results --trace

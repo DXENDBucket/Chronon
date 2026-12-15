@@ -1,0 +1,21 @@
+{
+  "sources": {
+    "experiments/15/FileProbe.java": "146a3058425067a90711fa495689fb84922081ddf0b8d04b962ea18432558e54",
+    "tools/save_files.py": "6a15893a2f37a7b52e1c92e7dd9147176311ab100c8bd615ebafc9af37f93a81",
+    "experiments/01/results/snapshot.zip": "46ad78b6afa25d285e5606181af6590e30431d07d1a71de624fc24366af6bbd7",
+    "tools/save_sync.py": "cb306a0b2b1fda1542f9fb7b5605acd58b4584b52b566e8e95de8e85afcf15c9"
+  },
+  "java": "java version \"21.0.9\" 2025-10-21 LTS\nJava(TM) SE Runtime Environment (build 21.0.9+7-LTS-338)\nJava HotSpot(TM) 64-Bit Server VM (build 21.0.9+7-LTS-338, mixed mode, sharing)\n",
+  "flags": [
+    "-Xms512m",
+    "-Xmx1536m",
+    "-XX:+UseG1GC",
+    "-Dfile.encoding=UTF-8"
+  ],
+  "code": "6c1eb94e6df3271746022631fda058fd772d333edba41bd85b6413ca4969d26b",
+  "files": {
+    "files0.csv": "8f8ead31d5afcf54206f0da99d5c50e6cb4385976f0072c44cd612aa94c82071",
+    "files1.csv": "16f38b8017aa5b72383692157b6b69a0603ab7dd27cb5585349bbdd7e71f6e3c",
+    "files2.csv": "131f6f281937e666c51b70bdbc625fd577c8f4ba6bf7600287fc44fcb6dde593"
+  }
+}
