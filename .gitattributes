@@ -2,5 +2,6 @@
 *.gz binary
 *.zip binary
 experiments/**/results/** -text
+experiments/10/control/*.csv -text
 gradlew.bat text eol=crlf
 *.jar binary

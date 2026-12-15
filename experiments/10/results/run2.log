@@ -1,0 +1,20 @@
+n=4000 initBytes=1784344 heapUsed=5242880
+fork 2, N=4000, elapsed 0.2s
+n=256 initBytes=90896 heapUsed=8388608
+fork 2, N=256, elapsed 0.4s
+n=64000 initBytes=22255584 heapUsed=23580688
+fork 2, N=64000, elapsed 3.9s
+n=64 initBytes=24000 heapUsed=32720896
+fork 2, N=64, elapsed 4.0s
+n=16000 initBytes=5565680 heapUsed=47400960
+fork 2, N=16000, elapsed 5.1s
+n=16 initBytes=7728 heapUsed=85149696
+fork 2, N=16, elapsed 5.2s
+n=4000 initBytes=1393056 heapUsed=115558400
+fork 2, N=4000, elapsed 5.4s
+n=1000000 initBytes=347908000 heapUsed=392691712
+fork 2, N=1000000, elapsed 30.1s
+n=1000 initBytes=349800 heapUsed=494650472
+fork 2, N=1000, elapsed 30.2s
+n=100000 initBytes=35009624 heapUsed=409993216
+fork 2, N=100000, elapsed 36.7s

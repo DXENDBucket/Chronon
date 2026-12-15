@@ -4,6 +4,8 @@
 
 **给模组作者**　[Chronon 0.1.0-alpha.5 库](dist/chronon-neoforge-1.21.1-0.1.0-alpha.5.jar) · [压机迁移与调度 API](docs/scheduler.md) · [批量查询接入](docs/library.md)
 
+[实验 10　规模、负载与调度选择](experiments/10/README.md) · [交互式调度分界图](experiments/10/matrix.html)
+
 [批量输入接入](docs/batch-inputs.md) · [实验 09　批量通知与逐件投料](experiments/09/README.md) · [投料耗时拆分](experiments/09/inputs.html)
 
 [实验 08　唤醒密度与同刻切换](experiments/08/README.md) · [交互式密度曲线](experiments/08/density.html)
@@ -60,6 +62,9 @@ python tools/density_chart.py experiments/08/results
 python tools/scan_replay.py experiments/08/replay
 python tools/scan_replay.py experiments/08/confirm
 python tools/inputs.py experiments/09/results
+python tools/matrix_report.py experiments/10/results
+python tools/mapping.py experiments/10/control
+python tools/pressure.py experiments/10/load
 
 # 另用 JDK 21 编译压机示例并核对带取消与同刻读取的轨迹
 python tools/inputs.py experiments/09/results --trace

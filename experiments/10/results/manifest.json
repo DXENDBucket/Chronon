@@ -1,0 +1,28 @@
+{
+  "jar": "97e0a7a7ed84702f6ac14ac122507b6ca51d11bc8f73b851066b57453784f045",
+  "source": "8dcd3b7470948e4aac3cd209e3ecc4052a898379c9a0b8f82d2682580f5f8d5f",
+  "runner": "d502a0640ddc3c22041bf91a6e301a3131541f3ede12277af1f86432930543e3",
+  "base": "d60b6799d78904cd1e8c77256deaefd3cd6353b7",
+  "java": "java version \"21.0.9\" 2025-10-21 LTS\nJava(TM) SE Runtime Environment (build 21.0.9+7-LTS-338)\nJava HotSpot(TM) 64-Bit Server VM (build 21.0.9+7-LTS-338, mixed mode, sharing)\n",
+  "flags": [
+    "-Xms512m",
+    "-Xmx1280m",
+    "-XX:+UseG1GC",
+    "-Dfile.encoding=UTF-8"
+  ],
+  "os": "Windows-11-10.0.26300-SP0",
+  "cpu": "Intel64 Family 6 Model 197 Stepping 2, GenuineIntel",
+  "logical": 16,
+  "hardware": [
+    "Intel(R) Core(TM) Ultra 7 255H",
+    "16193752"
+  ],
+  "files": {
+    "run0.csv.gz": "827506ea8f76a59131f984b14d18dee5e62281d79695b073d796d102af882aaf",
+    "run0.log": "0e4a651d44bdbf52e6d5a2ea54427f6cdbd0f4a166e796fe33e4a5d495a900ce",
+    "run1.csv.gz": "d846b6a85a56b0290f6c86d9588157f54bd70e6920ebfa48036574f0a265c4fb",
+    "run1.log": "7f4cf0874af254a0e352effe928a1150cc08e59315cbcc8a3752b9a1fe3940cb",
+    "run2.csv.gz": "df320aa663c81562fc07dedcc4daa384be6426149ad8d46b8a3fd32c017713cb",
+    "run2.log": "a1c4ebd756b1fe09211366fd7b0f627d95ef51b1203cab10666bec717bd9d44b"
+  }
+}
