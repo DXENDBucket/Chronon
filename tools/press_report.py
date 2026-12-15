@@ -1,4 +1,4 @@
-"""Verify experiments 05 and 06 against an independent eight-tick queue."""
+"""Verify experiments 05 through 07 against an independent eight-tick queue."""
 import csv
 from collections import defaultdict, deque
 import json
@@ -12,7 +12,8 @@ from library_report import read, verify_sources
 
 RATES = (0, 10, 100, 500, 1000, 5000, 100000)
 NEVER = 2**63-1
-ORDERS = ("phb","pbh","hpb","hbp","bph","bhp")
+MODES = {2:("poll","event"),3:("poll","heap","bucket"),4:("poll","bucket","bitmap")}
+ORDERS = {3:("phb","pbh","hpb","hbp","bph","bhp"),4:("pbm","pmb","bpm","bmp","mpb","mbp")}
 
 
 def plan(triple=False):
@@ -31,7 +32,8 @@ def plan(triple=False):
             tick += 1
 
 
-def check_run(folder, pair, triple, groups):
+def check_run(folder, pair, version, groups):
+    triple = version in ORDERS
     rows = read(folder/f"pair-{pair}.csv.gz")
     for index, (row, expected) in enumerate(zip(rows, plan(triple), strict=True)):
         tick = max(index-1,0)
@@ -42,11 +44,11 @@ def check_run(folder, pair, triple, groups):
         if actual != expected[:-1]:
             raise ValueError((pair, actual, expected))
         if triple:
-            if row["order"] != ORDERS[(tick+pair-1)%6] or row["shuffle"] != str(shuffle).lower():
+            if row["order"] != ORDERS[version][(tick+pair-1)%6] or row["shuffle"] != str(shuffle).lower():
                 raise ValueError((pair,tick,"order"))
         elif row["poll_first"] != str((offset+pair)%2==0).lower():
             raise ValueError((pair,tick,"poll order"))
-        for mode in modes(triple):
+        for mode in MODES[version]:
             count = (0 if stage == "setup" else 100000) if mode=="poll" else calls
             if int(row[mode+"_calls"]) != count:
                 raise ValueError((pair,tick,mode,"calls"))
@@ -64,28 +66,28 @@ def check_run(folder, pair, triple, groups):
     print(f"Pair {pair}: {total} items finished, zero pending, {len(rows)} rows verified")
 
 
-def modes(triple):
-    return ("poll","heap","bucket") if triple else ("poll","event")
-
-
 def report(folder):
     meta = json.loads((folder/"environment.json").read_text())
     verify_sources(folder,meta)
-    triple = digest(ROOT/"dist/chronon-neoforge-1.21.1-0.1.0-alpha.2.jar") != meta["library"]
-    if triple and digest(ROOT/"dist/chronon-neoforge-1.21.1-0.1.0-alpha.3.jar") != meta["library"]:
+    for version in MODES:
+        jar = ROOT/f"dist/chronon-neoforge-1.21.1-0.1.0-alpha.{version}.jar"
+        if jar.is_file() and digest(jar)==meta["library"]:
+            break
+    else:
         raise ValueError("library mismatch")
+    triple = version in ORDERS
     if digest(ROOT/"experiments/01/results/snapshot.zip") != meta["world"]:
         raise ValueError("snapshot mismatch")
 
     groups = defaultdict(list)
     for pair in range(1,7 if triple else 4):
-        check_run(folder,pair,triple,groups)
+        check_run(folder,pair,version,groups)
 
     with (folder/"summary.csv").open("w", newline="") as f:
         w = csv.writer(f)
         w.writerow("phase,pair,mode,n,mean_us,p50_us,p95_us,p99_us,max_us,over50_pct,mean_cpu_us,cpu_nonzero,mean_B,mean_calls,heap_max_B,over100us,over1ms,over10ms".split(","))
         for (phase, pair), rows in groups.items():
-            for mode in modes(triple):
+            for mode in MODES[version]:
                 us = sorted(int(r[mode+"_ns"])/1000 for r in rows)
                 cpu = [int(r[mode+"_cpu_ns"])/1000 for r in rows]
                 metrics = [statistics.fmean(us), *[us[math.ceil(p*len(us))-1] for p in (.5,.95,.99)],

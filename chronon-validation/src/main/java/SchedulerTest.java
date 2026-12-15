@@ -183,6 +183,49 @@ public final class SchedulerTest {
         }
     }
 
+    static void churn() {
+        // The rank of a reloaded machine must follow every surviving machine.
+        // Compare the whole trace with the heap, including synchronous fan-out.
+        try (var a=new TickScheduler(0,QueueMode.HEAP);
+             var b=new TickScheduler(0,QueueMode.BITMAP)) {
+            var rng=new Random(701);
+            int n=1024;
+            Handle[][] jobs=new Handle[2][n];
+            int[][] trace=new int[2][n];
+            int[] count=new int[2];
+            int[] order=new int[n];
+            int calls=0;
+            for (int t=0;t<3000;t++) {
+                if (t!=0) {
+                    for (int i=0;i<128;i++) {
+                        int slot=rng.nextInt(n);
+                        for (var side:jobs) side[slot].wake();
+                    }
+                }
+                for (int i=0;i<(t==0?n:12);i++) {
+                    int slot=t==0?i:rng.nextInt(n);
+                    order[slot]=t*n+i;
+                    for (int j=0;j<2;j++) {
+                        int side=j;
+                        if (jobs[side][slot]!=null) jobs[side][slot].close();
+                        jobs[side][slot]=(side==0?a:b).register(now->{
+                            trace[side][count[side]++]=slot;
+                            int other=(int)((slot*97L+now*13)%n);
+                            if (order[other]>order[slot]) jobs[side][other].wake();
+                            return deadline(slot,now,131);
+                        });
+                    }
+                }
+                count[0]=count[1]=0;
+                check(a.step()==b.step() && count[0]==count[1]);
+                for (int i=0;i<count[0];i++) check(trace[0][i]==trace[1][i]);
+                check(a.pendingCount()==b.pendingCount() && a.nextDeadline()==b.nextDeadline());
+                calls+=count[0];
+            }
+            System.out.println("3000 churn steps, "+calls+" callbacks in identical order");
+        }
+    }
+
     static void random(QueueMode mode, int span) {
         final int n=256;
         var random=new Random(20261215);
@@ -247,6 +290,7 @@ public final class SchedulerTest {
         failures();
         rebuild(true);
         rebuild(false);
+        churn();
         for (var mode:QueueMode.values()) {
             wheelBoundaries(mode);
             random(mode,37);
