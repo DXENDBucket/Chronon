@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chronon 13 · 预约改写与整刻成本</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f5ee;color:#173538;font:15px/1.6 system-ui,sans-serif}
+main{max-width:1120px;margin:auto;padding:26px 4vw}header,nav,.line{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+small,a{color:#006451}small{font-weight:750;letter-spacing:.15em}h1{font-size:clamp(23px,4vw,35px);margin:7px 0}
+p{margin:5px 0 15px}section{background:white;border-radius:14px;padding:20px;margin:16px 0}
+label{display:grid;gap:4px}select,button{color:inherit;background:white;border:1px solid #becfc9;border-radius:7px;font:inherit;padding:6px 9px;cursor:pointer}
+.note,label,footer{font-size:13px;color:#526466}.scroll{overflow:auto}svg{min-width:650px;width:100%;display:block}
+svg text{font-size:13px;fill:#405d5d}.pill{font-weight:bold}h2{font-size:18px;margin:0 0 8px}
+button[aria-pressed=true]{background:#106853;color:white}#counts{display:flex;flex-wrap:wrap;gap:6px}
+table{width:100%;white-space:nowrap;border-collapse:collapse;font-variant-numeric:tabular-nums;text-align:right}
+th,td{padding:7px 8px;border-bottom:1px solid #e9efed}th:first-child{text-align:left}
+#work{background:#eff5ef;padding:10px 16px;border-radius:8px;margin-top:14px}#note{margin-top:12px}
+</style>
+<main>
+<header><small>CHRONON &nbsp; / &nbsp; EXPERIMENT 13</small><a href="README.md">实验报告</a></header>
+<h1>预约越改越多，整刻花在哪里？</h1>
+<p>Minecraft 1.21.1 · NeoForge 21.1.228 独立服 · 固定快照 · 10 万台合成逻辑机器 · 无玩家和第三方内容模组</p>
+<p id="warning" class="note">时间轮组有两次启动的扫描基线明显变慢。请结合<a href="sensitivity.csv">分进程结果</a>和<a href="extremes.csv">最快扫描对最慢时间轮</a>判断收益。</p>
+<nav>
+<label>同组比较<select id="trial"><option>原型 · 切换时重建</option><option>对照 · 紧凑时间轮</option></select></label>
+<label>输入顺序<select id="scene"><option value="alternate">每刻交替</option><option value="attack14">第 14 刻反例</option><option value="block">先稀疏后密集</option></select></label>
+<label>计时窗口<select id="phase"><option value="run">512 刻输入</option><option value="combined">含收尾共 582 刻</option><option value="tail">仅 70 刻收尾</option></select></label>
+<label>图中指标<select id="metric"><option value="wall_mean">整刻均值</option><option value="wall_p95">整刻 P95</option><option value="wall_p99">整刻 P99</option><option value="logic_mean">机器均值</option><option value="logic_p99">机器 P99</option></select></label>
+</nav>
+<section>
+<div class="line"><h2 id="caption"></h2><div id="legend"></div></div>
+<div class="scroll"><svg viewBox="0 0 920 295" id="plot" role="img" aria-label="各档预约改写下的耗时曲线"></svg></div>
+<p class="note">横轴按实测档位等距排列，表示每个密集刻的 10,000 次普通写入中有多少次同时设定 8 刻后到期。虚线为 100 μs。每组 3 次独立启动，同名基线随组重测。</p>
+<div id="counts"></div>
+</section>
+<section>
+<h2 id="heading"></h2>
+<div class="scroll"><table id="detail"></table></div>
+<div id="work"></div>
+<p id="note" class="note"></p>
+</section>
+<footer>每刻仅执行一条路径。使用 tick sprint 排除主动限速，保留同步等待。表内分位数按单刻计算。<a href="work.csv">业务量</a> · <a href="summary.csv">首组统计</a> · <a href="wheel-summary.csv" id="control">时间轮统计</a></footer>
+</main>
+<script>
+const {tables,work}=__DATA__;
+const $=key=>document.getElementById(key);
+const names={SCAN:"直接扫描",EAGER:"切换重建",MIRROR:"持续同步",WHEEL:"紧凑时间轮"};
+const colors={SCAN:"#203b50",EAGER:"#89519c",MIRROR:"#d06526",WHEEL:"#008270"};
+const display=x=>(x/1000).toFixed(2);
+let count=100;
+if(tables.length===2)$("trial").selectedIndex=1;
+else{$("trial").remove(1);$("control").hidden=true}
+function draw(){
+ $("warning").hidden=$("trial").selectedIndex!==1;
+ const scene=$("scene").value,phase=$("phase").value,m=$("metric").value;
+ const r=tables[$("trial").selectedIndex].filter(d=>d.scene===scene&&d.phase===phase);
+ const rates=[...new Set(r.map(d=>d.extra))],paths=[...new Set(r.map(d=>d.path))];
+ const x=i=>72+i*101, max=Math.max(150,Math.ceil(Math.max(...r.map(d=>d[m]))/100000)*100),y=v=>250-221*v/max;
+ $("caption").textContent=$("metric").selectedOptions[0].textContent+" · μs";
+ $("legend").innerHTML=paths.map(p=>'<span class="pill" style="color:'+colors[p]+'">● '+names[p]+'</span>').join("　");
+ let g="";
+ for(let j=0;j<=5;j++){
+  const v=j*max/5;
+  g+='<path stroke="#dfe9e5" d="M62 '+y(v)+'H896"/><text x="54" y="'+(y(v)+4)+'" text-anchor="end">'+v+'</text>';
+ }
+ g+='<path d="M62 '+y(100)+'H896" stroke="#ab6e23" stroke-dasharray="6 5"/>';
+ rates.forEach((n,i)=>g+='<text x="'+x(i)+'" y="276" text-anchor="middle">'+n/100+'%</text>');
+ for(const p of paths){
+  const dots=r.filter(d=>d.path===p).map((d,i)=>[x(i),y(d[m]/1000),d]);
+  g+='<polyline fill="none" stroke-width="2.5" stroke="'+colors[p]+'" points="'+dots.map(d=>d.slice(0,2).join(",")).join(" ")+'"/>';
+  for(const [u,v,d] of dots)g+='<circle cx="'+u+'" cy="'+v+'" r="'+(d.extra===count?6:3.5)+'" fill="'+colors[p]+'"><title>'+names[p]+' · '+display(d[m])+' μs</title></circle>';
+ }
+ $("plot").innerHTML=g;
+ $("counts").innerHTML=rates.map(n=>'<button aria-pressed="'+(n===count)+'" onclick="count='+n+';draw()">'+n+' 次</button>').join("");
+ $("heading").textContent="每个密集刻额外设定 "+count+" 个预约 · 每条路径 "+r[0].samples+" 个样本";
+ $("detail").innerHTML='<tr><th>路径</th><th>机器均值 μs</th><th>整刻均值 μs</th><th>整刻 P95</th><th>整刻 P99</th><th>超 1 ms</th><th>均值快于扫描</th></tr>'+
+ r.filter(d=>d.extra===count).map(d=>'<tr><th style="color:'+colors[d.path]+'">'+names[d.path]+'</th><td>'+display(d.logic_mean)+'</td><td>'+display(d.wall_mean)+'</td><td>'+display(d.wall_p95)+'</td><td>'+display(d.wall_p99)+'</td><td>'+(100*d.over1_fraction).toFixed(2)+'%</td><td>'+(d.path==="SCAN"?"—":d.wall_mean_wins_vs_SCAN+" / 3")+'</td></tr>').join("");
+ const w=work.find(t=>t[0]===scene&&t[1]===count&&t[2]===phase);
+ $("work").textContent="每轮实际工作量　"+["写入","新预约","改写未到期预约","完工","取消","回调","最高待办","期末待办"].map((k,i)=>k+" "+w[i+3].toLocaleString("zh-CN")).join("　");
+ $("note").textContent=phase==="tail"?"尾段停止新输入，处理所有到期预约。各档沿用前 512 刻的输入设置。":"写入次数固定，改写会改变完工的时机和次数。期末未到期的预约在收尾阶段继续执行。";
+}
+for(const s of document.querySelectorAll("select"))s.onchange=draw;
+draw();
+</script></html>

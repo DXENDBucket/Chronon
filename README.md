@@ -8,6 +8,8 @@
 
 **给模组作者**　[Chronon 0.1.0-alpha.5 库](dist/chronon-neoforge-1.21.1-0.1.0-alpha.5.jar) · [压机迁移与调度 API](docs/scheduler.md) · [批量查询接入](docs/library.md)
 
+[实验 13　预约改写与整刻成本](experiments/13/README.md) · [时间轮与扫描交互对照](experiments/13/deadlines.html) · [分进程复核](experiments/13/sensitivity.csv)
+
 [实验 12　自动构造调度反例](experiments/12/README.md) · [反例与实测对照](experiments/12/challenge.html) · [随机阈值的上下界](experiments/12/proof.md)
 
 [实验 11　切换成本与预约维护](experiments/11/README.md) · [在线决策模拟器](experiments/11/switch.html) · [离线最优与竞争分析](experiments/11/theory.md)
@@ -77,6 +79,7 @@ python tools/mapping.py experiments/10/control
 python tools/pressure.py experiments/10/load
 python tools/switch_report.py experiments/11/results
 python tools/challenge_report.py experiments/12/results
+python tools/deadline_report.py experiments/13/results --wheel experiments/13/wheel
 
 # 另用 JDK 21 编译压机示例并核对带取消与同刻读取的轨迹
 python tools/inputs.py experiments/09/results --trace

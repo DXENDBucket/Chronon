@@ -1,0 +1,50 @@
+{
+  "base": "eab1086e0cb5333ac9696232c32989d6bd13cd87",
+  "sources": {
+    "experiments/11/Switching.java": "acaf0251100fdc0e64db807c472f5b1ddc77017802d14f319c8a26ab5d7992f0",
+    "experiments/11/Check.java": "12c0de54171ba046e76472ebb3cd013843dcc099c2ee0a86e6e9f40498c3c060",
+    "experiments/13/DeadlineRun.java": "4a7b8ab316fbc027ab37739225fd81a7bab6e38fb1b283af0fa287f5a08a3893",
+    "experiments/13/Oracle.java": "6c82a804e68211ad4467aa6007a3605c61ba8458aa37bc0b6234c86ebad524a6",
+    "experiments/13/Server13.java": "f840062c24cc22e31256058395fa99e34a6fef00efbd6521ff8112b38c741199",
+    "experiments/13/Tick13.java": "ba4027d55c5ca8f5cfdfaaee8e5e401277728056e0ce79bf07e76479c3f47eb8",
+    "experiments/12/results/inputs.json": "29bbf7e7c2acd98451601f4a13b728992409b2b05a7ef5646d21fcb43b341918",
+    "experiments/01/results/snapshot.zip": "46ad78b6afa25d285e5606181af6590e30431d07d1a71de624fc24366af6bbd7",
+    "dist/chronon-neoforge-1.21.1-0.1.0-alpha.5.jar": "97e0a7a7ed84702f6ac14ac122507b6ca51d11bc8f73b851066b57453784f045",
+    "tools/deadlines.py": "f6cf8265b05867d65f10ccff21104c1c3c525650330d1877268982f561927f3a",
+    "tools/lab.py": "79c1734811a0f6aa64281a671e5ded08c4c177384b6b374c7005094939e5da65",
+    "tools/matrix.py": "d502a0640ddc3c22041bf91a6e301a3131541f3ede12277af1f86432930543e3",
+    "tools/wheel.py": "b8c32b9a3e757172f68e86d0856eefc87e2b5161a4df64b8dc689ef6d50ea4ba",
+    "experiments/13/Wheel.java": "b213f053c203764eaf62b25bb03a8c9308ab9236c6ea8a514670a4ac407b49c5",
+    "experiments/13/results/manifest.json": "969b586e63aa1f2e76318c3333414308734e20ff3eb84588571cf65b3e88e9b5"
+  },
+  "classes": {
+    "research/deadlines/Check.class": "3b9710c078a6dc99a03f64e9fe254e5e96ea40d0aaa12f6e6c29d4536d115be0",
+    "research/deadlines/DeadlineRun.class": "eeaa7fac0d3ac412b0332199c038bdefe6172f873b615402abb5fbcd4a9da133",
+    "research/deadlines/mixin/Tick13.class": "4e8a4084d54fe7bf6539bf97ebf0ec02d2bfcbda69387f3e87727465ef4332c3",
+    "research/deadlines/Oracle.class": "140151cf530030321419b76a86372f48a31da5934720452ce3d0575125e28b8e",
+    "research/deadlines/Server13.class": "c79f4c816d7c7e6897e00de15a90dbb2af8b5ab534461c6d5120f38e8830c370",
+    "research/deadlines/Switching$Frame.class": "058e879bbf482bf1f92ce783d24ab372c98b1cc5c3f67e5e4a4383159de8e4a6",
+    "research/deadlines/Switching$Policy.class": "04e3f172c1479d396f2289cfcdf93f18df12204248d1f4f861083b40ba6ce759",
+    "research/deadlines/Switching.class": "175838961c2ef04f75c9d0fbf1116bbbd09d445882d85bd1dc59f0cf175d4477",
+    "research/deadlines/Wheel.class": "170160a7c3f2dc2962037ac2104555604f8a4021482ab0e001ea82ef7604fcc8"
+  },
+  "probe": "c9f6735e610b4bd8735e26dd6a1d58c09a64a0ceb07ce60ffffef3cc811bf355",
+  "flags": [
+    "-Xms512m",
+    "-Xmx1536m",
+    "-XX:+UseG1GC",
+    "-Dfile.encoding=UTF-8"
+  ],
+  "properties": "level-type=minecraft\\:flat\nlevel-seed=1002026\ngenerate-structures=false\nserver-ip=127.0.0.1\nserver-port=0\nenable-status=false\nenable-query=false\nenable-rcon=false\nwhite-list=true\nview-distance=6\nsimulation-distance=6\nspawn-animals=false\nspawn-monsters=false\nspawn-npcs=false\ndifficulty=peaceful\n",
+  "reference": "d56e9627e2b15104748655af2b3538a9c954c9c1ecf1854583315b518e5dabd9",
+  "init_bytes": [
+    37243976,
+    37243384,
+    37243176
+  ],
+  "files": {
+    "server0.csv.gz": "e61d61878b90cb94e148f85391d315f2e6a8ab9cef733c2fe11d2cfc0e75f43c",
+    "server1.csv.gz": "59a103a1fe8862c86359d0eda2b6954ef5e13d16d9bbdd7a3ad6a0eef197971e",
+    "server2.csv.gz": "2bceca2623bdeb3527dda067159e05d98d7824d7528387e9663f395f5e99bcf3"
+  }
+}
