@@ -11,7 +11,7 @@ import tempfile
 import zipfile
 from lab import ROOT, HOST, WORK, LIB, BIN, FLAGS, ARGS, PROPS, digest, manifest
 
-MOD = ROOT/"chronon-library/build/libs/chronon-neoforge-1.21.1-0.1.0-alpha.2.jar"
+MOD = ROOT/"chronon-library/build/libs/chronon-neoforge-1.21.1-0.1.0-alpha.3.jar"
 WORLD = ROOT/"experiments/01/results/snapshot.zip"
 
 
@@ -37,11 +37,11 @@ def run(out, pair, libraries, probe, press):
         if result.returncode or "CHRONON lifecycle OK" not in text or not (instance/"paired.csv").exists():
             raise RuntimeError(log)
         raw=(instance/"paired.csv").read_bytes()
-        expected=1401 if press else 960
+        expected=1601 if press else 960
         if len(raw.splitlines())!=expected+1:
             raise ValueError("incomplete benchmark")
         (out/f"pair-{pair}.csv.gz").write_bytes(gzip.compress(raw,mtime=0))
-        print(f"Lifecycle OK, {expected} paired rows",flush=True)
+        print(f"Lifecycle OK, {expected} rows",flush=True)
 
 
 if __name__=="__main__":
@@ -50,7 +50,7 @@ if __name__=="__main__":
     parser.add_argument("--press",action="store_true")
     args=parser.parse_args()
     consumer="examples/press-mod" if args.press else "examples/sensor-mod"
-    name="press-example-0.1.0-alpha.2" if args.press else "sensor-example-0.1.0-alpha.1"
+    name="press-example-0.1.0-alpha.3" if args.press else "sensor-example-0.1.0-alpha.1"
     probe=ROOT/consumer/"build/libs"/(name+"-probe.jar")
     if "eula=true" not in (HOST/"eula.txt").read_text().splitlines():
         raise RuntimeError("Use an existing server installation with EULA acceptance")
@@ -68,5 +68,5 @@ if __name__=="__main__":
               libraries=manifest(libraries),args=ARGS.as_posix(),properties=PROPS,
               sources={p:manifest(ROOT/p/"src") for p in ("chronon-api","chronon-library","chronon-scheduler",consumer)})
     (args.out/"environment.json").write_text(json.dumps(info,indent=2))
-    for pair in range(1,4):
+    for pair in range(1,7 if args.press else 4):
         run(args.out,pair,libraries,probe,args.press)

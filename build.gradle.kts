@@ -85,7 +85,7 @@ findProject(":chronon-library")?.let { libraryProject ->
     }
     configure(listOf(libraryProject, example, press)) {
         apply(plugin = "java-library")
-        version = if (this == example) "0.1.0-alpha.1" else "0.1.0-alpha.2"
+        version = if (this == example) "0.1.0-alpha.1" else "0.1.0-alpha.3"
         extensions.configure<JavaPluginExtension> {
             toolchain.languageVersion.set(JavaLanguageVersion.of(21))
         }

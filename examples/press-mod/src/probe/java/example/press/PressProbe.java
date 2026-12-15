@@ -10,16 +10,25 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
-/** Isolated server runner only. Checks every machine outside both timed sections. */
+/** Isolated server runner only. Checks every machine outside the timed sections. */
 @EventBusSubscriber(modid="chronon_press_example")
 public final class PressProbe {
     private static final int N=100_000, WARM=64, SAMPLES=128, LENGTH=WARM+SAMPLES+8;
-    private static final int[] RATES={0,10,100,500,1000,5000,N};
+    private static final int[] RATES={0,10,100,500,1000,5000,N,N};
+    private static final int[] shuffled=new int[N];
+    private static final String[] ORDERS={"phb","pbh","hpb","hbp","bph","bhp"};
     private static final ThreadMXBean CPU=(ThreadMXBean)ManagementFactory.getThreadMXBean();
     private static final int PAIR=Integer.getInteger("chronon.pressProbe",0);
     private static final List<String> rows=new ArrayList<>();
-    private static TickScheduler clock;
-    private static TimedPress[] presses;
+    private static final class Simulation {
+        final TickScheduler clock;
+        final TimedPress[] presses=new TimedPress[N];
+        Simulation(TickScheduler.QueueMode mode) {
+            clock=new TickScheduler(0,mode);
+            for (int i=0;i<N;i++) presses[i]=new TimedPress(clock);
+        }
+    }
+    private static Simulation heap, buckets;
     private static Poll[] baseline;
     private static int age, tick;
     private static long inserted;
@@ -81,19 +90,19 @@ public final class PressProbe {
         String csv() { return ns+","+cpu+","+bytes+","+calls; }
     }
 
-    private static Sample measure(boolean scheduled,boolean setup,int start,int n) {
+    private static Sample measure(char mode,boolean setup,int start,int n,boolean shuffle) {
         long bytes=CPU.getCurrentThreadAllocatedBytes(), cpu=CPU.getCurrentThreadCpuTime();
         long time=System.nanoTime();
         int calls;
-        if (scheduled) {
+        if (mode!='p') {
             if (setup) {
-                clock=new TickScheduler();
-                presses=new TimedPress[N];
-                for (int i=0;i<N;i++) presses[i]=new TimedPress(clock);
-                calls=clock.flush();
+                if (mode=='h') heap=new Simulation(TickScheduler.QueueMode.HEAP);
+                else buckets=new Simulation(TickScheduler.QueueMode.BUCKETS);
+                calls=(mode=='h'?heap:buckets).clock.flush();
             } else {
-                for (int i=0;i<n;i++) presses[start+i].insert();
-                calls=clock.step();
+                var sim=mode=='h'?heap:buckets;
+                for (int i=0;i<n;i++) sim.presses[shuffle?shuffled[i]:start+i].insert();
+                calls=sim.clock.step();
             }
         } else {
             if (setup) {
@@ -102,7 +111,7 @@ public final class PressProbe {
                 calls=0;
             } else {
                 for (Poll p:baseline) p.advance();
-                for (int i=0;i<n;i++) baseline[start+i].queued++;
+                for (int i=0;i<n;i++) baseline[shuffle?shuffled[i]:start+i].queued++;
                 calls=N;
             }
         }
@@ -116,16 +125,23 @@ public final class PressProbe {
         int offset=tick%LENGTH, rate=setup ? 0 : RATES[tick/LENGTH];
         int n=(offset>=WARM+SAMPLES || (rate==N && offset%32!=0)) ? 0 : rate;
         int start=(offset*rate)%N;
-        boolean first=((tick+PAIR)&1)==0;
-        Sample a=measure(!first,setup,start,n), b=measure(first,setup,start,n);
-        Sample poll=first?a:b, event=first?b:a;
+        boolean shuffle=tick/LENGTH==RATES.length-1;
+        String order=ORDERS[(tick+PAIR-1)%ORDERS.length];
+        Sample[] samples=new Sample[3];
+        for (int i=0;i<3;i++) {
+            char mode=order.charAt(i);
+            samples["phb".indexOf(mode)]=measure(mode,setup,start,n,shuffle);
+        }
+        check(samples[1].calls()==samples[2].calls());
         inserted+=n;
         int live=0;
         long next=TickScheduler.SLEEP, total=0;
         for (int i=0;i<N;i++) {
             var p=baseline[i];
-            if (!presses[i].matches(tick,p.queued,p.produced,p.left,p.powered))
-                throw new AssertionError("state mismatch at "+tick+" press "+i);
+            if (!heap.presses[i].matches(tick,p.queued,p.produced,p.left,p.powered))
+                throw new AssertionError("heap mismatch at "+tick+" press "+i);
+            if (!buckets.presses[i].matches(tick,p.queued,p.produced,p.left,p.powered))
+                throw new AssertionError("bucket mismatch at "+tick+" press "+i);
             if (p.queued!=0) {
                 check(p.queued==1);
                 live++;
@@ -133,12 +149,15 @@ public final class PressProbe {
             }
             total+=p.produced;
         }
-        check(total+live==inserted && clock.registeredCount()==N && clock.pendingCount()==live
-              && clock.nextDeadline()==next && next>tick && clock.now()==(setup?0:tick+1));
+        check(total+live==inserted && next>tick);
+        for (var clock:List.of(heap.clock,buckets.clock)) {
+            check(clock.registeredCount()==N && clock.pendingCount()==live
+                  && clock.nextDeadline()==next && clock.now()==(setup?0:tick+1));
+        }
         var rt=Runtime.getRuntime();
         String stage=setup?"setup":offset<WARM?"warm":offset<WARM+SAMPLES?"run":"drain";
-        rows.add(stage+","+rate+","+offset+","+first+","+n+","+total+","+live+","+next+","
-                +poll.csv()+","+event.csv()+","+(rt.totalMemory()-rt.freeMemory()));
+        rows.add(stage+","+rate+","+offset+","+order+","+shuffle+","+n+","+total+","+live+","+next+","
+                +samples[0].csv()+","+samples[1].csv()+","+samples[2].csv()+","+(rt.totalMemory()-rt.freeMemory()));
     }
 
     @SubscribeEvent public static void tick(ServerTickEvent.Post e) {
@@ -146,14 +165,21 @@ public final class PressProbe {
         if (age==60) {
             lifecycle();
             check(CPU.isThreadCpuTimeEnabled() && CPU.isThreadAllocatedMemoryEnabled());
-            rows.add("stage,rate,offset,poll_first,inserted,total,pending,next,poll_ns,poll_cpu_ns,poll_B,poll_calls,event_ns,event_cpu_ns,event_B,event_calls,heap_B");
+            var rng=new Random(20261216);
+            for (int i=0;i<N;i++) {
+                int j=rng.nextInt(i+1);
+                shuffled[i]=shuffled[j];
+                shuffled[j]=i;
+            }
+            rows.add("stage,rate,offset,order,shuffle,inserted,total,pending,next,poll_ns,poll_cpu_ns,poll_B,poll_calls,heap_ns,heap_cpu_ns,heap_B,heap_calls,bucket_ns,bucket_cpu_ns,bucket_B,bucket_calls,used_B");
             compare(true);
             e.getServer().tickRateManager().requestGameToSprint(10000);
         }
         compare(false);
         if (++tick==RATES.length*LENGTH) {
-            check(clock.pendingCount()==0);
-            clock.close();
+            check(heap.clock.pendingCount()==0 && buckets.clock.pendingCount()==0);
+            heap.clock.close();
+            buckets.clock.close();
             try { Files.write(Path.of("paired.csv"),rows); }
             catch (IOException error) { throw new UncheckedIOException(error); }
             e.getServer().halt(false);
