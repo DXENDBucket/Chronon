@@ -2,7 +2,9 @@
 
 在固定的世界、规则和输入下，研究 Minecraft 服务端模拟延迟和可持续规模。
 
-**给模组作者**　[Chronon 0.1.0-alpha.4 库](dist/chronon-neoforge-1.21.1-0.1.0-alpha.4.jar) · [压机迁移与调度 API](docs/scheduler.md) · [批量查询接入](docs/library.md)
+**给模组作者**　[Chronon 0.1.0-alpha.5 库](dist/chronon-neoforge-1.21.1-0.1.0-alpha.5.jar) · [压机迁移与调度 API](docs/scheduler.md) · [批量查询接入](docs/library.md)
+
+[批量输入接入](docs/batch-inputs.md) · [实验 09　批量通知与逐件投料](experiments/09/README.md) · [投料耗时拆分](experiments/09/inputs.html)
 
 [实验 08　唤醒密度与同刻切换](experiments/08/README.md) · [交互式密度曲线](experiments/08/density.html)
 
@@ -57,10 +59,14 @@ python tools/wake_order.py experiments/07/replay
 python tools/density_chart.py experiments/08/results
 python tools/scan_replay.py experiments/08/replay
 python tools/scan_replay.py experiments/08/confirm
+python tools/inputs.py experiments/09/results
+
+# 另用 JDK 21 编译压机示例并核对带取消与同刻读取的轨迹
+python tools/inputs.py experiments/09/results --trace
 ```
 
 完整宿主重放见[实验 02](experiments/02/README.md)。研究用 lab 和 probe jar 会构造夹具和自动停止测试服，请只在隔离实例中运行。dist 目录只导出库，不能与同 ID 的 lab 混装。普通 Java 测试和独立回放不会启动游戏。
 
 ## 当前范围
 
-库提供主动调用的 Java 批量空间查询与离散事件调度。请只安装一个版本的 Chronon。alpha.4 包含两套接口，历史版本仅为复现实验保留。调度器由模组显式驱动，兼容路径仍可逐刻运行。Rust 原型仍在实验夹具中研究缓存失效。尚未验证真实整合包的整刻收益。
+库提供主动调用的 Java 批量空间查询与离散事件调度。请只安装一个版本的 Chronon。alpha.5 包含两套接口，历史版本仅为复现实验保留。调度器由模组显式驱动，兼容路径仍可逐刻运行。Rust 原型仍在实验夹具中研究缓存失效。尚未验证真实整合包的整刻收益。

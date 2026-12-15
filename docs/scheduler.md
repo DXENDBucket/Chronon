@@ -1,6 +1,6 @@
 # 让机器只在输入变化和到期时运行
 
-[Chronon alpha.4](../dist/chronon-neoforge-1.21.1-0.1.0-alpha.4.jar) · [依赖声明](library.md#添加依赖) · [完整压机代码](../examples/press-mod/src/main/java/example/press/TimedPress.java) · [时钟源码](../chronon-scheduler/src/main/java/dev/chronon/api/schedule/TickScheduler.java)
+[Chronon alpha.5](../dist/chronon-neoforge-1.21.1-0.1.0-alpha.5.jar) · [依赖声明](library.md#添加依赖) · [完整压机代码](../examples/press-mod/src/main/java/example/press/TimedPress.java) · [时钟源码](../chronon-scheduler/src/main/java/dev/chronon/api/schedule/TickScheduler.java)
 
 先选一类机器。若给定当前库存、电源状态和配方后，可以算出下一次外部可见变化的时间，就有迁移价值。下例每件需要八个通电区间。即使中途有人打开界面，剩余工时也可以从上次结算时间算出来。
 
@@ -46,7 +46,9 @@ try (var clock = new TickScheduler(); var press = new TimedPress(clock)) {
 
 ## 选择队列
 
-alpha.4 默认使用分桶队列。原先的构造方法都保留。对于经常在同一刻收到大量无序通知的机器群，可以在创建时选择 BITMAP。三种队列的回调、到期刻、取消和注册顺序契约相同。
+同一控制器有一组可合并的输入变化时，可以使用 [SignalBatch](batch-inputs.md) 按数组下标通知。该接口适用于下述三种队列。压机性能对照只测了 BITMAP。
+
+alpha.5 默认使用分桶队列。原先的构造方法都保留。对于经常在同一刻收到大量无序通知的机器群，可以在创建时选择 BITMAP。三种队列的回调、到期刻、取消和注册顺序契约相同。
 
 ```java
 var clock = new TickScheduler(0, TickScheduler.QueueMode.BITMAP);
@@ -65,4 +67,4 @@ BITMAP 仅替换本刻桶中间的插入操作。任务按注册顺序占据位�
 
 [实验 05](../experiments/05/README.md)记录原堆的成本。[实验 06](../experiments/06/README.md)比较分桶和堆。[实验 07](../experiments/07/README.md)比较位图和分桶。不要为获得有序输入而重排可观察的游戏事件。
 
-[实验 08](../experiments/08/README.md)显示，单看投料峰值和看整个生产周期可能得出不同选择。每 32 刻给十万台中的一千台投料时，逐台处理在投料当刻更快，位图在全周期平均更快。接收通知后才改为扫描注册表，仍需承担索引维护成本。alpha.4 保留显式选择，不根据唤醒比例自动切换。
+[实验 08](../experiments/08/README.md)显示，单看投料峰值和看整个生产周期可能得出不同选择。每 32 刻给十万台中的一千台投料时，逐台处理在投料当刻更快，位图在全周期平均更快。接收通知后才改为扫描注册表，仍需承担索引维护成本。alpha.5 保留显式选择，不根据唤醒比例自动切换。

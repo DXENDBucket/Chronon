@@ -4,11 +4,11 @@
 
 ## 添加依赖
 
-当前实测 Minecraft 1.21.1、NeoForge 21.1.228、Java 21 独立服。将 [库 jar](../dist/chronon-neoforge-1.21.1-0.1.0-alpha.4.jar) 放进开发项目的 libs 目录，在 Gradle Kotlin DSL 的 dependencies 中添加本地依赖。部署时将同一 jar 作为独立模组安装，并在调用方声明依赖。只安装一个版本。库内包含纯 Java 空间索引与[可选调度器](scheduler.md)，无需另装 Rust、JNI、Gradle 或实验包。
+当前实测 Minecraft 1.21.1、NeoForge 21.1.228、Java 21 独立服。将 [库 jar](../dist/chronon-neoforge-1.21.1-0.1.0-alpha.5.jar) 放进开发项目的 libs 目录，在 Gradle Kotlin DSL 的 dependencies 中添加本地依赖。部署时将同一 jar 作为独立模组安装，并在调用方声明依赖。只安装一个版本。库内包含纯 Java 空间索引与[可选调度器](scheduler.md)，无需另装 Rust、JNI、Gradle 或实验包。
 
 ```kotlin
 dependencies {
-    implementation(files("libs/chronon-neoforge-1.21.1-0.1.0-alpha.4.jar"))
+    implementation(files("libs/chronon-neoforge-1.21.1-0.1.0-alpha.5.jar"))
 }
 ```
 
@@ -18,7 +18,7 @@ dependencies {
 [[dependencies.mymod]]
 modId="chronon"
 type="required"
-versionRange="[0.1.0-alpha.4,0.2)"
+versionRange="[0.1.0-alpha.5,0.2)"
 ordering="AFTER"
 side="BOTH"
 ```
