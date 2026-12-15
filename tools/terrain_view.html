@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chronon 17 · 多值段的代价</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1050px;background:#f5f4ed;color:#153748;font:16px/1.6 system-ui,sans-serif;padding:26px}
+a{color:#006861}header,.controls,.legend{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+header b{letter-spacing:2px;font: bold 14px monospace;color:#006861}h1{margin:20px 0 4px;line-height:1.3}h2{margin:0;font-size:1.23em}
+section{background:white;border-radius:14px;margin:22px 0;padding:22px}p{margin:10px 0}small,footer{color:#426171}
+select{font:inherit;background:#fff;color:inherit;border:1px solid #94aba6;padding:6px;border-radius:6px}
+.legend{justify-content:flex-start;gap:20px;font-size:14px;margin:14px 0}i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px}
+svg{display:block;width:100%;min-width:600px}#chart{overflow-x:auto}svg text{font:14px system-ui;fill:#426171}
+input{accent-color:#006861;width:100%;margin:12px 0}#detail{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin-top:12px}
+.line{display:grid;grid-template-columns:6em 1fr 4.8em;align-items:center;margin:9px 0;font-variant-numeric:tabular-nums}
+.line strong{text-align:right}.bar{border-radius:3px;height:14px}.note{background:#eff6f3;padding:10px 14px;font-size:14px;border-radius:8px}
+@media(max-width:700px){#detail{grid-template-columns:1fr}body{padding:13px;font-size:14px}section{padding:15px}h1{font-size:24px}}
+</style>
+<header><b>CHRONON / 17</b><a href="README.md">实验记录</a></header>
+<h1>区块里有多少段值得并行编码？</h1>
+<p>每批 8 个区块，每个区块 24 段。重载同一份自然地形后，局部回放完整区块序列化。耗时包含复制和同步，不含写盘。</p>
+<section>
+<div class="controls"><h2>控制多值段数量</h2>
+<label>每批指标 <select id="metric"><option value="p50">P50 耗时</option><option value="p95">P95 耗时</option><option value="p99">P99 耗时</option><option value="mean">平均耗时</option><option value="cpu">平均总 CPU</option><option value="alloc">平均分配</option></select></label></div>
+<div class="legend" id="legend"></div>
+<div id="chart"></div>
+<label for="count">每区块混排四种方块的段数　<b id="k"></b> / 24</label>
+<input type="range" id="count" min="0" max="24" value="8">
+<small>只替换方块编码器的输入。从底部开始混排，其余段为空气。各点有四个进程共 96 个计时批次，P99 即最大值。滑动选择段数。</small>
+</section>
+<section>
+<div class="controls"><h2>与自然地形对照</h2><label>自然样本 <select id="area"><option value="36">全部 88 个区块</option></select></label></div>
+<div id="detail"></div>
+<small>常规并行将首段之后的方块和生物群系一起派发。混合策略只派发多值方块段，少于两段时回退到复用。上方比值按轮配对混合策略与单线程复用，低于 1 表示混合更快。范围取四个进程各自的中位数。CPU 计数粒度较粗，小样本可能偏差较大。</small>
+</section>
+<footer><a href="summary.csv">汇总</a>　<a href="pairs.csv">逐进程配对</a>　<a href="runs/terrain0.csv">重载后逐区块分类</a>　<a href="first.csv">首次计时</a></footer>
+<script>
+const data=__DATA__;
+const $=id=>document.getElementById(id);
+const modes=['RAW','REUSE','POOL','HYBRID'], names=['原编码','单线程复用','常规并行','混合策略'], colors=['#526c81','#007567','#99631b','#a33d65'];
+const rows=id=>modes.map(m=>data.summary.find(r=>r.scene===id&&r.mode===m));
+const chunks=id=>id===36?data.chunks:data.chunks.slice((id-25)*8,(id-24)*8);
+for(let id=25;id<36;id++){
+ const c=chunks(id)[0]; $('area').add(new Option('起点 ('+c.x+', '+c.z+') 的 8 个区块',id));
+}
+$('legend').innerHTML=names.map((n,i)=>'<span><i style="background:'+colors[i]+'"></i>'+n+'</span>').join('');
+function draw(){
+ const metric=$('metric').value,unit=metric==='alloc'?'MB':'ms',k=+$('count').value,area=+$('area').value;
+ $('k').textContent=k;
+ const val=r=>r[metric]/1e6, series=Array.from({length:25},(_,j)=>rows(j).map(val));
+ const max=Math.ceil(Math.max(...series.flat())),x=j=>58+j*33,y=v=>246-210*v/max;
+ let svg='<svg viewBox="0 0 880 288" role="img" aria-label="合成输入下四种编码策略的成本曲线"><text x="8" y="18">'+unit+'</text>';
+ for(let j=0;j<=4;j++){
+  const v=j*max/4;svg+='<path d="M58 '+y(v)+'h792" stroke="#dbe3e3"/><text x="46" y="'+(y(v)+5)+'" text-anchor="end">'+v+'</text>';
+ }
+ for(let j=0;j<=24;j+=2)svg+='<text x="'+x(j)+'" y="270" text-anchor="middle">'+j+'</text>';
+ svg+='<path d="M'+x(k)+' 24V246" stroke="#163849" stroke-dasharray="3 4"/>';
+ modes.forEach((m,i)=>{
+  svg+='<polyline fill="none" stroke="'+colors[i]+'" stroke-width="2.8" points="'+series.map((p,j)=>x(j)+','+y(p[i])).join(' ')+'"/>';
+  svg+='<circle cx="'+x(k)+'" cy="'+y(series[k][i])+'" r="5" fill="'+colors[i]+'"/>';
+ });
+ $('chart').innerHTML=svg+'</svg>';
+ const scale=Math.max(...rows(k).map(val),...rows(area).map(val),0.001);
+ $('detail').innerHTML=[k,area].map(id=>{
+  const a=rows(id), c=chunks(area), count=c.reduce((s,r)=>s+r.multi,0)/c.length;
+  const label=id===k?'合成 · '+id+' 段':'自然 · 平均 '+count.toFixed(2)+' 段';
+  const s=data.pairs.filter(r=>r[1]===id),ratios=s.filter(r=>r[0]!=='all').map(r=>r[5]),all=s.find(r=>r[0]==='all');
+  return '<div><b>'+label+'　('+unit+')</b>'+a.map((r,i)=>'<div class="line"><span>'+names[i]+'</span><div class="bar" style="width:'+val(r)/scale*100+'%;background:'+colors[i]+'"></div><strong>'+val(r).toFixed(3)+'</strong></div>').join('')+
+    '<p class="note">配对耗时比 '+all[5].toFixed(3)+'　·　胜出 '+all[7]+' / '+all[4]+' 批<br>进程中位比范围 '+Math.min(...ratios).toFixed(3)+' – '+Math.max(...ratios).toFixed(3)+'</p></div>';
+ }).join('');
+}
+for(const id of ['metric','count','area'])$(id).addEventListener('input',draw);
+draw();
+</script></html>
