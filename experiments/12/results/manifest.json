@@ -1,0 +1,45 @@
+{
+  "base": "c742f6870dcaecd980b00773ec00d7b86f30a3f0",
+  "java": "java version \"21.0.9\" 2025-10-21 LTS\nJava(TM) SE Runtime Environment (build 21.0.9+7-LTS-338)\nJava HotSpot(TM) 64-Bit Server VM (build 21.0.9+7-LTS-338, mixed mode, sharing)\n",
+  "flags": [
+    "-Xms512m",
+    "-Xmx1280m",
+    "-XX:+UseG1GC",
+    "-Dfile.encoding=UTF-8"
+  ],
+  "os": "Windows-11-10.0.26300-SP0",
+  "logical": 16,
+  "cpu": "Intel64 Family 6 Model 197 Stepping 2, GenuineIntel",
+  "sources": {
+    "Switching.java": "acaf0251100fdc0e64db807c472f5b1ddc77017802d14f319c8a26ab5d7992f0",
+    "Check.java": "12c0de54171ba046e76472ebb3cd013843dcc099c2ee0a86e6e9f40498c3c060",
+    "Challenge.java": "c7e460c7aac53c4681bfa212ba495d5d351022e8c77551270d47ec5efb969f32",
+    "mix.json": "83ab0f3a183de5785f4b5baee3e8ca95adfe5b71663b6102b757d1bb811f0905",
+    "model.json": "7675b5e8bd2387fc71f4f846df8c80e2809c32c6a03b8e62beb924608c730d31",
+    "chronon-neoforge-1.21.1-0.1.0-alpha.5.jar": "97e0a7a7ed84702f6ac14ac122507b6ca51d11bc8f73b851066b57453784f045",
+    "challenge.py": "a53bbe95eee49bdac0c2cf18e92721804674f85dc27c5c23be4ccfdff807b1a1",
+    "switch_model.py": "a2ad7d8bb4ee463fcbba4a7f5b92f76b9aacdce297eb0daaac8b17f200e8268b",
+    "matrix.py": "d502a0640ddc3c22041bf91a6e301a3131541f3ede12277af1f86432930543e3",
+    "adversary.py": "4bc19527590a18b36fbea0371f82d4ea39a599723c403d424a9e6b099d1ea7cc"
+  },
+  "hardware": [
+    "Intel(R) Core(TM) Ultra 7 255H",
+    "16193752"
+  ],
+  "check": "ticks=10000 paths=6 orderedCallsPerPath=677111 cancellations=58660 dueNowCancellations=8020 replacements=151833",
+  "files": {
+    "inputs.json": "29bbf7e7c2acd98451601f4a13b728992409b2b05a7ef5646d21fcb43b341918",
+    "run0.csv.gz": "37045b6602ffb4bd879c7f3a41d04ac675ffadccae66f6a1d28e43ed65beabf4",
+    "run0.log": "74f4879008e8fc40d2e67362ed6e674aeb3ddc7c484ccaa4fd736f3a05de569e",
+    "run1.csv.gz": "a844e3e474a5151d2126f86d8688983fafb5e25788bebb222e157043234798d4",
+    "run1.log": "f61fab51be570819b40348af643d221344b097875595f9928ea55c408a357d69",
+    "run2.csv.gz": "52331d286dc1021a3818fae8734c18a898457e705c52c17f16370a74baf802b3",
+    "run2.log": "e76b489d98cbab2df5fdbecfbd955f467837b5a067c8c238aff7fbd7ad92d262",
+    "run3.csv.gz": "200b81bfeaa38f3681ba31b7a794d303ad73a3cf16b4c2fa67244aaeb3e45f6a",
+    "run3.log": "29ba58c9e0eecd3f93fbaf7e1e86ec45ed656f15020d3f1b02079e6141d71dce",
+    "run4.csv.gz": "7009cb11a4c5ca9b25923aeb664cff6e17d7cc7a150283b7bbda587805bfd58a",
+    "run4.log": "5899257764ae59e683dba308f7064c1882a5563b4a47a22980725fd43c88acfd",
+    "run5.csv.gz": "98de2d94c1196af7fa90c8d7e5ca63155534b23fc38a5021d95bb855a4edc8e9",
+    "run5.log": "566c5c49deda975c7420d70a7ad852b15f66c03553f2d2271521f6989466cfcb"
+  }
+}

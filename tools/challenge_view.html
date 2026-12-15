@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chronon 12 · 调度反例实验室</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f4ed;color:#183337;font:15px/1.6 system-ui,sans-serif}
+main{max-width:1100px;padding:26px 4vw;margin:auto}header,nav,.flex{display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between;align-items:center}
+small,a{color:#006451}small{font-weight:700;letter-spacing:.13em}h1{font-size:clamp(24px,4vw,36px);margin:6px 0}
+p{margin:6px 0 14px}section{background:white;border-radius:16px;margin:18px 0;padding:20px}
+h2{font-size:19px;margin:0 0 5px}#band{width:100%;height:30px;display:block;margin:12px 0 4px}
+select,input{font:inherit;color:inherit;accent-color:#11695b;max-width:100%}select{border:1px solid #bacdc3;border-radius:7px;background:white;padding:5px}
+label,.note,footer{font-size:13px;color:#506264}.note{margin-bottom:10px}strong{color:#005b52}
+.scroll{overflow:auto}table{width:100%;text-align:right;border-collapse:collapse;white-space:nowrap;font-variant-numeric:tabular-nums}
+th,td{padding:8px;border-bottom:1px solid #edf0eb}th:first-child{text-align:left}.bar{width:34%}.bar div{background:#dc8654;height:12px;border-radius:3px}
+.best{background:#edf8f1}.best .bar div{background:#248675}#front{width:100%}#front text{fill:#41595c;font-size:12px}
+#level{width:100%}.box{border-radius:9px;background:#e9f3ef;flex:1;min-width:170px;padding:10px 14px}.box b{font-size:23px;display:block}
+#detail{color:#115d57}#lower{font-size:14px;border-left:3px solid #247f71;padding:4px 10px}
+</style>
+<main><header><small>CHRONON &nbsp; / &nbsp; EXPERIMENT 12</small><a href="README.md">研究记录</a></header>
+<h1>同样的输入，怎样排列最吃亏？</h1>
+<p>每组 512 刻。稀疏刻更新 100 台，密集刻更新 10,000 台。两种刻各占一半。先看实测，再看模型。</p>
+<section><h2>01　六种调度策略的实测表现</h2>
+<nav><label>输入顺序　<select id="scene"></select></label>
+<label>条形长度　<select id="metric"><option value="3">平均耗时</option><option value="5">P95</option><option value="6">P99</option><option value="7">最大值</option></select></label></nav>
+<svg id="band" viewBox="0 0 512 12" preserveAspectRatio="none" role="img" aria-label="512 刻输入序列"></svg>
+<div class="flex note"><span>1　<span style="color:#157461">■ 稀疏</span>　<span style="color:#bc5620">■ 密集</span></span><span id="desc"></span><span>512</span></div>
+<div class="scroll"><table><thead><tr><th>路径</th><th class="bar"></th><th>耗时 μs</th><th>相对本列最快</th><th>均值快于扫描</th><th>切换次数 / 轮</th></tr></thead><tbody id="body"></tbody></table></div>
+<p id="detail"></p><p class="note">每条路径每组输入 6 个 JVM，12 轮，6,144 个单刻。倍数以所选指标中最小的观测值为分母。色条按对数比例绘制。仅逻辑机器，未计整服。</p></section>
+<section><h2>02　模型中，什么阈值能抵抗最坏输入？</h2>
+<p>连续稀疏达到第 n 刻才进入位图，密集刻立即返回扫描。拖动滑块查看每个固定阈值能遇到的最坏完整成本比。</p>
+<div class="flex"><div class="box">当前阈值<b id="n"></b></div><div class="box">该阈值最坏比<b id="fixed"></b></div><div class="box">随机策略最坏期望比<b id="mix"></b></div></div>
+<svg id="front" viewBox="0 0 840 182" role="img" aria-label="固定阈值的最坏比"></svg>
+<label for="level">阈值 1 至 257，最后一档等同始终扫描。图中纵轴按超出最优的比例取对数。</label>
+<input type="range" id="level" min="1" max="257" value="14">
+<p id="lower">这里的分母是预读全部输入、支付切换费用的两状态离线最优。每段开始前输入已固定，随机策略从同一个概率表抽取阈值。同步预约有额外维护成本，未参加模型比较。</p>
+<a href="proof.md">查看最坏输入搜索、上下界与适用范围</a></section>
+<footer><a href="summary.csv">实测汇总</a> · <a href="runs.csv">逐轮统计</a> · <a href="frontier.csv">257 个反例</a> · <a href="mix.json">概率与下界证书</a></footer></main>
+<script>
+const {words,rows,curve,weights}=__DATA__;
+const $=id=>document.getElementById(id);
+const captions={alternate:"每刻交替",shuffle:"随机打散",periodic:"周期 16 刻",tail:"不规则长短段",block:"先稀疏后密集",open:"先密集后稀疏",attack14:"第 14 刻反例 · 分散",packed14:"第 14 刻反例 · 集中",attack15:"第 15 刻反例",attackMix:"随机阈值反例"};
+const paths={SCAN:"固定扫描",BITMAP:"固定位图",EAGER:"立即切换",WAIT14:"第 14 刻",MIX:"随机阈值",MIRROR:"同步预约"};
+$("scene").innerHTML=Object.keys(words).map(s=>'<option value="'+s+'">'+captions[s]+'</option>').join("");
+$("scene").value="attack14";
+function draw(){
+ const name=$("scene").value,metric=+$("metric").value,word=words[name],segments=word.match(/S+/g);
+ $("band").innerHTML=[...word].map((c,i)=>'<rect x="'+i+'" width="1.01" height="12" fill="'+(c==="S"?"#338572":"#df8958")+'"><title>第 '+(i+1)+' 刻 · '+c+'</title></rect>').join("");
+ $("desc").textContent=segments.length+" 段稀疏期，最长 "+Math.max(...segments.map(w=>w.length))+" 刻";
+ const group=rows.filter(r=>r[0]===name),values=group.map(r=>r[metric]);
+ const best=Math.min(...values),worst=Math.max(...values);
+ $("body").innerHTML=group.map(r=>'<tr class="'+(r[metric]===best?"best":"")+'"><th>'+paths[r[1]]+'</th><td class="bar"><div style="width:'+(100*Math.log1p(r[metric]/best)/Math.log1p(worst/best))+'%"></div></td><td>'+(r[metric]/1000).toFixed(2)+'</td><td>'+(r[metric]/best).toFixed(3)+' ×</td><td>'+(r[1]==="SCAN"?"—":r[13]+" / 6")+'</td><td>'+r[11].toFixed(1)+'</td></tr>').join("");
+ const ratio=group[4][metric]/group[3][metric];
+ $("detail").textContent="在这条输入上，随机阈值的"+$("metric").selectedOptions[0].textContent+"比第 14 刻策略"+(ratio<1?"低 ":"高 ")+Math.abs(100*(ratio-1)).toFixed(1)+"%。";
+}
+function model(){
+ const n=+$("level").value,mix=rows.find(r=>r[0]==="attackMix"&&r[1]==="MIX")[17];
+ $("n").textContent=n===257?"始终扫描":"第 "+n+" 刻";
+ $("fixed").textContent=curve[n-1].toFixed(5)+" ×";$("mix").textContent=mix.toFixed(5)+" ×";
+ const x=i=>62+i*3,y=v=>150-32*Math.log((v-1)/.05);
+ let grid="";
+ for(const v of [1.05,1.1,1.2,1.5,2,3])grid+='<path stroke="#dee6df" d="M60 '+y(v)+' H832"/><text x="52" y="'+(y(v)+4)+'" text-anchor="end">'+v+'×</text>';
+ for(const j of [1,14,64,128,192,257])grid+='<text x="'+x(j-1)+'" y="172" text-anchor="middle">'+j+'</text>';
+ $("front").innerHTML=grid+'<polyline fill="none" stroke="#176959" stroke-width="2" points="'+curve.map((v,i)=>x(i)+','+y(v)).join(' ')+'"/><path d="M60 '+y(mix)+' H832" stroke="#bc5620" stroke-dasharray="6 3"/><circle cx="'+x(n-1)+'" cy="'+y(curve[n-1])+'" r="5" fill="#bc5620"/>';
+}
+$("scene").onchange=draw;$("metric").onchange=draw;$("level").oninput=model;draw();model();
+</script></html>
