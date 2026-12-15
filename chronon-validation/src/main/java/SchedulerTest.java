@@ -104,11 +104,43 @@ public final class SchedulerTest {
         }
     }
 
-    static void random() {
+    static void wheelBoundaries(QueueMode mode) {
+        long start = SLEEP - 194;
+        try (var clock = new TickScheduler(start,mode)) {
+            var log = new ArrayList<Integer>();
+            var jobs = new Handle[12];
+            int[] delays = {64,63,1,64,128,65,63,64,128,192,65,64};
+            for (int i=0;i<jobs.length;i++) {
+                int id=i;
+                jobs[i]=clock.register(t->{
+                    if (t==start) return start+delays[id];
+                    log.add(id);
+                    if (id==0) {
+                        jobs[3].close();
+                        jobs[9].wake();
+                    }
+                    return SLEEP;
+                });
+            }
+            check(clock.step()==12 && clock.nextDeadline()==start+1);
+            check(clock.step()==1 && clock.nextDeadline()==start+63);
+            jobs[6].close();
+            while (clock.now()<start+64) clock.step();
+            check(clock.nextDeadline()==clock.now());
+            // Mix heap timers with out-of-order notifications at the same deadline.
+            for (int id:new int[]{10,2,8,4,5,4}) jobs[id].wake();
+            check(clock.pendingCount()==10);
+            check(clock.step()==9);
+            check(log.equals(List.of(2,1,0,2,4,5,7,8,9,10,11)));
+            check(clock.pendingCount()==0 && clock.nextDeadline()==SLEEP);
+        }
+    }
+
+    static void random(QueueMode mode, int span) {
         final int n=256;
         var random=new Random(20261215);
         int events=0;
-        try (var clock=new TickScheduler()) {
+        try (var clock=new TickScheduler(0,mode)) {
             Handle[] jobs=new Handle[n];
             Signal[] channels=new Signal[16];
             Arrays.setAll(channels,i->clock.signal());
@@ -119,7 +151,7 @@ public final class SchedulerTest {
                 int id=i;
                 jobs[i]=clock.register(t->{
                     actual[count[0]++]=id;
-                    return deadline(id,t);
+                    return deadline(id,t,span);
                 },channels[i%16]);
             }
             for(int t=0;t<10000;t++) {
@@ -146,7 +178,7 @@ public final class SchedulerTest {
                 for(int id=0;id<n;id++) {
                     if(expected[id]==t) {
                         check(actual[pos++]==id);
-                        expected[id]=deadline(id,t);
+                        expected[id]=deadline(id,t,span);
                     }
                     if(expected[id]!=SLEEP) timers++;
                     nearest=Math.min(expected[id],nearest);
@@ -155,17 +187,21 @@ public final class SchedulerTest {
                 events+=pos;
             }
         }
-        System.out.println("10000 clock steps, "+events+" ordered callbacks, no deadline or queue mismatch");
+        System.out.println(mode+" span="+span+" 10000 clock steps, "+events+" ordered callbacks, no deadline or queue mismatch");
     }
 
-    static long deadline(int id,long t) {
-        long d=(id*23L+t*17L)%37;
+    static long deadline(int id,long t,int span) {
+        long d=(id*23L+t*17L)%span;
         return d==0?SLEEP:t+d;
     }
 
     public static void main(String[] args) throws Exception {
         graph();
         failures();
-        random();
+        for (var mode:QueueMode.values()) {
+            wheelBoundaries(mode);
+            random(mode,37);
+            random(mode,193);
+        }
     }
 }

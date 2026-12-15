@@ -26,7 +26,14 @@ public final class TickScheduler implements AutoCloseable {
     private Handle first;
     private int registered;
     private boolean failed, closed;
-    // Indexed min heap: one entry per scheduled task, even after repeated changes.
+    public enum QueueMode { HEAP, BUCKETS }
+
+    // Each deadline in [now, now+63] has a unique slot. Far timers and
+    // non-monotone inserts share the indexed heap, without later migration.
+    private static final int SLOTS = Long.SIZE;
+    private final Handle[] heads, tails;
+    private long occupied;
+    private int bucketSize;
     private Handle[] heap = new Handle[16];
     private int size;
 
@@ -34,8 +41,15 @@ public final class TickScheduler implements AutoCloseable {
 
     /** Restore the clock from an application-owned checkpoint. */
     public TickScheduler(long firstTick) {
+        this(firstTick, QueueMode.BUCKETS);
+    }
+
+    public TickScheduler(long firstTick, QueueMode mode) {
         if (firstTick < 0 || firstTick == SLEEP) throw new IllegalArgumentException("invalid tick");
         now = firstTick;
+        boolean buckets = Objects.requireNonNull(mode) == QueueMode.BUCKETS;
+        heads = buckets ? new Handle[SLOTS] : null;
+        tails = buckets ? new Handle[SLOTS] : null;
     }
 
     private void checkThread() {
@@ -50,8 +64,14 @@ public final class TickScheduler implements AutoCloseable {
     public long now() { check(); return now; }
     public int registeredCount() { check(); return registered; }
     /** Includes future deadlines. A nonempty queue need not mean overdue work. */
-    public int pendingCount() { check(); return size; }
-    public long nextDeadline() { check(); return size == 0 ? SLEEP : heap[0].due; }
+    public int pendingCount() { check(); return size + bucketSize; }
+    public long nextDeadline() {
+        check();
+        long best = size == 0 ? SLEEP : heap[0].due;
+        if (occupied == 0) return best;
+        int distance = Long.numberOfTrailingZeros(Long.rotateRight(occupied, (int)now));
+        return Math.min(best, now + distance);
+    }
 
     public Signal signal() { check(); return new Signal(); }
 
@@ -100,6 +120,7 @@ public final class TickScheduler implements AutoCloseable {
         private int index = -1;
         private Edge inputs;
         private Handle prev, next;
+        private Handle earlier, later;
 
         private Handle(Task task) {
             order = Math.incrementExact(serial);
@@ -120,7 +141,7 @@ public final class TickScheduler implements AutoCloseable {
         @Override public void close() {
             checkThread();
             if (task == null) return;
-            if (index >= 0) remove(this);
+            if (due != SLEEP) remove(this);
             for (Edge edge=inputs; edge!=null; edge=edge.sibling) edge.unlink();
             inputs = null;
             if (prev == null) first = next;
@@ -162,8 +183,7 @@ public final class TickScheduler implements AutoCloseable {
         if (current != null) throw new IllegalStateException("recursive flush");
         int count = 0;
         try {
-            while (size != 0 && heap[0].due == now) {
-                current = heap[0];
+            while ((current = ready()) != null) {
                 remove(current);
                 long due = current.task.evaluate(now);
                 if (current.task != null && due != SLEEP) {
@@ -199,9 +219,17 @@ public final class TickScheduler implements AutoCloseable {
         if (closed) return;
         closed = true;
         Arrays.fill(heap,null);
+        if (heads != null) {
+            Arrays.fill(heads,null);
+            Arrays.fill(tails,null);
+        }
+        occupied = 0;
+        bucketSize = 0;
         size = 0;
         while (first != null) {
             first.index = -1;
+            first.due = SLEEP;
+            first.earlier = first.later = null;
             first.close();
         }
         heap = new Handle[0];
@@ -211,13 +239,61 @@ public final class TickScheduler implements AutoCloseable {
         return a.due < b.due || (a.due == b.due && a.order < b.order);
     }
 
+    private static int slot(long tick) { return (int)tick & (SLOTS - 1); }
+
+    // Recheck both fronts after each callback: it can wake or cancel other jobs.
+    private Handle ready() {
+        Handle front = occupied == 0 ? null : heads[slot(now)];
+        if (size != 0 && heap[0].due == now && (front == null || heap[0].order < front.order))
+            return heap[0];
+        return front;
+    }
+
+    private boolean link(Handle job, long due) {
+        int i = slot(due);
+        if (heads[i] == null) {
+            heads[i] = tails[i] = job;
+            occupied |= 1L << i;
+        } else if (job.order > tails[i].order) {
+            job.earlier = tails[i];
+            tails[i].later = job;
+            tails[i] = job;
+        } else if (job.order < heads[i].order) {
+            job.later = heads[i];
+            heads[i].earlier = job;
+            heads[i] = job;
+        } else {
+            return false; // Never scan a long list to insert in the middle.
+        }
+        bucketSize++;
+        return true;
+    }
+
+    private void unlink(Handle job) {
+        int i = slot(job.due);
+        if (job.earlier == null) heads[i] = job.later;
+        else job.earlier.later = job.later;
+        if (job.later == null) tails[i] = job.earlier;
+        else job.later.earlier = job.earlier;
+        job.earlier = job.later = null;
+        if (heads[i] == null) occupied &= ~(1L << i);
+        bucketSize--;
+    }
+
     private void put(int i, Handle job) {
         heap[i] = job;
         job.index = i;
     }
 
-    // Insert a new entry or decrease the key of an existing timer.
+    // Wake replaces an existing deadline. No stale timers in either queue.
     private void schedule(Handle job,long due) {
+        if (heads != null) {
+            if (job.due != SLEEP) remove(job);
+            if (due - now < SLOTS && link(job,due)) {
+                job.due = due;
+                return;
+            }
+        }
         job.due = due;
         int i = job.index;
         if (i < 0) {
@@ -239,6 +315,11 @@ public final class TickScheduler implements AutoCloseable {
 
     private void remove(Handle job) {
         int i = job.index;
+        if (i < 0) {
+            unlink(job);
+            job.due = SLEEP;
+            return;
+        }
         job.index = -1;
         job.due = SLEEP;
         Handle last = heap[--size];
