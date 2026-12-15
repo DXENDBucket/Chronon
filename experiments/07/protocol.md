@@ -10,6 +10,8 @@
 
 ## 运行方法
 
+本轮[宿主源码归档](sources.zip)用于离线校验。精确重建原探针请切到本轮标签。
+
 Git 标签 v0.1.0-alpha.4。宿主构建与探针对应 c59ca80。Windows 11、Core Ultra 7 255H、约 15.4 GiB RAM、Oracle JDK 21.0.9。宿主为 Minecraft 1.21.1、NeoForge 21.1.228。原始数据目录的 environment.json 给出配置和哈希。正式库只有主动调用的 API。宿主运行器要求本机已接受 EULA 的独立服，仅在临时隔离实例加载测试探针。不要把 probe 装到游玩实例。
 
 ```powershell

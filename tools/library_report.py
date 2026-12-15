@@ -19,7 +19,8 @@ def read(file):
 
 def verify_sources(folder, meta):
     if folder.resolve() in (ROOT/"experiments/04/results", ROOT/"experiments/05/results",
-                             ROOT/"experiments/05/spatial-regression", ROOT/"experiments/06/results"):
+                             ROOT/"experiments/05/spatial-regression", ROOT/"experiments/06/results",
+                             ROOT/"experiments/07/results"):
         with zipfile.ZipFile(folder.parent/"sources.zip") as z:
             for path, hashes in meta["sources"].items():
                 for name,sha in hashes.items():
