@@ -34,6 +34,8 @@ Git 标签 experiment-08，宿主测试代码 c5c216a，库为 Chronon 0.1.0-alp
 
 ## 复现
 
+宿主和独立回放的离线复核使用[归档源码](sources.zip)。重新运行请切到 experiment-08 标签，确保使用原来的机器和调度器实现。
+
 从仓库根目录运行。离线重建统计只需 Python。独立回放还需要 Git、JDK 21。重新测量宿主需要本机已接受 EULA 的 NeoForge 独立服。测试器只在隔离目录加载探针并自行停服，禁止把 probe 用在游玩实例。重新运行使用新的输出目录。
 
 ```powershell

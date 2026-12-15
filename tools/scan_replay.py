@@ -3,6 +3,8 @@ import argparse
 import csv
 from collections import defaultdict
 import gzip
+import hashlib
+import zipfile
 import json
 import math
 from pathlib import Path
@@ -58,7 +60,11 @@ def run(folder,percent):
 def verify(folder):
     meta=json.loads((folder/"environment.json").read_text())
     percent=meta.get("percent",1)
-    if meta["sources"]!=sources() or percent not in (1,40):
+    actual=sources()
+    if folder.resolve() in (LAB/"replay",LAB/"confirm"):
+        with zipfile.ZipFile(LAB/"sources.zip") as z:
+            actual={name:hashlib.sha256(z.read(name)).hexdigest() for name in actual}
+    if meta["sources"]!=actual or percent not in (1,40):
         raise ValueError("changed overlay or replay")
     groups=defaultdict(list)
     forks=3 if percent==1 else 6
