@@ -76,6 +76,7 @@ tasks.assemble { dependsOn(":chronon-core-java:jar", ":chronon-bridge:jar", ":ch
 findProject(":chronon-library")?.let { libraryProject ->
     val example = project(":sensor-example")
     val press = project(":press-example")
+    val meter = project(":chronon-meter")
     val host = providers.environmentVariable("CHRONON_HOST").orNull
     val libs = if (host == null) file(".local/libraries") else file("$host/libraries")
     val patched = libs.resolve("net/neoforged/neoforge/21.1.228/neoforge-21.1.228-server.jar")
@@ -83,9 +84,9 @@ findProject(":chronon-library")?.let { libraryProject ->
         include("**/*.jar")
         exclude("**/*-unpacked.jar", "**/*-slim.jar")
     }
-    configure(listOf(libraryProject, example, press)) {
+    configure(listOf(libraryProject, example, press, meter)) {
         apply(plugin = "java-library")
-        version = if (this == example) "0.1.0-alpha.1" else "0.1.0-alpha.5"
+        version = if (this == example || this == meter) "0.1.0-alpha.1" else "0.1.0-alpha.5"
         extensions.configure<JavaPluginExtension> {
             toolchain.languageVersion.set(JavaLanguageVersion.of(21))
         }
@@ -98,11 +99,34 @@ findProject(":chronon-library")?.let { libraryProject ->
     }
     libraryProject.dependencies.add("compileOnly", apiProject)
     libraryProject.dependencies.add("compileOnly", scheduler)
-    libraryProject.tasks.named<ProcessResources>("processResources") {
-        inputs.property("modVersion", libraryProject.version)
-        filesMatching("META-INF/neoforge.mods.toml") {
-            expand("modVersion" to libraryProject.version)
+    for (mod in listOf(libraryProject, meter)) {
+        mod.tasks.named<ProcessResources>("processResources") {
+            inputs.property("modVersion", mod.version)
+            filesMatching("META-INF/neoforge.mods.toml") {
+                expand("modVersion" to mod.version)
+            }
         }
+    }
+    val meterJar = meter.tasks.named<Jar>("jar") {
+        archiveBaseName.set("chronon-meter-neoforge-1.21.1")
+        isPreserveFileTimestamps = false
+        isReproducibleFileOrder = true
+    }
+    val meterSets = meter.extensions.getByType<SourceSetContainer>()
+    val meterTests = meterSets.create("validation") {
+        compileClasspath += meterSets.getByName("main").output
+        runtimeClasspath += meterSets.getByName("main").output
+    }
+    val windowTest = meter.tasks.register<JavaExec>("windowTest") {
+        classpath = meterTests.runtimeClasspath
+        mainClass.set("dev.chronon.meter.WindowTest")
+    }
+    meter.tasks.named("test") { dependsOn(windowTest) }
+    tasks.check { dependsOn(windowTest) }
+    meter.tasks.register<Copy>("export") {
+        dependsOn(windowTest)
+        from(meterJar)
+        into(rootProject.file("dist"))
     }
     val modJar = libraryProject.tasks.named<Jar>("jar") {
         archiveBaseName.set("chronon-neoforge-1.21.1")

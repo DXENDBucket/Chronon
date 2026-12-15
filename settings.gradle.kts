@@ -5,7 +5,7 @@ include("chronon-api", "chronon-scheduler")
 val host = providers.environmentVariable("CHRONON_HOST").orNull
 val libraries = if (host == null) file(".local/libraries") else file("$host/libraries")
 if (libraries.resolve("net/neoforged/neoforge/21.1.228").isDirectory) {
-    include("chronon-library", "sensor-example", "press-example")
+    include("chronon-library", "chronon-meter", "sensor-example", "press-example")
     project(":sensor-example").projectDir = file("examples/sensor-mod")
     project(":press-example").projectDir = file("examples/press-mod")
 }

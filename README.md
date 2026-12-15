@@ -6,6 +6,8 @@
 
 在仓库根目录运行 `python tools/continuity.py` 可查看交接。只检查入口时加 `--check`。它只读本地文件，检查编号报告、交接栏目、发布库引用和入口链接。数据可信度、行为与性能由各轮的专用验证程序和人工复核判断。
 
+**给玩家**　[Chronon Meter 独立查询模组](dist/chronon-meter-neoforge-1.21.1-0.1.0-alpha.1.jar) · [用 `/chronon` 查看最近的服务端 Tick 耗时](docs/meter.md)
+
 **给模组作者**　[Chronon 0.1.0-alpha.5 库](dist/chronon-neoforge-1.21.1-0.1.0-alpha.5.jar) · [压机迁移与调度 API](docs/scheduler.md) · [批量查询接入](docs/library.md)
 
 [实验 14　密集写入值得先分块吗](experiments/14/README.md) · [分块与对照波动交互图](experiments/14/layout.html) · [异常慢刻](experiments/14/spikes.csv)
@@ -34,6 +36,7 @@
 | [chronon-scheduler](chronon-scheduler/src/main/java/dev/chronon/api/schedule/) | Java 21 单线程逻辑时钟、依赖通知和可取消的到期任务 |
 | [examples/press-mod](examples/press-mod/) | 压机接入示例和独立的逐刻对照探针 |
 | [chronon-library](chronon-library/src/main/java/dev/chronon/neoforge/) | 面向模组作者的 NeoForge 库，无实验夹具、Mixin 或 JNI |
+| [chronon-meter](chronon-meter/) | 手动读取内置 Tick 耗时历史的独立模组，无逐刻回调 |
 | [examples/sensor-mod](examples/sensor-mod/) | 只通过正式 jar 接入的示例模组，测试探针单独打包 |
 | [chronon-core-java](chronon-core-java/src/main/java/chronon/core/) | 纯 Java 21 的版本索引和批量失效算法 |
 | [chronon-core-rust](chronon-core-rust/src/lib.rs) | 纯 Rust 的批量失效算法 |
@@ -88,7 +91,7 @@ python tools/layout_report.py experiments/14/ticks
 python tools/inputs.py experiments/09/results --trace
 ```
 
-完整宿主重放见[实验 02](experiments/02/README.md)。研究用 lab 和 probe jar 会构造夹具和自动停止测试服，请只在隔离实例中运行。dist 目录只导出库，不能与同 ID 的 lab 混装。普通 Java 测试和独立回放不会启动游戏。
+完整宿主重放见[实验 02](experiments/02/README.md)。研究用 lab 和 probe jar 会构造夹具和自动停止测试服，请只在隔离实例中运行。dist 目录提供库和独立的 Meter 查询模组，不能与同 ID 的 lab 混装。普通 Java 测试和独立回放不会启动游戏。
 
 ## 当前范围
 

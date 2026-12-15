@@ -1,0 +1,21 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="All Rights Reserved"
+
+[[mods]]
+modId="chronon_meter"
+version="${modVersion}"
+displayName="Chronon Meter"
+description="Read the recent server tick times with /chronon."
+
+[[dependencies.chronon_meter]]
+modId="minecraft"
+type="required"
+versionRange="[1.21.1]"
+side="BOTH"
+
+[[dependencies.chronon_meter]]
+modId="neoforge"
+type="required"
+versionRange="[21.1.228,21.2)"
+side="BOTH"
