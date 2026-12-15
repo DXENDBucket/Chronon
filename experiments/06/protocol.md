@@ -20,6 +20,8 @@ Varghese 和 Lauck 在 [1987 年的时间轮论文](https://www.cs.columbia.edu/
 
 ## 复现命令
 
+离线检查直接使用[本轮源码归档](sources.zip)。重新跑宿主或独立计时请切到本轮标签，后续版本的默认命令会运行新对照。
+
 使用 Git 标签 v0.1.0-alpha.3。宿主代码和构建对应 f26ab63。Windows 11、Core Ultra 7 255H、约 15.4 GiB RAM、Oracle JDK 21.0.9、Minecraft 1.21.1、NeoForge 21.1.228。各自 environment.json 保存程序与 JVM 配置，宿主还包括世界、脚本和依赖哈希。宿主需要已接受 EULA 的本地独立服，测试只读其安装，在隔离副本中运行。禁止把 probe 装到游玩实例。
 
 ```powershell
