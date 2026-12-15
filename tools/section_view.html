@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chronon 16 · 区块编码与真实保存</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f4ed;color:#173638;font:15px/1.55 system-ui,sans-serif}
+main{max-width:1060px;margin:auto;padding:26px 4vw}header,.row,nav{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+small,a{color:#006451}small{font-weight:750;letter-spacing:.14em}
+h1{font-size:clamp(24px,4vw,34px);margin:6px 0}h2{font-size:19px;margin:0}
+section{background:white;border-radius:14px;padding:18px;margin:17px 0}p{margin:8px 0 14px}
+select{color:inherit;border:1px solid #bdcdc6;border-radius:6px;background:white;font:inherit;padding:6px 9px;cursor:pointer}
+label,footer,.note{font-size:14px;color:#496461}
+strong{display:block;font-size:18px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pad{min-width:0;background:#f4f6f2;padding:14px;border-radius:8px}
+.line{display:grid;grid-template-columns:96px 1fr 65px;align-items:center;gap:6px;font-variant-numeric:tabular-nums;margin:9px 0}
+.line b{text-align:right}.line i{display:block;border-radius:3px;height:19px}
+#parts{font-variant-numeric:tabular-nums;padding:10px 14px;border-left:3px solid #468f83;background:#f1f6f4;margin:12px 0}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;white-space:nowrap}th,td{padding:8px 10px;text-align:right;border-bottom:1px solid #dce6e2}th:first-child,td:first-child{text-align:left}
+.scroll{overflow:auto}.gain{color:#006e52}.loss{color:#af481b}
+@media(max-width:760px){.grid{grid-template-columns:1fr}}
+</style>
+<main>
+<header><small>CHRONON &nbsp; / &nbsp; EXPERIMENT 16</small><a href="README.md">实验报告</a></header>
+<h1>并行编码和跳过重复工作，哪种更省？</h1>
+<p>同一套 NeoForge 区块编码器 · 六次重载回放 · 三对独立服保存</p>
+<nav>
+<label>每批区块数　<select id="n"><option>1</option><option>3</option><option selected>12</option></select></label>
+<label>局部指标　<select id="metric"><option value="p50">耗时 P50</option><option value="mean">耗时均值</option><option value="p95">耗时 P95</option><option value="p99">耗时 P99</option><option value="alloc">平均总分配</option><option value="cpu">平均线程 CPU 合计</option></select></label>
+</nav>
+<section>
+<div class="row"><h2>重载后单独调用区块序列化</h2><span id="unit"></span></div>
+<p class="note">两图共用刻度。每条路径每种输入有 240 批，不含写盘。混合输入只替换方块编码器的入参，其余世界保持原样。</p>
+<div class="grid" id="charts"></div>
+<div id="parts"></div>
+<p class="note">原编码保留回放钩子。分段计时另测每次调色板编码。串行副本和三线程副本都先复制容器。等待时间包含工作线程正在执行的时间。总分配与 CPU 均包含三个工作线程，短批次的 CPU 读数受系统计时粒度影响。</p>
+</section>
+<section>
+<div class="row"><h2>实际保存到磁盘</h2>
+<label>比较　<select id="host"><option value="serialize">区块序列化</option><option value="save">保存调用</option><option value="wall">整个服务端刻</option><option value="metadata">世界元数据</option></select></label></div>
+<p>每行配对相同负载和保存顺序。负值代表复用更快。正式保存沿用平坦世界，只比较分段计时与复用路径。时间单位为 ms。</p>
+<div class="scroll"><table><thead><tr><th>进程对</th><th>保存刻号</th><th>分段计时</th><th>复用</th><th>差值</th><th>复用次数</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p class="note">整刻包括放置木桶、核验物品和保存。首次调用与文件系统波动均可能改变结果。每个条件仅有三对独立启动。</p>
+</section>
+<footer><a href="local.csv">局部汇总</a> · <a href="pairs.csv">进程内配对</a> · <a href="saves.csv">逐次保存</a> · <a href="host.csv">全程统计</a></footer>
+</main>
+<script>
+const {local,saves}=__DATA__, $=id=>document.getElementById(id);
+const ms=x=>(x/1e6).toFixed(3), names={RAW:"原编码",DIRECT:"分段计时",COPY:"串行副本",POOL:"三线程副本",REUSE:"单值复用"};
+const colors=["#486171","#69869a","#9b8050","#b35d35","#007566"];
+function render(){
+ const n=+$("n").value,metric=$("metric").value,host=$("host").value;
+ const get=(fx,m)=>local.find(t=>t.chunks===n&&t.mode===m&&t.fixture===fx);
+ function value(t){
+  if(metric==="alloc")return (t.main_alloc+t.worker_alloc)/1048576;
+  if(metric==="cpu")return (t.main_cpu+t.worker_cpu)/1e6;
+  return t[metric]/1e6;
+ }
+ const max=Math.max(...local.filter(t=>t.chunks===n).map(value));
+ $("unit").textContent=metric==="alloc"?"MiB / 批":"ms / 批";
+ $("charts").innerHTML=["flat","mixed"].map(fx=>{
+  const caption=fx==="flat"?"平坦世界与木桶":"每段四种方块混排";
+  const lines=Object.entries(names).map(([m,title],i)=>{
+   const v=value(get(fx,m));
+   return '<div class="line"><span>'+title+'</span><span><i style="width:'+(v*100/max)+'%;background:'+colors[i]+'"></i></span><b>'+v.toFixed(3)+'</b></div>';
+  }).join("");
+  const t=get(fx,"REUSE");
+  return '<div class="pad"><strong>'+caption+'</strong>'+lines+'每批复用 '+t.hits+' / '+48*n+' 次编码</div>';
+ }).join("");
+ $("parts").innerHTML=["flat","mixed"].map(fx=>{
+  const t=get(fx,"POOL");
+  return (fx==="flat"?"平坦":"混合")+" · 三线程每批平均快照 "+ms(t.snapshot)+" ms，提交 "+ms(t.submit)+" ms，等待 "+ms(t.wait)+" ms";
+ }).join("<br>");
+ $("rows").innerHTML=[0,1,2].map(f=>{
+  const pair=saves.filter(t=>t.fork===f&&t.target===n),a=pair.find(t=>t.mode==="DIRECT"),b=pair.find(t=>t.mode==="REUSE"),diff=b[host]-a[host];
+  return '<tr><td>'+(f+1)+'</td><td>'+a.tick+'</td><td>'+ms(a[host])+'</td><td>'+ms(b[host])+'</td><td class="'+(diff<0?'gain':'loss')+'">'+(diff>0?"+":"")+ms(diff)+'</td><td>'+b.hits+'</td></tr>';
+ }).join("");
+}
+document.querySelectorAll("select").forEach(e=>e.onchange=render);render();
+</script></html>
