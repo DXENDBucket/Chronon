@@ -15,6 +15,10 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 public final class PressProbe {
     private static final int N=100_000, WARM=64, SAMPLES=128, LENGTH=WARM+SAMPLES+8;
     private static final int[] RATES={0,10,100,500,1000,5000,N,N};
+    private static final int[] DENSITIES={100,250,500,750,1000,1250,1500,2000,3000,4000,6000,10000,25000,50000,N};
+    private static final boolean DENSITY=Boolean.getBoolean("chronon.density");
+    private static final int PERIOD=32, BLOCK=8*PERIOD;
+    private static final int END=DENSITY?DENSITIES.length*BLOCK:RATES.length*LENGTH;
     private static final int[] shuffled=new int[N];
     private static final String[] ORDERS={"pbm","pmb","bpm","bmp","mpb","mbp"};
     private static final ThreadMXBean CPU=(ThreadMXBean)ManagementFactory.getThreadMXBean();
@@ -122,11 +126,26 @@ public final class PressProbe {
     }
 
     private static void compare(boolean setup) {
-        int offset=tick%LENGTH, rate=setup ? 0 : RATES[tick/LENGTH];
-        int n=(offset>=WARM+SAMPLES || (rate==N && offset%32!=0)) ? 0 : rate;
-        int start=(offset*rate)%N;
-        boolean shuffle=tick/LENGTH==RATES.length-1;
-        String order=ORDERS[(tick+PAIR-1)%ORDERS.length];
+        int offset, rate, n, start, rotation;
+        boolean shuffle;
+        if (DENSITY) {
+            int block=tick/BLOCK;
+            offset=tick%BLOCK;
+            rate=setup?0:DENSITIES[PAIR%2==1?block:DENSITIES.length-1-block];
+            n=offset%PERIOD==0?rate:0;
+            start=0;
+            shuffle=true;
+            // Every measured peak sees all six orders in each JVM.
+            rotation=offset/PERIOD+offset%PERIOD;
+        } else {
+            offset=tick%LENGTH;
+            rate=setup?0:RATES[tick/LENGTH];
+            n=(offset>=WARM+SAMPLES || (rate==N && offset%32!=0)) ? 0 : rate;
+            start=(offset*rate)%N;
+            shuffle=tick/LENGTH==RATES.length-1;
+            rotation=tick;
+        }
+        String order=ORDERS[(rotation+PAIR-1)%ORDERS.length];
         Sample[] samples=new Sample[3];
         for (int i=0;i<3;i++) {
             char mode=order.charAt(i);
@@ -155,13 +174,13 @@ public final class PressProbe {
                   && clock.nextDeadline()==next && clock.now()==(setup?0:tick+1));
         }
         var rt=Runtime.getRuntime();
-        String stage=setup?"setup":offset<WARM?"warm":offset<WARM+SAMPLES?"run":"drain";
+        String stage=setup?"setup":offset<WARM?"warm":DENSITY || offset<WARM+SAMPLES?"run":"drain";
         rows.add(stage+","+rate+","+offset+","+order+","+shuffle+","+n+","+total+","+live+","+next+","
                 +samples[0].csv()+","+samples[1].csv()+","+samples[2].csv()+","+(rt.totalMemory()-rt.freeMemory()));
     }
 
     @SubscribeEvent public static void tick(ServerTickEvent.Post e) {
-        if (PAIR<=0 || ++age<60 || tick>=RATES.length*LENGTH) return;
+        if (PAIR<=0 || ++age<60 || tick>=END) return;
         if (age==60) {
             lifecycle();
             check(CPU.isThreadCpuTimeEnabled() && CPU.isThreadAllocatedMemoryEnabled());
@@ -176,7 +195,7 @@ public final class PressProbe {
             e.getServer().tickRateManager().requestGameToSprint(10000);
         }
         compare(false);
-        if (++tick==RATES.length*LENGTH) {
+        if (++tick==END) {
             check(bucket.clock.pendingCount()==0 && bitmap.clock.pendingCount()==0);
             bucket.clock.close();
             bitmap.clock.close();

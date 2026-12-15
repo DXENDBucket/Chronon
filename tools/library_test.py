@@ -15,7 +15,7 @@ MOD = ROOT/"chronon-library/build/libs/chronon-neoforge-1.21.1-0.1.0-alpha.4.jar
 WORLD = ROOT/"experiments/01/results/snapshot.zip"
 
 
-def run(out, pair, libraries, probe, press):
+def run(out, pair, libraries, probe, press, density):
     print("Starting isolated consumer",pair,flush=True)
     with tempfile.TemporaryDirectory(dir=WORK,prefix="consumer-") as tmp:
         instance=Path(tmp)
@@ -30,14 +30,16 @@ def run(out, pair, libraries, probe, press):
         log=WORK/f"consumer-{pair}.log"
         prop="pressProbe" if press else "probe"
         cmd=[str(BIN/"java"),*FLAGS,f"-Dchronon.{prop}={pair}","@"+ARGS.as_posix(),"nogui"]
+        if density:
+            cmd.insert(1,"-Dchronon.density=true")
         with log.open("wb") as f:
             result=subprocess.run(cmd,cwd=instance,stdout=f,stderr=subprocess.STDOUT,
-                                  stdin=subprocess.DEVNULL,timeout=180)
+                                  stdin=subprocess.DEVNULL,timeout=300)
         text=log.read_text(encoding="utf8",errors="replace")
         if result.returncode or "CHRONON lifecycle OK" not in text or not (instance/"paired.csv").exists():
             raise RuntimeError(log)
         raw=(instance/"paired.csv").read_bytes()
-        expected=1601 if press else 960
+        expected=3841 if density else 1601 if press else 960
         if len(raw.splitlines())!=expected+1:
             raise ValueError("incomplete benchmark")
         (out/f"pair-{pair}.csv.gz").write_bytes(gzip.compress(raw,mtime=0))
@@ -48,7 +50,9 @@ if __name__=="__main__":
     parser=argparse.ArgumentParser()
     parser.add_argument("out",type=Path)
     parser.add_argument("--press",action="store_true")
+    parser.add_argument("--density",action="store_true",help="Run the fixed-permutation press density sweep")
     args=parser.parse_args()
+    args.press = args.press or args.density
     consumer="examples/press-mod" if args.press else "examples/sensor-mod"
     name="press-example-0.1.0-alpha.4" if args.press else "sensor-example-0.1.0-alpha.1"
     probe=ROOT/consumer/"build/libs"/(name+"-probe.jar")
@@ -67,6 +71,8 @@ if __name__=="__main__":
               java=subprocess.check_output([BIN/"java","-version"],stderr=subprocess.STDOUT,text=True),
               libraries=manifest(libraries),args=ARGS.as_posix(),properties=PROPS,
               sources={p:manifest(ROOT/p/"src") for p in ("chronon-api","chronon-library","chronon-scheduler",consumer)})
+    if args.density:
+        info["jvm"]=["-Dchronon.density=true",*FLAGS]
     (args.out/"environment.json").write_text(json.dumps(info,indent=2))
     for pair in range(1,7 if args.press else 4):
-        run(args.out,pair,libraries,probe,args.press)
+        run(args.out,pair,libraries,probe,args.press,args.density)
