@@ -1,0 +1,3 @@
+HEAP ticks=10919 accepted=61538 cancelled=17642 reads=1433497 orderedObserverCalls=61908 pending=0
+BUCKETS ticks=10919 accepted=61538 cancelled=17642 reads=1433497 orderedObserverCalls=61908 pending=0
+BITMAP ticks=10919 accepted=61538 cancelled=17642 reads=1433497 orderedObserverCalls=61908 pending=0

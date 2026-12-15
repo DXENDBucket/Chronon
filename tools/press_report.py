@@ -14,6 +14,8 @@ RATES = (0, 10, 100, 500, 1000, 5000, 100000)
 NEVER = 2**63-1
 MODES = {2:("poll","event"),3:("poll","heap","bucket"),4:("poll","bucket","bitmap")}
 ORDERS = {3:("phb","pbh","hpb","hbp","bph","bhp"),4:("pbm","pmb","bpm","bmp","mpb","mbp")}
+# The original --press workload is unchanged when --batch is off.
+MODES[5], ORDERS[5] = MODES[4], ORDERS[4]
 
 
 def plan(triple=False):

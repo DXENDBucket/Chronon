@@ -16,7 +16,7 @@ MODES = ("poll","bucket","bitmap")
 LABELS = ("inject","finish","idle","cycle")
 
 
-def check_run(folder, pair, groups):
+def check_run(folder, pair, groups, modes=MODES):
     rows = read(folder/f"pair-{pair}.csv.gz")
     if len(rows) != len(RATES)*256+1:
         raise ValueError(f"incomplete fork {pair}")
@@ -35,15 +35,19 @@ def check_run(folder, pair, groups):
         next_tick = t+8-phase if pending else NEVER
         order = ORDERS[4][(cycle+phase+pair-1)%6]
         stage = "setup" if setup else "warm" if cycle<2 else "run"
-        fields = ("rate","offset","inserted","total","pending","next","poll_calls","bucket_calls","bitmap_calls")
+        fields = ("rate","offset","inserted","total","pending","next",*(m+"_calls" for m in modes))
         calls = 100000 if setup else inputs+due
         expected = (n,offset,inputs,total,pending,next_tick,0 if setup else 100000,calls,calls)
         if (tuple(int(r[k]) for k in fields)!=expected or r["stage"]!=stage
                 or r["order"]!=order or r["shuffle"]!="true"):
             raise ValueError((pair,index,r,expected))
-        for mode in MODES:
+        for mode in modes:
             if min(int(r[mode+k]) for k in ("_ns","_cpu_ns","_B"))<0:
                 raise ValueError((pair,t,mode,"invalid counter"))
+            if "batch" in modes and mode!="poll":
+                elapsed=int(r[mode+"_input_ns"])
+                if not 0<=elapsed<=int(r[mode+"_ns"]) or (not inputs and elapsed):
+                    raise ValueError((pair,t,mode,"invalid input time"))
         if int(r["used_B"])<=0:
             raise ValueError("missing memory sample")
         if stage=="warm":
@@ -63,21 +67,23 @@ def mean_us(rows,mode):
     return statistics.fmean(int(r[mode+"_ns"]) for r in rows)/1000
 
 
-def report(folder):
+def report(folder, modes=MODES):
     meta = json.loads((folder/"environment.json").read_text())
     verify_sources(folder,meta)
-    if (digest(ROOT/"dist/chronon-neoforge-1.21.1-0.1.0-alpha.4.jar")!=meta["library"]
+    alpha=4 if folder.resolve()==ROOT/"experiments/08/results" else 5
+    if (digest(ROOT/f"dist/chronon-neoforge-1.21.1-0.1.0-alpha.{alpha}.jar")!=meta["library"]
             or digest(ROOT/"experiments/01/results/snapshot.zip")!=meta["world"]
+            or ("-Dchronon.batchInputs=true" in meta["jvm"])!=("batch" in modes)
             or "-Dchronon.density=true" not in meta["jvm"]):
         raise ValueError("wrong library, snapshot or launch mode")
     groups=defaultdict(list)
     for pair in range(1,7):
-        check_run(folder,pair,groups)
+        check_run(folder,pair,groups,modes)
     with (folder/"summary.csv").open("w",newline="") as f:
         w=csv.writer(f)
         w.writerow("rate,phase,pair,mode,n,mean_us,p50_us,p95_us,p99_us,max_us,over50_pct,mean_cpu_us,cpu_nonzero,mean_B,heap_max_B,over100us,over1ms,over10ms".split(","))
         for (rate,phase,pair),rows in sorted(groups.items()):
-            for mode in MODES:
+            for mode in modes:
                 us=sorted(int(r[mode+"_ns"])/1000 for r in rows)
                 cpu=[int(r[mode+"_cpu_ns"])/1000 for r in rows]
                 metrics=[statistics.fmean(us),*[us[math.ceil(p*len(us))-1] for p in (.5,.95,.99)],
@@ -91,7 +97,7 @@ def report(folder):
         for n in RATES:
             for label in LABELS:
                 all_rows=groups[n,label,"all"]
-                for mode in MODES[1:]:
+                for mode in modes[1:]:
                     ratios=[]
                     for i in range(1,7):
                         rows=groups[n,label,str(i)]
