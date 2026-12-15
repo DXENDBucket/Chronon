@@ -1,0 +1,7 @@
+MEASURED_18 dirty=32 blocked=0 writes=32 calls=1536
+difference 10 [SkyLight]
+difference 11 [SkyLight]
+difference 15 [SkyLight]
+difference 16 [SkyLight]
+difference 17 [SkyLight]
+java.lang.AssertionError: submitted NBT [208, 208] [sections]

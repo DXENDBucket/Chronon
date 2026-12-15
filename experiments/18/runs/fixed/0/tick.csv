@@ -1,0 +1,2 @@
+tick,game,prime,load,setup,warm,wall,save,levels,maps,serialize,metadata,file,compress,replace,players,cpu,alloc,encode_alloc,heap,qin,qout,dirty,blocked,calls,blocks,biomes,return_gap,target_ns,target_bytes
+63,126,9243000,221842600,1599600,779769500,28420400,22570300,16731500,15958600,14153100,5803200,5061500,2912300,1843700,1200,15625000,23886632,22919776,458317960,0,0,32,0,1536,0,0,5847100,14167500,22919776

@@ -10,6 +10,8 @@
 
 **给模组作者**　[Chronon 0.1.0-alpha.5 库](dist/chronon-neoforge-1.21.1-0.1.0-alpha.5.jar) · [压机迁移与调度 API](docs/scheduler.md) · [批量查询接入](docs/library.md)
 
+[实验 18　自然区块保存与重载](experiments/18/README.md) · [整刻与后台写入](experiments/18/saves.html) · [输入等价性](experiments/18/matches.csv)
+
 [实验 17　多值段数量能预测并行收益吗](experiments/17/README.md) · [自然地形与合成扫描](experiments/17/terrain.html) · [逐进程配对](experiments/17/pairs.csv)
 
 [实验 16　区块编码该并行还是复用](experiments/16/README.md) · [两类输入与真实保存对照](experiments/16/sections.html) · [进程内配对](experiments/16/pairs.csv)
@@ -95,6 +97,7 @@ python tools/layout_report.py experiments/14/ticks
 python -S tools/save_report.py experiments/15/ticks --counterexample experiments/15/counterexample --files experiments/15/replay --sync experiments/15/sync
 python -S tools/section_report.py experiments/16/runs
 python -S tools/terrain_report.py experiments/17/runs
+python -S tools/natural_report.py experiments/18/runs
 
 # 另用 JDK 21 编译压机示例并核对带取消与同刻读取的轨迹
 python tools/inputs.py experiments/09/results --trace

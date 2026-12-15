@@ -1,0 +1,27 @@
+comparison,container,before,after,count
+2-0 to 2-1,block_states,minecraft:andesite,minecraft:diorite,21
+2-0 to 2-1,block_states,minecraft:deepslate,minecraft:deepslate_gold_ore,4
+2-0 to 2-1,block_states,minecraft:diorite,minecraft:andesite,9
+2-0 to 2-1,block_states,minecraft:diorite,minecraft:granite,82
+2-0 to 2-1,block_states,minecraft:granite,minecraft:andesite,47
+2-0 to 2-1,block_states,minecraft:granite,minecraft:diorite,58
+2-0 to 2-1,block_states,minecraft:stone,minecraft:coal_ore,15
+2-0 to 2-1,block_states,minecraft:tuff,minecraft:deepslate_diamond_ore,3
+3-0 to 3-1,block_states,minecraft:andesite,minecraft:diorite,89
+3-0 to 3-1,block_states,minecraft:andesite,minecraft:granite,32
+3-0 to 3-1,block_states,minecraft:deepslate,minecraft:deepslate_gold_ore,4
+3-0 to 3-1,block_states,minecraft:diorite,minecraft:andesite,9
+3-0 to 3-1,block_states,minecraft:diorite,minecraft:granite,82
+3-0 to 3-1,block_states,minecraft:granite,minecraft:andesite,47
+3-0 to 3-1,block_states,minecraft:granite,minecraft:diorite,58
+3-0 to 3-1,block_states,minecraft:stone,minecraft:coal_ore,15
+3-0 to 3-1,block_states,minecraft:tuff,minecraft:deepslate_diamond_ore,3
+2-0 to 3-0,block_states,minecraft:acacia_leaves,minecraft:air,54
+2-0 to 3-0,block_states,minecraft:acacia_leaves,minecraft:oak_leaves,4
+2-0 to 3-0,block_states,minecraft:acacia_log,minecraft:air,5
+2-0 to 3-0,block_states,minecraft:acacia_log,minecraft:oak_leaves,2
+2-0 to 3-0,block_states,minecraft:air,minecraft:oak_leaves,16
+2-0 to 3-0,block_states,minecraft:diorite,minecraft:andesite,68
+2-0 to 3-0,block_states,minecraft:dirt,minecraft:grass_block,1
+2-0 to 3-0,block_states,minecraft:glow_lichen,minecraft:air,2
+2-0 to 3-0,block_states,minecraft:granite,minecraft:andesite,32

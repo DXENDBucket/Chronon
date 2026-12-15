@@ -1,0 +1,77 @@
+{
+  "sources": {
+    "experiments/18/Save15.java": "fff3be634ddf975f30f6b3b2cbdc9a86b02824d4bc41ecf7844a65bea92f18c7",
+    "experiments/18/Sections.java": "81544b86d9c503550e6472b03c75c8ffacf45fe2998513cff3fd0862418f19ec",
+    "experiments/18/Tick18.java": "e284bd4a2b07cd319643224aa2fc0a568b367e9d34a75592960990a463354236",
+    "experiments/16/SectionHooks.java": "17feb9d391edfd9c9a3c50f0f374422ce10a791169c59ece271fef07501f148e",
+    "experiments/17/Terrain.java": "7d92e264a32a3178b0bbb3b7c2cd42bccd86af6598c29327d076d6283010315e",
+    "experiments/15/Clocks.java": "4c018945a51245a2957a4d4e492be060a4dda0c5e2a5a2a7791567297c290622",
+    "experiments/17/snapshot.zip": "90ae0b64a755c8846ee808210d477bcd167b31734b7a8b3e2fb4a2dbe9e4e9e5",
+    "tools/natural_saves.py": "3b5d1ff2ed559751bc9da75ea7d9bfe93743acf4aca4b64dfc11929d5daed51e",
+    "tools/terrain.py": "149510a071b64f4dc742ce6f1fac83db957f6ca0968d6e36b02c3da0e8147017",
+    "tools/deadlines.py": "f6cf8265b05867d65f10ccff21104c1c3c525650330d1877268982f561927f3a",
+    "tools/lab.py": "79c1734811a0f6aa64281a671e5ded08c4c177384b6b374c7005094939e5da65",
+    "experiments/13/results/manifest.json": "969b586e63aa1f2e76318c3333414308734e20ff3eb84588571cf65b3e88e9b5",
+    "experiments/18/closed.zip": "a83762db1893d27de6936421e2724b3a3777c0a09b42c1179a28eb2334fa7b23",
+    "tools/fixed_saves.py": "40a0c1dc11ec6a0b2a624288583f633650e98fce80c1c3fd966ff23785bb1343"
+  },
+  "java": "java version \"21.0.9\" 2025-10-21 LTS\nJava(TM) SE Runtime Environment (build 21.0.9+7-LTS-338)\nJava HotSpot(TM) 64-Bit Server VM (build 21.0.9+7-LTS-338, mixed mode, sharing)\n",
+  "classes": {
+    "research/deadlines/mixin/DataClock.class": "77a93f0729b88c4375d2feb582d0481e2c7bfad38c3effe9d54c78fa1e0fda53",
+    "research/deadlines/mixin/LevelClock.class": "4045e27ed5e8a98cd9d602890d1154a333ca27ea268fe0ba29059be65682ad4c",
+    "research/deadlines/mixin/MapClock.class": "517b3f2cb3565fe76b2666679819b0ae55db58e025b3195deb98c090aebfafbe",
+    "research/deadlines/mixin/PlayersClock.class": "cac4f165b957d815934e9bd10c316d6a2323e62361b5cd0dee0b43dab1c8a9ee",
+    "research/deadlines/mixin/SaveClock.class": "c996ed9865acac9827bee6fa1ba3df029ae573f02f9f0d6893171e6ce265542b",
+    "research/deadlines/mixin/SectionHooks.class": "96b5be2bf3c1a63a9fb068c27067040456a449e3495b3293fb5639cb15953f44",
+    "research/deadlines/mixin/SerializeClock.class": "80e4d9d5358b3b475ab26a8061eed6cdfccfaf3516172a6b852fb8fd88ee1319",
+    "research/deadlines/mixin/StorageClock.class": "19b255021b6ea0f9985fc68a34b2f56e20689a4da91b604c4d16c167dd8f7f25",
+    "research/deadlines/mixin/SubmitClock.class": "dc3e0e527d961234af3ad20469e3aee113911a434e858776a857802e20d09139",
+    "research/deadlines/mixin/Tick18.class": "2c7f8020649d90ef26d46b2e7d5f3bf7cb10eafa94aa3d27813ff65a82e1ec82",
+    "research/deadlines/Save15$Write.class": "fddfd14d3581beef4333da16c8a2e976a0550d218f623ac7eed1e0466b4b7fff",
+    "research/deadlines/Save15.class": "1462d6817493e1ac3a3a1fa6375c0862ffa362b39043f86a2e2de2eb26e15171",
+    "research/deadlines/Sections$Batch.class": "799ade6e59d91a7f9caa209577944363439e6bc6ac1da75b03aa382e99dee7a2",
+    "research/deadlines/Sections$Mode.class": "bd2e11e28fa10218b18ea00f1283bf34bc1598e42ddf90c655055f746fd4f8f9",
+    "research/deadlines/Sections.class": "9726270bfd1b40e88cb52ceeaf44f9e36438ff6199e1a444fd9bc931529c4ce6",
+    "research/deadlines/Terrain.class": "fcc945ad8e4d16545eecbc1ac6373a34af0551eff645bdb738e43342a5c58fa2"
+  },
+  "properties": "level-type=minecraft\\:normal\nlevel-seed=1002026\ngenerate-structures=false\nserver-ip=127.0.0.1\nserver-port=0\nenable-status=false\nenable-query=false\nenable-rcon=false\nwhite-list=true\nview-distance=6\nsimulation-distance=6\nspawn-animals=false\nspawn-monsters=false\nspawn-npcs=false\ndifficulty=peaceful\nmax-tick-time=-1\n",
+  "flags": [
+    "-Xms512m",
+    "-Xmx1536m",
+    "-XX:+UseG1GC",
+    "-Dfile.encoding=UTF-8"
+  ],
+  "order": [
+    "RAW",
+    "REUSE",
+    "REUSE",
+    "RAW",
+    "RAW",
+    "REUSE"
+  ],
+  "verified": [
+    0,
+    1
+  ],
+  "base": "fd036cc2ec31537ceaaa4970902e65aefc39f1e3",
+  "files": {
+    "0/local.csv": "ec6c0754c8026039ca4e2b9e58466f7c0268b6055f4856b75211c24efe95f64a",
+    "0/tick.csv": "9df907c83ff5e516c5cece65e07cf3eaeddaa0230680f271ea14d1559b4751db",
+    "0/writes.csv": "910e11a114eec2a064523b6ce4715fac6d0471114a2970e0c50e4028d96b0244",
+    "1/local.csv": "c7a6c43eb20eba0baf04dec651e8f513c70f339daff05025fb3200db141f9ff8",
+    "1/tick.csv": "efc9a47ce6c247b2633fbebe87ad3f83c5fd90b828dc5da3ca0aec24c2cbb4b0",
+    "1/writes.csv": "586ad31822275f261d7e031eecef1ec23385495db36998b1d791fda64cce0b9a",
+    "2/local.csv": "ac55525364810337412f81cf4a625f831a0b706f1a5ecacac4c17c3e3b326f63",
+    "2/tick.csv": "599cf45a034459ba71033711350d5a3b95dc821333e4ee4e4b94c22bba61a523",
+    "2/writes.csv": "bf6d6e95e2fe8b1a3d20f641e5f1f3222a0e6fa28395eb8a43526bd2ff7b29f9",
+    "3/local.csv": "d8aed5d98817c23121e1a38bdad1a691541050da726f3cc557ddd28900bea737",
+    "3/tick.csv": "a56b3c38b71e65893a56ae3b8b9cfd9e1481dc17a4397c5c17164472e2be096e",
+    "3/writes.csv": "6ac3f8e68b47bd9c144f90fc3c10c5b9eee3a287fd6f1bfa6491604c0b042b46",
+    "4/local.csv": "cd6450194e4abfc6470296a107bd1d4ca46173276b1b894eb9c6e43e4aa63df4",
+    "4/tick.csv": "3c5fb2f61b568077f961b4097f6a4768651324fd6ce859272ad9f3c316e7c188",
+    "4/writes.csv": "5cbb14cdffd1edc9f0c32b24acd37209fc9f62072e6d3c2162ab75f86dd67b3a",
+    "5/local.csv": "7a1f89d740be4f880cf441a1d684a35741dfaf6f617df7329e17c33129caf331",
+    "5/tick.csv": "26b26266a509cda9683903cc8331fa207ad0b0c484025e8a52fdd2acac3bb565",
+    "5/writes.csv": "69cec0754544ef83b3e6a1ee24199a7409861e6830dac51d74e01a0980e3efe4"
+  }
+}

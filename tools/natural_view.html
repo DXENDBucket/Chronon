@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chronon 18 · 保存返回时还有多少工作？</title>
+<style>
+*{box-sizing:border-box}body{max-width:1050px;margin:auto;padding:28px;background:#f4f4ed;color:#19394a;font:16px/1.55 system-ui,sans-serif}
+a{color:#006d63}header,.top,.legend{display:flex;gap:15px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+header b{font:bold 15px monospace;letter-spacing:2px;color:#006d63}h1{font-size:2rem;margin:18px 0 5px}h2{font-size:1.25em;margin:0}
+section{background:white;padding:22px;border-radius:14px;margin:16px 0}p{margin:8px 0 14px}small{display:block;line-height:1.65;color:#446171}
+select{font:inherit;background:white;border:1px solid #94aaa6;padding:5px;color:inherit;border-radius:6px}
+.legend{justify-content:flex-start;font-size:14px;margin:12px 0}i{display:inline-block;width:12px;height:12px;margin-right:5px;border-radius:3px}
+#status{padding:9px 12px;background:#f0f5f3;border-radius:8px}#bars{font-variant-numeric:tabular-nums}
+.pair{border-bottom:1px solid #e1e7e5;padding:6px 0}.line{display:grid;grid-template-columns:80px 1fr 170px;gap:10px;align-items:center;margin:7px 0}
+.track{display:flex;height:16px;border-radius:3px;overflow:hidden;background:#f0f4f3}.values{text-align:right;font-size:14px}
+table{width:100%;border-collapse:collapse;margin:12px 0;font-variant-numeric:tabular-nums}td,th{text-align:right;border-bottom:1px solid #e1e7e5;padding:8px 4px}td:first-child,th:first-child{text-align:left}
+.scroll{overflow:auto}table{min-width:540px}footer{font-size:14px}
+@media(max-width:660px){body{padding:13px;font-size:14px}section{padding:14px}h1{font-size:24px}.line{grid-template-columns:58px 1fr;gap:3px}.values{grid-column:2;text-align:left;font-size:12px}.legend{gap:8px}}
+</style>
+<header><b>CHRONON / 18</b><a href="README.md">实验记录</a></header>
+<h1>保存返回时，还有多少工作？</h1>
+<p>每次写入 32 个自然区块，每区块一个木桶。选择存档来源，查看各次启动的整刻、后台收尾和局部回放。</p>
+<div class="top"><label>存档来源　<select id="phase"><option value="fixed">正常关服后固定快照</option><option value="fresh">首次生成后保存</option><option value="reload">关服前副本重载后保存</option></select></label></div>
+<section>
+<div class="top"><h2>完整保存刻与异步写入</h2><label>末列　<select id="metric"><option value="wall">整刻 ms</option><option value="serialize">序列化 ms</option><option value="metadata">元数据 ms</option><option value="through_completion">至写完 ms</option><option value="alloc">主线程分配 MB</option><option value="encode_alloc">编码分配 MB</option></select></label></div>
+<p id="status"></p><div id="legend" class="legend"></div><div id="bars"></div>
+<small>条长以 ms 计，前三段合计为整刻，按类别堆叠。最后一段仅计刻末之后到最后一次完成回调的时间。后台与主线程重叠的部分没有重复相加。未完成数取刻末。</small>
+</section>
+<section><h2>同一进程内的局部编码回放</h2>
+<div class="scroll"><table><thead><tr><th>路径</th><th>P50 ms</th><th>P95 ms</th><th>分配 MB</th><th>方块复用</th><th>群系复用</th></tr></thead><tbody id="rows"></tbody></table></div>
+<small>每条路径 6 个进程 × 12 批，分配与复用次数为每批均值。精确检查只在局部回放里启用。局部计时不含写盘、区块生成和 NBT 验收。</small>
+</section>
+<footer><a href="ticks.csv">逐刻数据</a>　<a href="matches.csv">输入核对</a>　<a href="pairs.csv">进程内配对</a>　<a href="changes.csv">方块变化</a></footer>
+<script>
+const data=__DATA__, $=id=>document.getElementById(id);
+const colors=['#007568','#b57823','#536c82','#b8c6cd'], names=['区块序列化','世界元数据','刻内其余','刻后收尾'];
+const labels={RAW:'原编码',REUSE:'复用',EXACT:'精确检查'};
+$('legend').innerHTML=names.map((n,i)=>'<span><i style="background:'+colors[i]+'"></i>'+n+'</span>').join('');
+const fmt=v=>(v/1e6).toFixed(3);
+function draw(){
+ const phase=$('phase').value, metric=$('metric').value;
+ const rows=data.ticks.filter(r=>r.phase===phase), pairs=data.match.filter(r=>r[0]===phase);
+ $('status').textContent='提交顺序与完整 NBT 指纹一致的进程对　'+pairs.filter(p=>p[6]).length+' / 3。'+(pairs.every(p=>p[6])?'可按对比较，各条件样本仍很少。':'有输入差异的行仅描述成本，不能归因于复用。');
+ const max=Math.max(...rows.map(r=>r.through_completion));
+ $('bars').innerHTML=pairs.map((pair,i)=>{
+  const lines=pair.slice(1,3).map(f=>{
+   const r=rows.find(q=>q.fork===f);
+   const t=[r.serialize,r.metadata,r.wall-r.serialize-r.metadata,r.after_tick];
+   const bars=t.map((v,j)=>'<span title="'+names[j]+' '+fmt(v)+' ms" style="width:'+100*v/max+'%;background:'+colors[j]+'"></span>').join('');
+   return '<div class="line"><span>'+f+' '+labels[r.mode]+'</span><div class="track">'+bars+'</div><span class="values">'+r.unfinished_at_tick+' 笔未完　<b>'+fmt(r[metric])+'</b></span></div>';
+  }).join('');
+  return '<div class="pair"><small>第 '+(i+1)+' 对　'+pair[4]+' 个区块的调色板指纹不同</small>'+lines+'</div>';
+ }).join('');
+ $('rows').innerHTML=data.local.filter(r=>r[0]===phase).map(r=>'<tr>'+[labels[r[2]],fmt(r[5]),fmt(r[6]),fmt(r[11]),r[13],r[14]].map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('');
+}
+for(const key of ['phase','metric'])$(key).addEventListener('change',draw);
+draw();
+</script></html>
