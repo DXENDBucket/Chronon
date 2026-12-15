@@ -7,8 +7,8 @@ from pathlib import Path
 import statistics
 import sys
 
-from lab import ROOT, digest, manifest
-from library_report import read
+from lab import ROOT, digest
+from library_report import read, verify_sources
 
 RATES = (0, 10, 100, 500, 1000, 5000, 100000)
 NEVER = 2**63-1
@@ -32,12 +32,7 @@ def plan():
 
 def report(folder):
     meta = json.loads((folder/"environment.json").read_text())
-    for path, hashes in meta["sources"].items():
-        if manifest(ROOT/path/"src") != hashes:
-            raise ValueError("changed sources "+path)
-    for path, sha in meta["scripts"].items():
-        if digest(ROOT/path) != sha:
-            raise ValueError("changed launcher or build "+path)
+    verify_sources(folder,meta)
     if digest(ROOT/"dist/chronon-neoforge-1.21.1-0.1.0-alpha.2.jar") != meta["library"]:
         raise ValueError("library mismatch")
     if digest(ROOT/"experiments/01/results/snapshot.zip") != meta["world"]:

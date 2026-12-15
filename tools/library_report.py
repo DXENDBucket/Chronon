@@ -17,18 +17,29 @@ def read(file):
         return list(csv.DictReader(handle))
 
 
-def report(folder):
-    meta=json.loads((folder/"environment.json").read_text())
-    if folder.resolve() == ROOT/"experiments/04/results":
+def verify_sources(folder, meta):
+    if folder.resolve() in (ROOT/"experiments/04/results", ROOT/"experiments/05/results",
+                             ROOT/"experiments/05/spatial-regression"):
         with zipfile.ZipFile(folder.parent/"sources.zip") as z:
             for path, hashes in meta["sources"].items():
                 for name,sha in hashes.items():
                     if hashlib.sha256(z.read(f"{path}/src/{name}")).hexdigest()!=sha:
                         raise ValueError("archived source changed: "+name)
+            for path, sha in meta.get("scripts",{}).items():
+                if hashlib.sha256(z.read(path)).hexdigest()!=sha:
+                    raise ValueError("archived launcher changed: "+path)
     else:
         for path, hashes in meta["sources"].items():
             if manifest(ROOT/path/"src")!=hashes:
                 raise ValueError("source changed: "+path)
+        for path, sha in meta.get("scripts",{}).items():
+            if digest(ROOT/path)!=sha:
+                raise ValueError("changed launcher or build "+path)
+
+
+def report(folder):
+    meta=json.loads((folder/"environment.json").read_text())
+    verify_sources(folder,meta)
     if meta["world"]!=digest(ROOT/"experiments/01/results/snapshot.zip"):
         raise ValueError("different snapshot")
     ref={(r["phase"],int(r["t"])):r for r in read(ROOT/"experiments/01/results/latency/1-base.csv.gz")}
