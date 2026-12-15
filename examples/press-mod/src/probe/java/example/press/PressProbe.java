@@ -17,6 +17,7 @@ public final class PressProbe {
     private static final int[] RATES={0,10,100,500,1000,5000,N,N};
     private static final int[] DENSITIES={100,250,500,750,1000,1250,1500,2000,3000,4000,6000,10000,25000,50000,N};
     private static final boolean DENSITY=Boolean.getBoolean("chronon.density");
+    private static final boolean BULK=Boolean.getBoolean("chronon.batchInputs");
     private static final int PERIOD=32, BLOCK=8*PERIOD;
     private static final int END=DENSITY?DENSITIES.length*BLOCK:RATES.length*LENGTH;
     private static final int[] shuffled=new int[N];
@@ -27,19 +28,52 @@ public final class PressProbe {
     private static final class Simulation {
         final TickScheduler clock;
         final TimedPress[] presses=new TimedPress[N];
-        Simulation(TickScheduler.QueueMode mode) {
+        final TimedPress.Inputs inputs;
+        Simulation(TickScheduler.QueueMode mode,boolean bulk) {
             clock=new TickScheduler(0,mode);
             for (int i=0;i<N;i++) presses[i]=new TimedPress(clock);
+            inputs=bulk?new TimedPress.Inputs(clock,presses):null;
         }
     }
-    private static Simulation bucket, bitmap;
+    private static Simulation candidate, bitmap;
     private static Poll[] baseline;
     private static int age, tick;
     private static long inserted;
 
     private static void check(boolean ok) { if (!ok) throw new AssertionError("at tick "+tick); }
 
+    private static void batchLifecycle() {
+        try (var c=new TickScheduler(0,TickScheduler.QueueMode.BITMAP)) {
+            var a=new TimedPress(c);
+            var b=new TimedPress(c);
+            var inputs=new TimedPress.Inputs(c,new TimedPress[]{a,b});
+            var log=new ArrayList<String>();
+            c.register(t->{log.add(t+"a"+a.produced());return TickScheduler.SLEEP;},a.completed);
+            c.register(t->{log.add(t+"b"+b.produced());return TickScheduler.SLEEP;},b.completed);
+            c.flush();
+            // A cancellable boundary reads the first committed item and rejects b.
+            int[] ids={0,1,0,0,1};
+            inputs.insert(ids,0,1);
+            boolean cancelled=a.snapshot().queued()==1;
+            if (!cancelled) inputs.insert(ids,1,1);
+            inputs.insert(ids,2,3);
+            check(a.snapshot().queued()==3 && b.snapshot().queued()==1);
+            for (int i=0;i<8;i++) c.step();
+            inputs.insert(ids,0,1); // same tick as both completions
+            check(a.snapshot().equals(new TimedPress.State(3,1,8,true)));
+            for (int i=0;i<25;i++) c.step();
+            check(log.equals(List.of("0a0","0b0","8a1","8b1","16a2","24a3","32a4")));
+            try { inputs.insert(new int[]{0,-1},0,2); throw new AssertionError("invalid ID"); }
+            catch (IndexOutOfBoundsException expected) { check(a.snapshot().queued()==0); }
+            b.close();
+            try { inputs.insert(ids,0,2); throw new AssertionError("stale press"); }
+            catch (IllegalStateException expected) { check(c.pendingCount()==1); }
+            check(c.step()==1 && c.nextDeadline()==41);
+        }
+    }
+
     private static void lifecycle() {
+        batchLifecycle();
         try (var c=new TickScheduler()) {
             var p=new TimedPress(c);
             p.insert();
@@ -90,7 +124,7 @@ public final class PressProbe {
         }
     }
 
-    private record Sample(long ns,long cpu,long bytes,int calls) {
+    private record Sample(long ns,long cpu,long bytes,int calls,long input) {
         String csv() { return ns+","+cpu+","+bytes+","+calls; }
     }
 
@@ -98,14 +132,17 @@ public final class PressProbe {
         long bytes=CPU.getCurrentThreadAllocatedBytes(), cpu=CPU.getCurrentThreadCpuTime();
         long time=System.nanoTime();
         int calls;
+        long input=0;
         if (mode!='p') {
             if (setup) {
-                if (mode=='b') bucket=new Simulation(TickScheduler.QueueMode.BUCKETS);
-                else bitmap=new Simulation(TickScheduler.QueueMode.BITMAP);
-                calls=(mode=='b'?bucket:bitmap).clock.flush();
+                if (mode=='b') candidate=new Simulation(BULK?TickScheduler.QueueMode.BITMAP:TickScheduler.QueueMode.BUCKETS,BULK);
+                else bitmap=new Simulation(TickScheduler.QueueMode.BITMAP,false);
+                calls=(mode=='b'?candidate:bitmap).clock.flush();
             } else {
-                var sim=mode=='b'?bucket:bitmap;
-                for (int i=0;i<n;i++) sim.presses[shuffle?shuffled[i]:start+i].insert();
+                var sim=mode=='b'?candidate:bitmap;
+                if (sim.inputs!=null && n!=0) sim.inputs.insert(shuffled,0,n);
+                else for (int i=0;i<n;i++) sim.presses[shuffle?shuffled[i]:start+i].insert();
+                if (BULK && n!=0) input=System.nanoTime()-time;
                 calls=sim.clock.step();
             }
         } else {
@@ -122,7 +159,7 @@ public final class PressProbe {
         time=System.nanoTime()-time;
         cpu=CPU.getCurrentThreadCpuTime()-cpu;
         bytes=CPU.getCurrentThreadAllocatedBytes()-bytes;
-        return new Sample(time,cpu,bytes,calls);
+        return new Sample(time,cpu,bytes,calls,input);
     }
 
     private static void compare(boolean setup) {
@@ -157,8 +194,8 @@ public final class PressProbe {
         long next=TickScheduler.SLEEP, total=0;
         for (int i=0;i<N;i++) {
             var p=baseline[i];
-            if (!bucket.presses[i].matches(tick,p.queued,p.produced,p.left,p.powered))
-                throw new AssertionError("bucket mismatch at "+tick+" press "+i);
+            if (!candidate.presses[i].matches(tick,p.queued,p.produced,p.left,p.powered))
+                throw new AssertionError("candidate mismatch at "+tick+" press "+i);
             if (!bitmap.presses[i].matches(tick,p.queued,p.produced,p.left,p.powered))
                 throw new AssertionError("bitmap mismatch at "+tick+" press "+i);
             if (p.queued!=0) {
@@ -169,19 +206,21 @@ public final class PressProbe {
             total+=p.produced;
         }
         check(total+live==inserted && next>tick);
-        for (var clock:List.of(bucket.clock,bitmap.clock)) {
+        for (var clock:List.of(candidate.clock,bitmap.clock)) {
             check(clock.registeredCount()==N && clock.pendingCount()==live
                   && clock.nextDeadline()==next && clock.now()==(setup?0:tick+1));
         }
         var rt=Runtime.getRuntime();
         String stage=setup?"setup":offset<WARM?"warm":DENSITY || offset<WARM+SAMPLES?"run":"drain";
         rows.add(stage+","+rate+","+offset+","+order+","+shuffle+","+n+","+total+","+live+","+next+","
-                +samples[0].csv()+","+samples[1].csv()+","+samples[2].csv()+","+(rt.totalMemory()-rt.freeMemory()));
+                +samples[0].csv()+","+samples[1].csv()+","+samples[2].csv()+","+(rt.totalMemory()-rt.freeMemory())
+                +(BULK?","+samples[1].input+","+samples[2].input:""));
     }
 
     @SubscribeEvent public static void tick(ServerTickEvent.Post e) {
         if (PAIR<=0 || ++age<60 || tick>=END) return;
         if (age==60) {
+            check(!BULK || DENSITY);
             lifecycle();
             check(CPU.isThreadCpuTimeEnabled() && CPU.isThreadAllocatedMemoryEnabled());
             var rng=new Random(20261216);
@@ -190,14 +229,15 @@ public final class PressProbe {
                 shuffled[i]=shuffled[j];
                 shuffled[j]=i;
             }
-            rows.add("stage,rate,offset,order,shuffle,inserted,total,pending,next,poll_ns,poll_cpu_ns,poll_B,poll_calls,bucket_ns,bucket_cpu_ns,bucket_B,bucket_calls,bitmap_ns,bitmap_cpu_ns,bitmap_B,bitmap_calls,used_B");
+            String header="stage,rate,offset,order,shuffle,inserted,total,pending,next,poll_ns,poll_cpu_ns,poll_B,poll_calls,bucket_ns,bucket_cpu_ns,bucket_B,bucket_calls,bitmap_ns,bitmap_cpu_ns,bitmap_B,bitmap_calls,used_B";
+            rows.add(BULK?header.replace("bucket_","batch_")+",batch_input_ns,bitmap_input_ns":header);
             compare(true);
             e.getServer().tickRateManager().requestGameToSprint(10000);
         }
         compare(false);
         if (++tick==END) {
-            check(bucket.clock.pendingCount()==0 && bitmap.clock.pendingCount()==0);
-            bucket.clock.close();
+            check(candidate.clock.pendingCount()==0 && bitmap.clock.pendingCount()==0);
+            candidate.clock.close();
             bitmap.clock.close();
             try { Files.write(Path.of("paired.csv"),rows); }
             catch (IOException error) { throw new UncheckedIOException(error); }

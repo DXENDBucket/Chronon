@@ -45,9 +45,52 @@ public final class TimedPress implements AutoCloseable {
     }
 
     public void insert() {
+        acceptOne();
+        input.changed();
+    }
+
+    private void acceptOne() {
         checkOpen();
         queued = Math.incrementExact(queued);
-        input.changed();
+    }
+
+    /**
+     * An input window with no intervening observers. Call insert only after
+     * event decisions. Split the window at reads or observable callbacks.
+     */
+    public static final class Inputs {
+        private final TimedPress[] presses;
+        private final TickScheduler.SignalBatch batch;
+        private final int[] accepted;
+
+        public Inputs(TickScheduler clock, TimedPress[] presses) {
+            this.presses = presses.clone();
+            var signals = new TickScheduler.Signal[presses.length];
+            for (int i=0; i<presses.length; i++) signals[i] = this.presses[i].input;
+            batch = clock.signalBatch(signals);
+            accepted = new int[presses.length];
+        }
+
+        /** Every occurrence adds one item, including duplicate IDs. */
+        public void insert(int[] ids, int offset, int length) {
+            batch.checkAccess();
+            Objects.checkFromIndexSize(offset, length, ids.length);
+            int end = offset + length;
+            for (int i=offset; i<end; i++) Objects.checkIndex(ids[i], presses.length);
+            while (offset<end) {
+                int count = 0;
+                try {
+                    while (offset<end && count<accepted.length) {
+                        int id = ids[offset++];
+                        presses[id].acceptOne();
+                        accepted[count++] = id;
+                    }
+                } finally {
+                    // If a later press rejects an item, keep earlier writes visible.
+                    if (count != 0) batch.changed(accepted, 0, count);
+                }
+            }
+        }
     }
 
     public void setPowered(boolean value) {
