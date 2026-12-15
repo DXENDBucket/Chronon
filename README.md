@@ -4,6 +4,8 @@
 
 **给模组作者**　[Chronon 0.1.0-alpha.4 库](dist/chronon-neoforge-1.21.1-0.1.0-alpha.4.jar) · [压机迁移与调度 API](docs/scheduler.md) · [批量查询接入](docs/library.md)
 
+[实验 08　唤醒密度与同刻切换](experiments/08/README.md) · [交互式密度曲线](experiments/08/density.html)
+
 [实验 07　分层位图与乱序投料](experiments/07/README.md) · [同步峰值对照表](experiments/07/peaks.html) · [实验 06　按到期刻分桶](experiments/06/README.md) · [实验 05　10 万台逻辑压机](experiments/05/README.md) · [实验 04　批量查询](experiments/04/README.md)
 
 [实验 03　整刻预算与优化优先级](experiments/03/README.md) · [交互式预算计算器](docs/budget.html) · [架构与 JNI 契约](docs/architecture.md) · [实验 02　Java 与 Rust 批处理](experiments/02/README.md) · [实验 01　重复空间查询](experiments/01/docs/round-01.md) · [首轮技术栈提案](experiments/01/docs/tech-stack.md)
@@ -52,6 +54,9 @@ python tools/press_report.py experiments/06/results
 python tools/wake_order.py experiments/06/replay
 python tools/press_peaks.py experiments/07/results
 python tools/wake_order.py experiments/07/replay
+python tools/density_chart.py experiments/08/results
+python tools/scan_replay.py experiments/08/replay
+python tools/scan_replay.py experiments/08/confirm
 ```
 
 完整宿主重放见[实验 02](experiments/02/README.md)。研究用 lab 和 probe jar 会构造夹具和自动停止测试服，请只在隔离实例中运行。dist 目录只导出库，不能与同 ID 的 lab 混装。普通 Java 测试和独立回放不会启动游戏。

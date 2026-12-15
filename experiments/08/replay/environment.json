@@ -1,0 +1,20 @@
+{
+  "sources": {
+    "chronon-scheduler/src/main/java/dev/chronon/api/schedule/TickScheduler.java": "4da664d21bac41835b196e8c1b90219e713ee439af691d823023dbaf142d044c",
+    "examples/press-mod/src/main/java/example/press/TimedPress.java": "ac6853aa1ea35d31f35b20d520ace3113d6af5f5ae6da02afcaa322a7710dc63",
+    "chronon-validation/src/main/java/SchedulerTest.java": "572c4a08e933462bdbd7ce49139aeb943fcc8aa1ce969b9187628b422821a382",
+    "experiments/08/scan.patch": "c2b78d8535fb399c7be16451626045ffec2361f13afe54e51c9df84aa30c008d",
+    "experiments/08/ScanReplay.java": "53f0a6a4fa200ab3491aa2315b6a125d790ac3f5ccd74d9f679bd25809b29e19"
+  },
+  "overlay": "5b1d7d3943a62dc98237c1d84e799f2fff9fbaf4c9b5bc10e0fc01b2727d05ab",
+  "percent": 1,
+  "tests": "3000 churn steps, 637781 callbacks in identical order\nHEAP span=37 10000 clock steps, 227129 ordered callbacks, no deadline or queue mismatch\nHEAP span=193 10000 clock steps, 182091 ordered callbacks, no deadline or queue mismatch\nBUCKETS span=37 10000 clock steps, 227129 ordered callbacks, no deadline or queue mismatch\nBUCKETS span=193 10000 clock steps, 182091 ordered callbacks, no deadline or queue mismatch\nBITMAP span=37 10000 clock steps, 227129 ordered callbacks, no deadline or queue mismatch\nBITMAP span=193 10000 clock steps, 182091 ordered callbacks, no deadline or queue mismatch\nSCAN span=37 10000 clock steps, 227129 ordered callbacks, no deadline or queue mismatch\nSCAN span=193 10000 clock steps, 182091 ordered callbacks, no deadline or queue mismatch\nAUTO span=37 10000 clock steps, 227129 ordered callbacks, no deadline or queue mismatch\nAUTO span=193 10000 clock steps, 182091 ordered callbacks, no deadline or queue mismatch\n",
+  "jvm": [
+    "-Xms512m",
+    "-Xmx512m",
+    "-XX:+UseG1GC"
+  ],
+  "os": "Windows-11-10.0.26300-SP0",
+  "cpu": "Intel64 Family 6 Model 197 Stepping 2, GenuineIntel",
+  "java": "java version \"21.0.9\" 2025-10-21 LTS\nJava(TM) SE Runtime Environment (build 21.0.9+7-LTS-338)\nJava HotSpot(TM) 64-Bit Server VM (build 21.0.9+7-LTS-338, mixed mode, sharing)\n"
+}
