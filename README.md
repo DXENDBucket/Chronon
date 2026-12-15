@@ -2,6 +2,10 @@
 
 在固定的世界、规则和输入下，研究 Minecraft 服务端模拟延迟和可持续规模。
 
+**接续研究**　[当前证据与下一问](docs/current.md) · [长期目标与验证方法](docs/research.md) · [实验模板](experiments/TEMPLATE.md) · [代理工作约定](AGENTS.md)
+
+在仓库根目录运行 `python tools/continuity.py` 可查看交接。只检查入口时加 `--check`。它只读本地文件，检查编号报告、交接栏目、发布库引用和入口链接。数据可信度、行为与性能由各轮的专用验证程序和人工复核判断。
+
 **给模组作者**　[Chronon 0.1.0-alpha.5 库](dist/chronon-neoforge-1.21.1-0.1.0-alpha.5.jar) · [压机迁移与调度 API](docs/scheduler.md) · [批量查询接入](docs/library.md)
 
 [实验 12　自动构造调度反例](experiments/12/README.md) · [反例与实测对照](experiments/12/challenge.html) · [随机阈值的上下界](experiments/12/proof.md)
@@ -55,6 +59,8 @@ $env:Path = "$env:JAVA_HOME\bin;$env:Path"
 .\gradlew.bat :chronon-benchmarks:compare
 
 # 离线校验已归档数据并重建汇总，只依赖 Python
+python tools/continuity.py --check
+python tools/test_continuity.py
 python tools/verify.py
 python tools/library_report.py experiments/04/results
 python tools/press_report.py experiments/05/results

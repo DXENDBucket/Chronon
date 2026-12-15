@@ -1,0 +1,65 @@
+"""Regression checks for the handoff, using only an isolated directory."""
+import tempfile
+import unittest
+from pathlib import Path
+
+from continuity import CURRENT, inspect
+
+
+class ContinuityTest(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        self.write("AGENTS.md", "[交接](docs/current.md)")
+        self.write("docs/research.md", "[项目外部](https://example.org)")
+        self.write("experiments/TEMPLATE.md", "```text\n[示意](missing)\n```")
+        self.write("dist/a.jar")
+        self.write("dist/b.jar")
+        self.write("experiments/99/README.md")
+        self.write("experiments/100/README.md")
+        self.write("README.md", "[交接](docs/current.md) [报告](experiments/100/README.md) [库](dist/a.jar)")
+        self.note = """## 最新证据
+[报告](../experiments/100/README.md#范围)
+## 当前决定
+[库](../dist/a.jar)
+## 下一个问题
+哪种输入能推翻假设？
+## 改向条件
+找出反例。
+"""
+        self.write(CURRENT, self.note)
+
+    def write(self, relative, text=""):
+        path = self.root/relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+
+    def test_numeric_order_and_draft(self):
+        self.write("experiments/101/notes.md")
+        self.write(CURRENT, self.note + "[历史版本](../dist/b.jar)")
+        latest, _, errors = inspect(self.root)
+        self.assertEqual(latest, "experiments/100/README.md")
+        self.assertEqual(errors, [])
+
+    def test_stale_entry_points(self):
+        self.write("experiments/101/README.md")
+        errors = inspect(self.root)[2]
+        self.assertEqual(len(errors), 2)
+        self.assertTrue(all("101/README.md" in error for error in errors))
+
+    def test_invalid_handoffs(self):
+        for note, message in [
+            (self.note.replace("100/", "99/"), "最新证据"),
+            (self.note.replace("a.jar", "b.jar"), "dist"),
+            (self.note.replace("找出反例。", ""), "改向条件"),
+            (self.note + "## 当前决定\n重复", "当前决定"),
+            (self.note + "[数据](missing.csv)", "missing.csv"),
+        ]:
+            with self.subTest(message=message):
+                self.write(CURRENT, note)
+                self.assertIn(message, " ".join(inspect(self.root)[2]))
+
+
+if __name__ == "__main__":
+    unittest.main()
