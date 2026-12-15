@@ -1,0 +1,12 @@
+{
+  "library": "09488f36f7174ecc28ebcd133513036c9e7d8b68bad77e5d369f8e78514d21de",
+  "source": "2dcebf09cbc88afe7b8e23fbe97fd9a7a7c560b14d4e09ab8e18722ad72ab47a",
+  "jvm": [
+    "-Xms512m",
+    "-Xmx512m",
+    "-XX:+UseG1GC"
+  ],
+  "os": "Windows-11-10.0.26300-SP0",
+  "cpu": "Intel64 Family 6 Model 197 Stepping 2, GenuineIntel",
+  "java": "java version \"21.0.9\" 2025-10-21 LTS\nJava(TM) SE Runtime Environment (build 21.0.9+7-LTS-338)\nJava HotSpot(TM) 64-Bit Server VM (build 21.0.9+7-LTS-338, mixed mode, sharing)\n"
+}

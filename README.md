@@ -2,9 +2,9 @@
 
 在固定的世界、规则和输入下，研究 Minecraft 服务端模拟延迟和可持续规模。
 
-**给模组作者**　[Chronon 0.1.0-alpha.3 库](dist/chronon-neoforge-1.21.1-0.1.0-alpha.3.jar) · [压机迁移与调度 API](docs/scheduler.md) · [批量查询接入](docs/library.md)
+**给模组作者**　[Chronon 0.1.0-alpha.4 库](dist/chronon-neoforge-1.21.1-0.1.0-alpha.4.jar) · [压机迁移与调度 API](docs/scheduler.md) · [批量查询接入](docs/library.md)
 
-[实验 06　按到期刻分桶与乱序唤醒](experiments/06/README.md) · [实验 05　10 万台逻辑压机的唤醒成本](experiments/05/README.md) · [实验 04　NeoForge 批量查询](experiments/04/README.md)
+[实验 07　分层位图与乱序投料](experiments/07/README.md) · [同步峰值对照表](experiments/07/peaks.html) · [实验 06　按到期刻分桶](experiments/06/README.md) · [实验 05　10 万台逻辑压机](experiments/05/README.md) · [实验 04　批量查询](experiments/04/README.md)
 
 [实验 03　整刻预算与优化优先级](experiments/03/README.md) · [交互式预算计算器](docs/budget.html) · [架构与 JNI 契约](docs/architecture.md) · [实验 02　Java 与 Rust 批处理](experiments/02/README.md) · [实验 01　重复空间查询](experiments/01/docs/round-01.md) · [首轮技术栈提案](experiments/01/docs/tech-stack.md)
 
@@ -50,10 +50,12 @@ python tools/library_report.py experiments/04/results
 python tools/press_report.py experiments/05/results
 python tools/press_report.py experiments/06/results
 python tools/wake_order.py experiments/06/replay
+python tools/press_peaks.py experiments/07/results
+python tools/wake_order.py experiments/07/replay
 ```
 
 完整宿主重放见[实验 02](experiments/02/README.md)。研究用 lab 和 probe jar 会构造夹具和自动停止测试服，请只在隔离实例中运行。dist 目录只导出库，不能与同 ID 的 lab 混装。普通 Java 测试和独立回放不会启动游戏。
 
 ## 当前范围
 
-库提供主动调用的 Java 批量空间查询与离散事件调度。请只安装一个版本的 Chronon。alpha.3 包含两套接口，历史版本仅为复现实验保留。调度器由模组显式驱动，兼容路径仍可逐刻运行。Rust 原型仍在实验夹具中研究缓存失效。尚未验证真实整合包的整刻收益。
+库提供主动调用的 Java 批量空间查询与离散事件调度。请只安装一个版本的 Chronon。alpha.4 包含两套接口，历史版本仅为复现实验保留。调度器由模组显式驱动，兼容路径仍可逐刻运行。Rust 原型仍在实验夹具中研究缓存失效。尚未验证真实整合包的整刻收益。

@@ -1,6 +1,6 @@
 # 让机器只在输入变化和到期时运行
 
-[Chronon alpha.3](../dist/chronon-neoforge-1.21.1-0.1.0-alpha.3.jar) · [依赖声明](library.md#添加依赖) · [完整压机代码](../examples/press-mod/src/main/java/example/press/TimedPress.java) · [时钟源码](../chronon-scheduler/src/main/java/dev/chronon/api/schedule/TickScheduler.java)
+[Chronon alpha.4](../dist/chronon-neoforge-1.21.1-0.1.0-alpha.4.jar) · [依赖声明](library.md#添加依赖) · [完整压机代码](../examples/press-mod/src/main/java/example/press/TimedPress.java) · [时钟源码](../chronon-scheduler/src/main/java/dev/chronon/api/schedule/TickScheduler.java)
 
 先选一类机器。若给定当前库存、电源状态和配方后，可以算出下一次外部可见变化的时间，就有迁移价值。下例每件需要八个通电区间。即使中途有人打开界面，剩余工时也可以从上次结算时间算出来。
 
@@ -46,12 +46,21 @@ try (var clock = new TickScheduler(); var press = new TimedPress(clock)) {
 
 ## 选择队列
 
-alpha.3 默认使用分桶队列。原先的零参数和单参数构造方法都保留。若需要比较或关闭分桶，在创建时选择堆模式。两种队列的回调、到期刻、取消和注册顺序契约相同。
+alpha.4 默认使用分桶队列。原先的构造方法都保留。对于经常在同一刻收到大量无序通知的机器群，可以在创建时选择 BITMAP。三种队列的回调、到期刻、取消和注册顺序契约相同。
 
 ```java
-var clock = new TickScheduler(0, TickScheduler.QueueMode.HEAP);
+var clock = new TickScheduler(0, TickScheduler.QueueMode.BITMAP);
 ```
 
 默认队列把当前刻至第 63 刻后的任务按到期时间分组。每个桶都按注册序排列。可以直接加入首尾的任务在常数时间内排队。需要插到中间的任务和 64 刻以后的定时器进入堆。每次取任务都比较桶首和堆顶，允许同刻通知和取消。不会因时间轮转动而推迟远期任务。每个时钟多两组 64 个引用，每个句柄多两个链接字段。每个任务仍只保留一个到期位置。
 
-[实验 05](../experiments/05/README.md)记录了原堆的成本。[实验 06](../experiments/06/README.md)同时比较两种队列与逐台扫描。输入较少或大量机器按注册序到期时，优先试用分桶。大量无序通知会让绝大部分任务回到堆中。输入密集时应同时测量逐刻循环。不要为获得有序输入而重排可观察的游戏事件。
+BITMAP 仅替换本刻桶中间的插入操作。任务按注册顺序占据位图中的一个位置，重复通知合并。取任务时比较最小置位编号、桶首和堆顶。关闭句柄立即释放索引中的引用。注册表满时会在注册线程压缩编号，若存活数超过容量一半则同时扩容。相对顺序保持不变。容量按高峰保留，直到整个时钟关闭。区块频繁卸载重载的模组还要计入这个维护成本。
+
+| 负载 | 建议先测 |
+|---|---|
+| 稀疏、按序唤醒或大量有序定时器 | 默认的 BUCKETS，无需改动 |
+| 大量机器在同刻被无序唤醒 | BITMAP，同时保留逐台对照 |
+| 需要关闭分桶和位图 | HEAP |
+| 几乎每台都要工作，或无法覆盖所有通知 | 原逐刻路径 |
+
+[实验 05](../experiments/05/README.md)记录原堆的成本。[实验 06](../experiments/06/README.md)比较分桶和堆。[实验 07](../experiments/07/README.md)比较位图和分桶。不要为获得有序输入而重排可观察的游戏事件。
