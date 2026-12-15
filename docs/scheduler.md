@@ -1,6 +1,6 @@
 # 让机器只在输入变化和到期时运行
 
-[Chronon alpha.2](../dist/chronon-neoforge-1.21.1-0.1.0-alpha.2.jar) · [依赖声明](library.md#添加依赖) · [完整压机代码](../examples/press-mod/src/main/java/example/press/TimedPress.java) · [时钟源码](../chronon-scheduler/src/main/java/dev/chronon/api/schedule/TickScheduler.java)
+[Chronon alpha.3](../dist/chronon-neoforge-1.21.1-0.1.0-alpha.3.jar) · [依赖声明](library.md#添加依赖) · [完整压机代码](../examples/press-mod/src/main/java/example/press/TimedPress.java) · [时钟源码](../chronon-scheduler/src/main/java/dev/chronon/api/schedule/TickScheduler.java)
 
 先选一类机器。若给定当前库存、电源状态和配方后，可以算出下一次外部可见变化的时间，就有迁移价值。下例每件需要八个通电区间。即使中途有人打开界面，剩余工时也可以从上次结算时间算出来。
 
@@ -44,6 +44,14 @@ try (var clock = new TickScheduler(); var press = new TimedPress(clock)) {
 - 同一轮 flush 内每个任务最多执行一次。外部继续修改后可以在同一刻再次 flush。到期任务全部同步完成，没有每刻上限或后台队列。回调异常逃出后时钟停止，禁止从半提交状态自动重试。调用者需要处理错误并从可信状态恢复。
 - 切换路径时，在确定的结算边界保存状态、关闭旧注册，再启用另一条路径。禁止同一台机器双跑并重复提交产物。库不自动切换，批量查询的 disableBatch 开关也不控制调度。
 
-## 适用范围
+## 选择队列
 
-[10 万台压机实验](../experiments/05/README.md)中，每刻投入 100 件时优势稳定，500 件时三组的结论已有分歧，1,000 件时三组都更慢。每台成本、信号扇出和到期分布都会改变转折点。对频繁唤醒、同步完工的机器群先测逐刻循环。注册、信号、依赖边和定时堆都占内存，初始化也可能花掉大部分一刻预算。
+alpha.3 默认使用分桶队列。原先的零参数和单参数构造方法都保留。若需要比较或关闭分桶，在创建时选择堆模式。两种队列的回调、到期刻、取消和注册顺序契约相同。
+
+```java
+var clock = new TickScheduler(0, TickScheduler.QueueMode.HEAP);
+```
+
+默认队列把当前刻至第 63 刻后的任务按到期时间分组。每个桶都按注册序排列。可以直接加入首尾的任务在常数时间内排队。需要插到中间的任务和 64 刻以后的定时器进入堆。每次取任务都比较桶首和堆顶，允许同刻通知和取消。不会因时间轮转动而推迟远期任务。每个时钟多两组 64 个引用，每个句柄多两个链接字段。每个任务仍只保留一个到期位置。
+
+[实验 05](../experiments/05/README.md)记录了原堆的成本。[实验 06](../experiments/06/README.md)同时比较两种队列与逐台扫描。输入较少或大量机器按注册序到期时，优先试用分桶。大量无序通知会让绝大部分任务回到堆中。输入密集时应同时测量逐刻循环。不要为获得有序输入而重排可观察的游戏事件。
