@@ -3,11 +3,11 @@ loaderVersion="[4,)"
 license="All Rights Reserved"
 [[mods]]
 modId="chronon_press_example"
-version="0.1.0-alpha.3"
+version="0.1.0-alpha.4"
 displayName="Chronon timed press example"
 [[dependencies.chronon_press_example]]
 modId="chronon"
 type="required"
-versionRange="[0.1.0-alpha.3,0.2)"
+versionRange="[0.1.0-alpha.4,0.2)"
 ordering="AFTER"
 side="BOTH"

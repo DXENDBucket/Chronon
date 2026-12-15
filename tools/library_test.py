@@ -11,7 +11,7 @@ import tempfile
 import zipfile
 from lab import ROOT, HOST, WORK, LIB, BIN, FLAGS, ARGS, PROPS, digest, manifest
 
-MOD = ROOT/"chronon-library/build/libs/chronon-neoforge-1.21.1-0.1.0-alpha.3.jar"
+MOD = ROOT/"chronon-library/build/libs/chronon-neoforge-1.21.1-0.1.0-alpha.4.jar"
 WORLD = ROOT/"experiments/01/results/snapshot.zip"
 
 
@@ -50,7 +50,7 @@ if __name__=="__main__":
     parser.add_argument("--press",action="store_true")
     args=parser.parse_args()
     consumer="examples/press-mod" if args.press else "examples/sensor-mod"
-    name="press-example-0.1.0-alpha.3" if args.press else "sensor-example-0.1.0-alpha.1"
+    name="press-example-0.1.0-alpha.4" if args.press else "sensor-example-0.1.0-alpha.1"
     probe=ROOT/consumer/"build/libs"/(name+"-probe.jar")
     if "eula=true" not in (HOST/"eula.txt").read_text().splitlines():
         raise RuntimeError("Use an existing server installation with EULA acceptance")
