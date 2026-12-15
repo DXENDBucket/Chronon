@@ -1,0 +1,77 @@
+{
+  "model": {
+    "service": [
+      [
+        52650.0,
+        21100.0
+      ],
+      [
+        163750.0,
+        1052350.0
+      ]
+    ],
+    "move": [
+      [
+        0,
+        249500.0
+      ],
+      [
+        197950.0,
+        0
+      ]
+    ]
+  },
+  "worst": {
+    "SCAN": {
+      "ratio": 1.256813208673165,
+      "word": "SSSSSSSSSSSS",
+      "ns": 631800.0,
+      "opt_ns": 502700.0
+    },
+    "BITMAP": {
+      "ratio": 7.950229007633588,
+      "word": "D",
+      "ns": 1301850.0,
+      "opt_ns": 163750.0
+    },
+    "EAGER": {
+      "ratio": 5.139601139601139,
+      "word": "S",
+      "ns": 270600.0,
+      "opt_ns": 52650.0
+    },
+    "HOLD8": {
+      "ratio": 6.370047543581617,
+      "word": "SDDDDDDD",
+      "ns": 7637050.0,
+      "opt_ns": 1198900.0
+    },
+    "WAIT8": {
+      "ratio": 1.7110009402513036,
+      "word": "SSSSSSSSD",
+      "ns": 1000850.0,
+      "opt_ns": 584950.0
+    },
+    "BALANCE": {
+      "ratio": 1.256813208673165,
+      "word": "SSSSSSSSSSSS",
+      "ns": 631800.0,
+      "opt_ns": 502700.0
+    },
+    "MINIMAX": {
+      "ratio": 1.256813208673165,
+      "word": "SSSSSSSSSSSS",
+      "ns": 631800.0,
+      "opt_ns": 502700.0
+    }
+  },
+  "threshold": {
+    "saving": 31550.0,
+    "round_trip": 447450.0,
+    "profitable": 15,
+    "minimax": 14,
+    "ratio": 1.9415893140140368,
+    "balance": 15,
+    "balance_ratio": 1.98714940216784
+  }
+}

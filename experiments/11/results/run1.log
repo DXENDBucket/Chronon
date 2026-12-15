@@ -1,0 +1,20 @@
+length=4 training=true initBytes=105006528 heapUsed=112197632
+state=-1710385059 deadlines=-554064371
+length=16 training=true initBytes=105080976 heapUsed=214309520
+state=-1710385059 deadlines=-554064371
+length=128 training=false initBytes=105080992 heapUsed=296498464
+state=-1710385059 deadlines=-554064371
+length=64 training=false initBytes=105080976 heapUsed=391701376
+state=-1710385059 deadlines=-554064371
+length=32 training=false initBytes=105080976 heapUsed=269235488
+state=-1710385059 deadlines=-554064371
+length=16 training=false initBytes=105080976 heapUsed=378287392
+state=-1710385059 deadlines=-554064371
+length=8 training=false initBytes=105080976 heapUsed=371195904
+state=-1710385059 deadlines=-554064371
+length=4 training=false initBytes=105080976 heapUsed=186606176
+state=-1710385059 deadlines=-554064371
+length=2 training=false initBytes=105080976 heapUsed=264666616
+state=-1710385059 deadlines=-554064371
+length=1 training=false initBytes=105080976 heapUsed=313192288
+state=-1710385059 deadlines=-554064371

@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chronon 11 · 什么时候值得切换？</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f4ee;color:#163536;font:15px/1.65 system-ui,sans-serif}
+main{max-width:1110px;margin:auto;padding:32px 4vw}header{display:flex;justify-content:space-between;align-items:center}
+small,a{color:#006b59}small{letter-spacing:.14em;font-weight:700}h1{font-size:clamp(24px,4vw,38px);margin:7px 0}
+h2{font-size:19px;margin:0 0 7px}p{margin:6px 0 12px}.box{background:white;border-radius:15px;padding:20px;margin:18px 0}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}button,select,input{font:inherit;color:inherit}
+button,select{background:#f6f8f5;border:1px solid #becfcb;border-radius:6px;padding:5px 12px;cursor:pointer}
+button:hover{outline:2px solid #227669}input[type=range]{accent-color:#146859;max-width:100%}
+#sequence{width:100%;padding:9px;border:1px solid #becfcb;border-radius:5px;letter-spacing:.12em;font:16px monospace}
+.control{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;margin:12px 0 6px}
+.control>label{display:grid}#plot{width:100%;display:block}svg text{fill:#355354;font:13px system-ui,sans-serif}
+.legend,.muted,footer{color:#53696a;font-size:13px}.metric{flex:1;background:#e8f2ec;min-width:155px;border-radius:9px;padding:9px 15px}
+.metric strong{display:block;font-size:23px;color:#10594f;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}table{width:100%;font-variant-numeric:tabular-nums;border-collapse:collapse;text-align:right;white-space:nowrap}
+th,td{padding:6px 9px;border-bottom:1px solid #edf0eb}th:first-child{text-align:left}td.track{width:55%}
+.strip{display:flex;gap:2px}.strip span,.strip button{min-width:8px;height:20px;flex:1;padding:0;position:relative;border:none;border-radius:3px}
+.strip .change:after{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:#5937a5}
+.s{background:#b5dccc}.e{background:#ffc582}.strip button{font:12px monospace;min-width:17px}
+.tag{display:inline-block;width:13px;height:13px;border-radius:3px;vertical-align:-2px;margin-right:4px}
+#answer{font-weight:600}.chart{min-width:590px}#model{border-top:4px solid #126957}
+</style>
+<main>
+<header><small>CHRONON &nbsp; / &nbsp; EXPERIMENT 11</small><a href="README.md">实验记录</a></header>
+<h1>稀疏输入能持续多久？</h1>
+<p>切入位图有一次性成本。留在扫描路径上，每个稀疏刻都要多付一笔。调度器只能看见当前输入。</p>
+<section class="box"><div class="row" style="justify-content:space-between"><h2>01　实测 · 相同输入量，不同切换频率</h2>
+<select id="metric" aria-label="实测统计量"><option value="3">平均耗时</option><option value="5">P95</option><option value="6">P99</option></select></div>
+<p class="muted">独立 Java 回放，10 万台逻辑机器。每条路径每档 6 × 512 刻。纵轴为每刻 μs，越低越好。</p>
+<div class="scroll"><div class="chart"><svg id="plot" viewBox="0 0 860 240" role="img" aria-label="各路径耗时曲线"></svg></div></div>
+<div id="paths" class="row legend"></div><p class="muted">勾选路径比较。点击下方阶段长度，可以查看具体数值。</p>
+<div class="row" id="levels"></div><div class="scroll"><table id="details"></table></div></section>
+<section class="box" id="model"><h2>02　成本模型 · 如果提前知道未来</h2>
+<p>在下方编辑 S（稀疏）与 D（密集）序列，或点击输入条上的单刻。离线策略可以预读全部输入。在线策略逐刻决定。</p>
+<div class="row"><button id="trap">驻留反例</button><button id="short">每刻交替</button><button id="long">长稀疏段</button><button id="reset">恢复校准值</button></div>
+<div class="control">
+<label>进入位图 <b id="inCost"></b><input id="enter" type="range" min="0" max="800" step=".05"></label>
+<label>返回扫描 <b id="outCost"></b><input id="leave" type="range" min="0" max="800" step=".05"></label>
+<label>最少驻留 <b id="stayLabel"></b><input id="stay" type="range" min="1" max="16" value="8"></label></div>
+<label class="muted" for="sequence">最多 48 刻，初始路径为扫描，结束时不强制返回</label>
+<input id="sequence" maxlength="48" value="SDDDDDDD" spellcheck="false">
+<p id="prices" class="muted"></p>
+<div class="scroll"><table id="schedule"></table></div>
+<p class="legend"><span class="tag s"></span>扫描　<span class="tag e"></span>位图　<span class="tag" style="background:#5937a5;width:4px"></span>切换　·　时间为模型总成本，紫线所示的迁移已计入</p>
+<p id="answer" aria-live="polite"></p>
+<h2>03　只看一段稀疏期，结束后必须返回扫描</h2>
+<div class="row"><div class="metric">已知长度，严格回本<strong id="gain"></strong></div>
+<div class="metric">未知长度，最坏比最小<strong id="buy"></strong></div>
+<div class="metric">可避免成本的最坏比<strong id="ratio"></strong></div></div>
+<p id="formula"></p><p class="muted">第三节只比较多付的扫描时间和来回迁移费用，扣除了每刻不可避免的计算。第二节比较完整成本，末刻可以停在位图。两种比值不能混用。</p></section>
+<footer>模型用进程 0–2 的中位数校准，使用固定成本，忽略缓存、GC 与历史影响。同步预约的实现具有不同维护成本，未放入同一个模型。
+<a href="theory.md">推导和适用条件</a> · <a href="summary.csv">实测数据</a> · <a href="offline.csv">离线对照</a></footer>
+</main>
+<script>
+const {model,summary}={"model": {"service": [[52650.0, 21100.0], [163750.0, 1052350.0]], "move": [[0, 249500.0], [197950.0, 0]]}, "worst": {"SCAN": {"ratio": 1.256813208673165, "word": "SSSSSSSSSSSS", "ns": 631800.0, "opt_ns": 502700.0}, "BITMAP": {"ratio": 7.950229007633588, "word": "D", "ns": 1301850.0, "opt_ns": 163750.0}, "EAGER": {"ratio": 5.139601139601139, "word": "S", "ns": 270600.0, "opt_ns": 52650.0}, "HOLD8": {"ratio": 6.370047543581617, "word": "SDDDDDDD", "ns": 7637050.0, "opt_ns": 1198900.0}, "WAIT8": {"ratio": 1.7110009402513036, "word": "SSSSSSSSD", "ns": 1000850.0, "opt_ns": 584950.0}, "BALANCE": {"ratio": 1.256813208673165, "word": "SSSSSSSSSSSS", "ns": 631800.0, "opt_ns": 502700.0}, "MINIMAX": {"ratio": 1.256813208673165, "word": "SSSSSSSSSSSS", "ns": 631800.0, "opt_ns": 502700.0}}, "threshold": {"saving": 31550.0, "round_trip": 447450.0, "profitable": 15, "minimax": 14, "ratio": 1.9415893140140368, "balance": 15, "balance_ratio": 1.98714940216784}, "summary": [[1, "SCAN", 3072, 152934.15, 134900, 383300, 523300, 0.0, 127156.58, 0.0, 0.0, 0, 0, 0, 157384.18, 148458.4, 155124.61, 156900.2, 152508.79, 147228.71], [1, "BITMAP", 3072, 811642.09, 509500, 2606000, 3209900, 0.0, 874837.24, 0.21, 0.0, 0, 0, 0, 868238.09, 797505.86, 881395.9, 757603.32, 791286.13, 773823.24], [1, "EAGER", 3072, 333562.76, 287200, 730800, 979200, 0.0, 310262.04, 0.81, 186224.32, 512, 241664, 0, 328695.12, 311707.03, 359568.55, 306833.2, 341050.59, 353522.07], [1, "HOLD8", 3072, 588109.99, 150300, 2639400, 3555700, 0.0, 584920.25, 3.88, 27710.68, 57, 26896, 0, 639004.1, 544959.96, 607419.92, 581048.63, 587780.66, 568446.68], [1, "WAIT8", 3072, 153461.2, 134900, 377100, 527700, 0.0, 142415.36, 0.0, 0.0, 0, 0, 3, 160629.88, 146478.52, 151689.65, 151830.86, 158828.71, 151309.57], [1, "MIRROR", 3072, 148871.29, 131700, 408800, 598300, 0.0, 106811.52, 0.0, 0.0, 512, 8192, 5, 152014.26, 144984.96, 154241.02, 145920.12, 145630.86, 150436.52], [2, "SCAN", 3072, 147252.25, 128700, 390400, 517100, 0.0, 116984.05, 0.0, 0.0, 0, 0, 0, 162111.33, 156881.45, 136378.32, 139992.77, 154630.66, 133518.95], [2, "BITMAP", 3072, 763320.35, 510200, 2611500, 3244400, 0.0, 722249.35, 0.0, 0.0, 0, 0, 0, 802777.34, 782653.71, 772949.41, 725075.59, 795516.6, 700949.41], [2, "EAGER", 3072, 239504.0, 218000, 599200, 869900, 0.0, 244140.62, 0.81, 104240.23, 256, 120832, 0, 248115.04, 248334.77, 243324.8, 223166.21, 249445.7, 224637.5], [2, "HOLD8", 3072, 536171.58, 141300, 2594100, 3582600, 0.0, 508626.3, 3.88, 25510.06, 52, 24544, 0, 544473.05, 588257.62, 528654.3, 522576.76, 565827.34, 467240.43], [2, "WAIT8", 3072, 149753.12, 129700, 398900, 567300, 0.0, 178019.21, 0.0, 0.0, 0, 0, 2, 166770.51, 159271.48, 133924.41, 137967.77, 158947.85, 141636.72], [2, "MIRROR", 3072, 144831.35, 125900, 426400, 595100, 0.0, 132242.84, 0.0, 0.0, 256, 8192, 5, 155311.52, 155404.69, 133589.06, 136304.69, 153164.45, 135213.67], [4, "SCAN", 3072, 142966.28, 126200, 400900, 506300, 0.0, 152587.89, 0.0, 0.0, 0, 0, 0, 160577.34, 155701.17, 134629.88, 119733.4, 145204.88, 141950.98], [4, "BITMAP", 3072, 708464.23, 487700, 2420400, 3216400, 0.0, 691731.77, 0.0, 0.0, 0, 0, 0, 773068.16, 801495.9, 624434.57, 613130.08, 734624.8, 704031.84], [4, "EAGER", 3072, 187854.59, 155600, 516600, 825400, 0.0, 142415.36, 1.84, 57147.82, 128, 60416, 0, 200245.9, 203673.05, 179720.51, 154508.4, 192106.45, 196873.24], [4, "HOLD8", 3072, 448122.33, 132400, 2307700, 3364300, 0.0, 462849.93, 4.08, 20897.95, 43, 20288, 0, 478450.39, 511638.48, 390244.53, 372170.9, 479166.6, 457063.09], [4, "WAIT8", 3072, 141056.9, 126400, 387800, 499900, 0.0, 142415.36, 0.0, 0.0, 0, 0, 4, 154648.44, 152491.41, 132557.42, 117213.87, 145601.37, 143828.91], [4, "MIRROR", 3072, 137474.28, 123700, 423700, 543200, 0.0, 147501.63, 0.0, 0.0, 128, 8192, 6, 148850.78, 148364.45, 134595.7, 113656.64, 141022.85, 138355.27], [8, "SCAN", 3072, 126956.71, 117100, 332200, 477400, 0.0, 127156.58, 0.0, 0.0, 0, 0, 0, 130420.12, 128958.98, 130567.77, 120340.23, 111376.17, 140076.95], [8, "BITMAP", 3072, 596539.16, 244800, 2168600, 2889100, 0.0, 518798.83, 0.0, 0.0, 0, 0, 0, 594617.97, 617434.38, 621703.71, 543740.23, 546698.44, 655040.23], [8, "EAGER", 3072, 140446.48, 123500, 411400, 628900, 0.0, 137329.1, 1.84, 28489.91, 64, 30208, 0, 138799.61, 138328.91, 148513.48, 133283.98, 122679.69, 161073.24], [8, "HOLD8", 3072, 143053.91, 122700, 422900, 650000, 0.0, 147501.63, 2.05, 28844.82, 64, 30208, 0, 143671.48, 142417.97, 152650.59, 135642.77, 122341.21, 161599.41], [8, "WAIT8", 3072, 156985.81, 126100, 417100, 669000, 0.0, 178019.21, 0.81, 27565.76, 64, 30208, 0, 158528.71, 155902.93, 164880.27, 149149.02, 136356.45, 177097.46], [8, "MIRROR", 3072, 122702.44, 119700, 363700, 510600, 0.0, 137329.1, 0.0, 0.0, 64, 8192, 5, 123658.4, 120804.88, 126219.34, 119508.79, 105881.05, 140142.19], [16, "SCAN", 3072, 131958.98, 122900, 367900, 499500, 0.0, 122070.31, 0.0, 0.0, 0, 0, 0, 132791.6, 124712.7, 120028.91, 134438.87, 142512.3, 137269.53], [16, "BITMAP", 3072, 593482.32, 462900, 2247300, 2925400, 0.0, 559488.93, 0.0, 0.0, 0, 0, 0, 574557.23, 585067.58, 554990.23, 563389.65, 653857.62, 629031.64], [16, "EAGER", 3072, 129199.71, 120900, 403200, 597300, 0.0, 122070.31, 3.88, 15238.18, 32, 15104, 5, 126721.88, 120404.3, 121432.23, 131225.39, 140793.36, 134621.09], [16, "HOLD8", 3072, 129119.56, 119800, 402500, 605700, 0.0, 122070.31, 3.88, 15284.7, 32, 15104, 6, 125826.37, 122574.61, 118245.9, 130674.02, 141389.84, 136006.64], [16, "WAIT8", 3072, 139769.37, 125800, 402000, 592200, 0.0, 152587.89, 3.88, 14918.16, 32, 15104, 0, 135400.0, 132207.42, 127433.98, 145238.48, 150668.55, 147667.77], [16, "MIRROR", 3072, 124797.01, 121500, 398200, 557400, 0.0, 132242.84, 0.0, 0.0, 32, 8192, 6, 127215.23, 116188.87, 116099.8, 128745.12, 129744.73, 130788.28], [32, "SCAN", 3072, 125748.34, 115500, 332300, 510600, 0.0, 106811.52, 0.0, 0.0, 0, 0, 0, 129247.07, 126463.67, 145133.59, 133595.9, 98938.87, 121110.94], [32, "BITMAP", 3072, 560208.89, 176500, 2162000, 2917200, 0.0, 523885.09, 0.0, 0.0, 0, 0, 0, 604661.72, 543144.53, 659819.53, 559193.16, 440312.3, 554122.07], [32, "EAGER", 3072, 115448.24, 112100, 370700, 544700, 0.0, 122070.31, 7.91, 7750.55, 16, 7552, 6, 117769.53, 119254.1, 133723.83, 114401.37, 92089.65, 115450.98], [32, "HOLD8", 3072, 118811.0, 111700, 389800, 579100, 0.0, 147501.63, 8.11, 7518.16, 16, 7552, 6, 124598.24, 121638.48, 133112.3, 121350.2, 93692.58, 118474.22], [32, "WAIT8", 3072, 122160.45, 114500, 381600, 559800, 0.0, 106811.52, 3.88, 7265.89, 16, 7552, 5, 125642.38, 122425.98, 138422.66, 127069.73, 98093.36, 121308.59], [32, "MIRROR", 3072, 119724.45, 118500, 372200, 569800, 0.0, 127156.58, 0.0, 0.0, 16, 8192, 6, 123646.68, 122005.27, 138007.23, 122252.34, 94315.82, 118119.34], [64, "SCAN", 3072, 123894.66, 119000, 297600, 441600, 0.0, 106811.52, 0.0, 0.0, 0, 0, 0, 123636.72, 117307.42, 137307.42, 124573.05, 124480.86, 116062.5], [64, "BITMAP", 3072, 569620.05, 123800, 2210400, 3055200, 0.0, 635782.88, 0.0, 0.0, 0, 0, 0, 540944.53, 479072.07, 653678.12, 578941.6, 575770.9, 589313.09], [64, "EAGER", 3072, 109159.8, 114100, 309400, 485800, 0.0, 86466.47, 7.91, 3833.14, 8, 3776, 6, 106853.71, 103829.88, 128912.3, 110160.16, 107808.01, 97394.73], [64, "HOLD8", 3072, 109042.29, 112500, 323400, 494400, 0.0, 106811.52, 8.11, 3867.68, 8, 3776, 6, 107187.5, 103842.97, 124601.76, 109875.78, 110582.23, 98163.48], [64, "WAIT8", 3072, 111772.69, 114300, 320700, 498600, 0.0, 76293.95, 7.91, 3640.66, 8, 3776, 6, 109923.63, 102759.57, 126376.37, 114900.78, 113565.23, 103110.55], [64, "MIRROR", 3072, 114978.84, 117400, 323200, 484600, 0.0, 91552.73, 0.0, 0.0, 8, 8192, 6, 111700.98, 108335.35, 131759.38, 115203.71, 117278.52, 105595.12], [128, "SCAN", 3072, 120955.18, 115200, 307300, 483600, 0.0, 132242.84, 0.0, 0.0, 0, 0, 0, 139543.55, 109780.86, 120968.55, 104897.27, 133039.65, 117501.17], [128, "BITMAP", 3072, 565760.29, 370700, 2155000, 3044400, 0.0, 584920.25, 0.21, 0.0, 0, 0, 0, 709337.89, 478800.2, 556436.91, 491001.17, 619424.22, 539561.33], [128, "EAGER", 3072, 107036.43, 110100, 333700, 500000, 0.0, 91552.73, 7.91, 1979.33, 4, 1888, 6, 124877.93, 94745.7, 107467.19, 91895.31, 111748.44, 111483.98], [128, "HOLD8", 3072, 106408.3, 107600, 332900, 468200, 0.0, 81380.21, 7.91, 1850.49, 4, 1888, 6, 126665.43, 93298.83, 109827.93, 92705.27, 107733.59, 108218.75], [128, "WAIT8", 3072, 106427.7, 108900, 316600, 473800, 0.0, 86466.47, 7.91, 1845.35, 4, 1888, 6, 125696.09, 93891.8, 109718.16, 91458.98, 113072.27, 104728.91], [128, "MIRROR", 3072, 114055.4, 114800, 338200, 524600, 0.0, 106811.52, 0.0, 0.0, 4, 8192, 6, 133560.94, 103719.14, 115812.89, 98021.88, 116505.66, 116711.91]]};
+const $=id=>document.getElementById(id);
+const names={SCAN:"固定扫描",BITMAP:"固定位图",EAGER:"立即重建",HOLD8:"驻留 8 刻",WAIT8:"观察 8 刻",MIRROR:"同步预约"};
+const colors=["#18323b","#a07612","#d65526","#884986","#3476c3","#008678"];
+const lengths=[1,2,4,8,16,32,64,128];
+let level=16;
+const us=x=>(x/1000).toFixed(2);
+$("paths").innerHTML=Object.entries(names).map(([p,n],i)=>'<label style="color:'+colors[i]+'"><input type="checkbox" id="'+p+'" '+(["BITMAP","HOLD8"].includes(p)?"":"checked")+'>'+n+'</label>').join("");
+function draw(){
+ const j=+$("metric").value, active=summary.filter(r=>$(r[1]).checked);
+ const max=Math.max(100,Math.ceil(Math.max(0,...active.map(r=>r[j]/1000))/50)*50);
+ let svg="";
+ for(let i=0;i<=4;i++){
+  const y=202-45*i;
+  svg+='<path d="M63 '+y+'H833" stroke="#e1e7e1"/><text x="55" y="'+(y+4)+'" text-anchor="end">'+max*i/4+'</text>';
+ }
+ for(const [i,n] of lengths.entries())svg+='<text x="'+(74+106*i)+'" y="226" text-anchor="middle">'+n+' 刻</text>';
+ Object.keys(names).forEach((p,i)=>{
+  const points=active.filter(r=>r[1]===p).map((r,k)=>[74+k*106,202-180*r[j]/1000/max,r]);
+  if(!points.length)return;
+  svg+='<polyline fill="none" stroke-width="2.5" stroke="'+colors[i]+'" points="'+points.map(v=>v.slice(0,2).join(",")).join(" ")+'"/>';
+  for(const [x,y,r] of points)svg+='<circle cx="'+x+'" cy="'+y+'" r="'+(level===r[0]?5:3)+'" fill="'+colors[i]+'"><title>'+names[p]+' · '+r[0]+' 刻 · '+us(r[j])+' μs</title></circle>';
+ });
+ $("plot").innerHTML=svg;
+ $("levels").innerHTML=lengths.map(n=>'<button onclick="level='+n+';draw()" style="'+(n===level?'background:#155b50;color:white':'')+'">'+n+' 刻</button>').join("");
+ $("details").innerHTML='<tr><th>全部路径</th><th>均值 μs</th><th>P95 μs</th><th>P99 μs</th><th>快于扫描的进程</th></tr>'+
+ summary.filter(r=>r[0]===level).map(r=>'<tr><th>'+names[r[1]]+'</th><td>'+us(r[3])+'</td><td>'+us(r[5])+'</td><td>'+us(r[6])+'</td><td>'+(r[1]==="SCAN"?"—":r[13]+" / 6")+'</td></tr>').join("");
+}
+const prices=model.service;
+function solve(word,move){
+ let dp=[0,Infinity],back=[];
+ for(const x of word){
+  let parents=[],next=[];
+  for(let j=0;j<2;j++){
+   const from=dp[0]+move[0][j]<=dp[1]+move[1][j]?0:1;
+   parents.push(from);next.push(dp[from]+move[from][j]+prices[x][j]);
+  }
+  back.push(parents);dp=next;
+ }
+ let j=dp[0]<=dp[1]?0:1;
+ return back.reverse().map(parents=>{let pick=j;j=parents[j];return pick}).reverse();
+}
+function hold(word,limit){
+ let v=0,age=limit;
+ return word.map(x=>{if(age>=limit && v===x){v=1-x;age=0}age++;return v});
+}
+function flip(i){
+ const s=$("sequence").value;
+ $("sequence").value=s.slice(0,i)+(s[i]==="S"?"D":"S")+s.slice(i+1);update();
+}
+function update(){
+ const a=Math.round(1000*+$("enter").value),b=Math.round(1000*+$("leave").value),limit=+$("stay").value;
+ const move=[[0,a],[b,0]], delta=prices[0][0]-prices[0][1],c=a+b;
+ $("inCost").textContent=us(a)+" μs";$("outCost").textContent=us(b)+" μs";$("stayLabel").textContent=limit+" 刻";
+ const ratio=n=>(c+(n-1)*delta)/Math.min(c,n*delta);
+ const lo=Math.max(1,Math.floor(c/delta)),hi=Math.max(1,Math.ceil(c/delta)),n=ratio(lo)<=ratio(hi)?lo:hi;
+ const ok=c>0&&delta>0;
+ $("gain").textContent=delta>0?Math.floor(c/delta)+1+" 刻":"无";
+ $("buy").textContent=ok?"第 "+n+" 刻":"不适用";
+ $("ratio").textContent=ok?ratio(n).toFixed(3)+" ×":"—";
+ $("formula").textContent="来回成本 "+us(c)+" μs。每个稀疏刻能节省 "+us(delta)+" μs。只有累计节省超过来回成本，切换才更省时。";
+ $("prices").textContent="扫描 / 位图每刻成本　稀疏 "+prices[0].map(us).join(" / ")+" μs　密集 "+prices[1].map(us).join(" / ")+" μs";
+ const s=$("sequence").value.toUpperCase().replace(/[^SD]/g,"");
+ $("sequence").value=s;
+ if(!s){$("schedule").innerHTML="";$("answer").textContent="请先输入 S 或 D。";return}
+ const word=Array.from(s,ch=>+(ch==="D"));
+ let html='<tr><th>输入</th><td class="track"><div class="strip">'+word.map((x,i)=>'<button aria-label="切换第 '+(i+1)+' 刻" onclick="flip('+i+')">'+s[i]+'</button>').join("")+'</div></td><th>总计 μs</th><th>相对最优</th></tr>';
+ let best=0,regret=0,streak=0;
+ const delayed=word.map(x=>{streak=x?0:streak+1;return +(streak>=(ok?n:1)&&delta>0)});
+ const traces=[["离线最优",solve(word,move)],["固定扫描",word.map(()=>0)],["立即切换",word.map(x=>1-x)],["驻留 "+limit+" 刻",hold(word,limit)],["稀疏期阈值",delayed]];
+ for(const [label,states] of traces){
+  let last=0,total=0;
+  const cells=states.map((v,i)=>{
+   const change=v!==last;
+   total+=move[last][v]+prices[word[i]][v];last=v;
+   return '<span title="第 '+(i+1)+' 刻 · '+(v?"位图":"扫描")+'" class="'+(v?"e":"s")+(change?" change":"")+'"></span>';
+  });
+  if(!best)best=total;
+  if(label.startsWith("驻留"))regret=total-best;
+  html+='<tr><th>'+label+'</th><td><div class="strip">'+cells.join("")+'</div></td><td>'+us(total)+'</td><td>'+(total/best).toFixed(2)+' ×</td></tr>';
+ }
+ $("schedule").innerHTML=html;
+ $("answer").textContent="这段输入里，驻留策略比离线最优多花 "+us(regret)+" μs。";
+}
+function reset(){
+ $("enter").value=model.move[0][1]/1000;$("leave").value=model.move[1][0]/1000;$("stay").value=8;update();
+}
+$("trap").onclick=()=>{$("sequence").value="SDDDDDDD";$("stay").value=8;update()};
+$("short").onclick=()=>{$("sequence").value="SD".repeat(8);update()};
+$("long").onclick=()=>{$("sequence").value="S".repeat(24)+"DDD";update()};
+$("reset").onclick=reset;
+for(const id of ["enter","leave","stay","sequence"])$(id).oninput=update;
+$("metric").onchange=draw;$("paths").onchange=draw;draw();reset();
+</script></html>
