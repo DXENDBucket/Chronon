@@ -1,0 +1,78 @@
+--- a/TickScheduler.java
++++ b/TickScheduler.java
+@@ -26,7 +26,13 @@
+     private Handle first;
+     private int registered;
+     private boolean failed, closed;
+-    public enum QueueMode { HEAP, BUCKETS, BITMAP }
++    public enum QueueMode { HEAP, BUCKETS, BITMAP, SCAN, AUTO }
++
++    // Research-only. Both paths share live handles and a single timer per job.
++    private final QueueMode mode;
++    private boolean scanned;
++    public boolean scanned() { return scanned; }
++    public int markedCount() { return readyIndex.count; }
+ 
+     private static final int MARKED = -2;
+     private ReadyIndex readyIndex;
+@@ -128,7 +134,8 @@
+         if (firstTick < 0 || firstTick == SLEEP) throw new IllegalArgumentException("invalid tick");
+         now = firstTick;
+         boolean buckets = Objects.requireNonNull(mode) != QueueMode.HEAP;
+-        if (mode == QueueMode.BITMAP) readyIndex = new ReadyIndex();
++        this.mode = mode;
++        if (mode == QueueMode.BITMAP || mode == QueueMode.SCAN || mode == QueueMode.AUTO) readyIndex = new ReadyIndex();
+         heads = buckets ? new Handle[SLOTS] : null;
+         tails = buckets ? new Handle[SLOTS] : null;
+     }
+@@ -273,15 +280,25 @@
+         if (current != null) throw new IllegalStateException("recursive flush");
+         int count = 0;
+         try {
+-            while ((current = ready()) != null) {
+-                remove(current);
+-                long due = current.task.evaluate(now);
+-                if (current.task != null && due != SLEEP) {
+-                    if (due <= now) throw new IllegalArgumentException("expected a future deadline");
+-                    schedule(current,due);
++            // Choose once, before callbacks. Forward edges guarantee that
++            // no still-live task can become due behind the scan cursor.
++            scanned = mode == QueueMode.SCAN ? ready() != null
++                    : mode == QueueMode.AUTO && readyIndex.count * 100L >= readyIndex.used
++                        && readyIndex.count != 0;
++            if (scanned) {
++                for (int i=0; i<readyIndex.used; i++) {
++                    Handle h = readyIndex.ranks[i];
++                    if (h == null || h.due != now) continue;
++                    current = h;
++                    runOne();
++                    count++;
+                 }
+-                current = null;
+-                count++;
++                if (ready() != null) throw new AssertionError("missed deadline");
++            } else {
++                while ((current = ready()) != null) {
++                    runOne();
++                    count++;
++                }
+             }
+             return count;
+         } finally {
+@@ -292,6 +309,16 @@
+                 current = null;
+             }
+         }
++    }
++
++    private void runOne() {
++        remove(current);
++        long due = current.task.evaluate(now);
++        if (current.task != null && due != SLEEP) {
++            if (due <= now) throw new IllegalArgumentException("expected a future deadline");
++            schedule(current,due);
++        }
++        current = null;
+     }
+ 
+     /** Finish this tick and move to the next one. Never skips a due deadline. */
