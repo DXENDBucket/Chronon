@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chronon 19 · 连续区块保存</title>
+<style>
+*{box-sizing:border-box}body{max-width:1060px;margin:auto;padding:24px;background:#f4f4ed;color:#17394a;font:16px/1.6 system-ui,sans-serif}
+header,.row,nav,.legend{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+a,header b{color:#006960}header b{letter-spacing:2px;font:bold 14px monospace}
+h1{font-size:2rem;margin:16px 0 5px}h2{font-size:1.2em;margin:0}p{margin:8px 0 16px}
+section{background:white;padding:22px;border-radius:14px;margin:16px 0}nav{gap:8px;justify-content:flex-start}
+button,select{font:inherit;cursor:pointer;border:1px solid #9caca9;color:inherit;background:white;padding:6px 12px;border-radius:7px}
+button[aria-pressed=true]{background:#006960;border-color:#006960;color:white}
+.legend{justify-content:flex-start;margin:12px 0;font-size:14px}.key{display:inline-block;width:11px;height:11px;border-radius:4px;margin-right:5px}
+small{color:#466172;display:block}.scroll{overflow:auto}svg,table{width:100%;min-width:680px}svg{display:block}svg text{font:14px system-ui;fill:#355368}
+#caption{background:#eef6f3;border-radius:8px;padding:10px;margin:10px 0}
+table{border-collapse:collapse;margin:10px 0;font-variant-numeric:tabular-nums}
+td,th{text-align:right;padding:8px 5px;border-bottom:1px solid #dee7e4}td:first-child,th:first-child{text-align:left}footer{font-size:14px}
+@media(max-width:690px){body{padding:12px;font-size:14px}section{padding:14px}h1{font-size:24px}button{padding:5px 8px}}
+</style>
+<header><b>CHRONON / 19</b><a href="README.md">实验报告</a></header>
+<h1>下批保存开始时，上批写完了吗？</h1>
+<p>同一自然世界，连续 16 批，每批 32 个不同区块。切换目标间隔，比较四个独立进程的实测曲线。</p>
+<nav id="rates" aria-label="目标批次间隔"></nav>
+<section>
+<div class="row"><h2 id="title">批前在途写入</h2>
+<label>指标 <select id="metric"><option value="prior">批前在途写入</option><option value="prior_age">批前最老请求年龄</option><option value="pending_end">刻末在途写入</option><option value="wall">保存刻耗时</option><option value="worker">每批区域写入时间之和</option></select></label></div>
+<div class="legend" id="legend"></div>
+<div id="chart" class="scroll"></div>
+<div id="caption"></div>
+<small>横轴为批次。批前取该批第一笔请求发出前的状态。计数范围只含目标区块，从请求开始到完成回调为止，含正在写入的任务。图表纵轴按当前数据调整。</small>
+</section>
+<section><h2>实际节奏与后台收尾</h2>
+<div class="scroll"><table>
+<thead><tr><th>进程</th><th>平均间隔 ms</th><th>保存刻 P50 ms</th><th>跨批次数</th><th>峰值在途</th><th>收尾 ms</th><th>连续落后</th></tr></thead>
+<tbody id="rows"></tbody></table></div>
+<small>平均间隔按相邻批首笔请求计算。跨批次数统计后续 15 批中开始时仍有旧请求未完成的次数。收尾从最后一个保存刻结束计至最后回调。连续落后要求后半程队列未清空，末四批比首四批的批前在途中位数至少多 32 笔，且最老请求年龄中位数增加。结论只适用于本观察窗口。</small>
+</section>
+<footer><a href="windows.csv">逐窗口</a>　<a href="batches.csv">逐批</a>　<a href="ticks.csv">逐刻</a>　<a href="summary.csv">分布统计</a>　<a href="other.csv">其他写入</a></footer>
+<script>
+const data=__DATA__, $=id=>document.getElementById(id);
+const colors=['#006e64','#ac6220','#525d9b','#b33868'];
+const key=i=>'<span class="key" style="background:'+colors[i]+'"></span>进程 '+i;
+const ms=t=>(t/1e6).toFixed(2);
+let rate=40;
+for (const [id,title] of [[10,'100 ms'],[20,'50 ms'],[40,'25 ms'],[0,'不限速']]){
+ const b=document.createElement('button');b.textContent=title;b.dataset.rate=id;
+ b.onclick=()=>{rate=id;draw()};$('rates').append(b);
+}
+$('legend').innerHTML=colors.map((c,i)=>'<span>'+key(i)+'</span>').join('');
+function draw(){
+ for(const btn of $('rates').children)btn.setAttribute('aria-pressed',Number(btn.dataset.rate)===rate);
+ const w=data.windows.filter(x=>x.rate===rate);
+ const metric=$('metric').value, time=!['prior','pending_end'].includes(metric);
+ $('title').textContent=$('metric').selectedOptions[0].textContent+(time?' (ms)':' (笔)');
+ const values=w.map(x=>data.batches.filter(r=>r.fork===x.fork&&r.rate===rate).map(r=>r[metric]/(time?1e6:1)));
+ const high=Math.max(...values.flat(),metric==='wall'?50:0),scale=Math.max(4,Math.ceil(high/4)*4);
+ const x=k=>58+54*k,y=v=>267-242*v/scale;
+ let html='<svg viewBox="0 0 901 303" role="img" aria-label="四个进程连续十六批保存的变化">';
+ for(let j=0;j<=4;j++){
+  const v=scale*j/4;html+='<path d="M58 '+y(v)+'h810" stroke="#dce6e4"/><text x="46" y="'+(y(v)+5)+'" text-anchor="end">'+v+'</text>';
+ }
+ for(let j=0;j<16;j++)html+='<text x="'+x(j)+'" y="291" text-anchor="middle">'+(j+1)+'</text>';
+ if(metric==='wall')html+='<path d="M58 '+y(50)+'h810" stroke="#b33868" stroke-dasharray="6 5"/>';
+ values.forEach((a,i)=>{
+  html+='<polyline points="'+a.map((v,k)=>x(k)+','+y(v)).join(' ')+'" fill="none" stroke="'+colors[i]+'" stroke-width="2.4"/>';
+  a.forEach((v,k)=>{html+='<circle cx="'+x(k)+'" cy="'+y(v)+'" r="3.5" fill="'+colors[i]+'"><title>进程 '+i+' · 第 '+(k+1)+' 批 · '+(time?v.toFixed(2)+' ms':v+' 笔')+'</title></circle>'});
+ });
+ $('chart').innerHTML=html+'</svg>';
+ const last=w.map(r=>r.last_prior);
+ $('caption').textContent='第 16 批之前仍在途 '+Math.min(...last)+'–'+Math.max(...last)+' 笔。'+w.filter(r=>r.growing).length+' / 4 个进程出现连续落后。'+
+  ({10:'20 TPS，每两刻保存。',20:'20 TPS，每刻保存。',40:'目标 40 TPS，每刻保存。',0:'使用宿主 sprint，每刻保存。'})[rate];
+ $('rows').innerHTML=w.map(r=>'<tr>'+[key(r.fork),ms(r.mean_gap),ms(r.p50),r.crossings+' / 15',r.peak,ms(r.tail),r.growing?'是':'否'].map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('');
+}
+$('metric').onchange=draw;draw();
+</script></html>
