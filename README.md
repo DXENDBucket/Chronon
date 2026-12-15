@@ -1,0 +1,57 @@
+# Chronon · Project 100 μs
+
+在固定的世界、规则和输入下，研究 Minecraft 服务端模拟延迟和可持续规模。
+
+**给模组作者**　[Chronon 0.1.0-alpha.2 库](dist/chronon-neoforge-1.21.1-0.1.0-alpha.2.jar) · [压机迁移与调度 API](docs/scheduler.md) · [批量查询接入](docs/library.md)
+
+[实验 05　10 万台逻辑压机的唤醒成本](experiments/05/README.md) · [实验 04　NeoForge 批量查询](experiments/04/README.md)
+
+[实验 03　整刻预算与优化优先级](experiments/03/README.md) · [交互式预算计算器](docs/budget.html) · [架构与 JNI 契约](docs/architecture.md) · [实验 02　Java 与 Rust 批处理](experiments/02/README.md) · [实验 01　重复空间查询](experiments/01/docs/round-01.md) · [首轮技术栈提案](experiments/01/docs/tech-stack.md)
+
+## 当前结构
+
+| 目录 | 职责 |
+|---|---|
+| [chronon-api](chronon-api/src/main/java/dev/chronon/api/) | 独立的固定区域反向索引 |
+| [chronon-scheduler](chronon-scheduler/src/main/java/dev/chronon/api/schedule/) | Java 21 单线程逻辑时钟、依赖通知和可取消的到期任务 |
+| [examples/press-mod](examples/press-mod/) | 压机接入示例和独立的逐刻对照探针 |
+| [chronon-library](chronon-library/src/main/java/dev/chronon/neoforge/) | 面向模组作者的 NeoForge 库，无实验夹具、Mixin 或 JNI |
+| [examples/sensor-mod](examples/sensor-mod/) | 只通过正式 jar 接入的示例模组，测试探针单独打包 |
+| [chronon-core-java](chronon-core-java/src/main/java/chronon/core/) | 纯 Java 21 的版本索引和批量失效算法 |
+| [chronon-core-rust](chronon-core-rust/src/lib.rs) | 纯 Rust 的批量失效算法 |
+| [chronon-bridge](chronon-bridge/) | 直接缓冲区、JNI 入口和 Rust 动态库 |
+| [chronon-neoforge](chronon-neoforge/src/main/java/chronon/) | MC 1.21.1 / NeoForge 21.1.228 宿主实验夹具 |
+| [chronon-benchmarks](chronon-benchmarks/src/main/java/chronon/bench/Compare.java) | 独立回放，逐帧交替计时 |
+| [chronon-validation](chronon-validation/) | 核心差分、边界检查与宿主测试 |
+| [experiments](experiments/) | 按轮次保留输入、原始结果和结论。01 完整保留迁移前版本，后续开发用根目录模块 |
+| [tools](tools/) | 快照、打包、服务端配对、数据验证 |
+
+## 快速验证
+
+以下命令从仓库根目录运行。Windows 实测使用 JDK 21、Gradle 8.8、Rust 1.99.1 的 MSVC 工具链及 Python 3.13。其他平台没有实测。使用 JDK 21 启动 Wrapper，按本机路径调整环境变量。
+
+```powershell
+$env:JAVA_HOME = 'C:\Program Files\Java\jdk-21'
+$env:JDK21 = $env:JAVA_HOME
+$env:Path = "$env:JAVA_HOME\bin;$env:Path"
+
+# 只运行 Java 测试，不加载原生库，也不需要 MC
+.\gradlew.bat check
+
+# 编译 Rust 动态库，运行 Rust 单测和带 -Xcheck:jni 的双后端差分
+.\gradlew.bat nativeCheck
+
+# 三个独立 JVM 的成对回放，输出到 .local/kernel
+.\gradlew.bat :chronon-benchmarks:compare
+
+# 离线校验已归档数据并重建汇总，只依赖 Python
+python tools/verify.py
+python tools/library_report.py experiments/04/results
+python tools/press_report.py experiments/05/results
+```
+
+完整宿主重放见[实验 02](experiments/02/README.md)。研究用 lab 和 probe jar 会构造夹具和自动停止测试服，请只在隔离实例中运行。dist 目录只导出库，不能与同 ID 的 lab 混装。普通 Java 测试和独立回放不会启动游戏。
+
+## 当前范围
+
+库提供主动调用的 Java 批量空间查询与离散事件调度。请只安装一个版本的 Chronon。alpha.2 包含两套接口，alpha.1 仅为复现旧实验保留。调度器由模组显式驱动，兼容路径仍可逐刻运行。Rust 原型仍在实验夹具中研究缓存失效。尚未验证真实整合包的整刻收益。

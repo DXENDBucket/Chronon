@@ -1,0 +1,13 @@
+[package]
+name = "chronon-bridge"
+version = "0.2.0"
+edition = "2024"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+path = "src/native/lib.rs"
+
+[dependencies]
+chronon-core = { path = "../chronon-core-rust" }
+jni-sys = "=0.3.0"

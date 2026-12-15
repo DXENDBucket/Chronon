@@ -1,0 +1,7 @@
+[workspace]
+members = ["chronon-core-rust", "chronon-bridge"]
+resolver = "3"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1

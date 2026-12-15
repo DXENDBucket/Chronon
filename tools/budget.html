@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chronon · 整刻预算</title>
+<style>
+body{margin:0;background:#f6f6f2;color:#183438;font:16px/1.65 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:960px;margin:4vw auto;padding:0 4vw}
+header{border-top:4px solid #123537;padding-top:12px;letter-spacing:2px}
+h1{font-size:clamp(22px,4vw,36px);line-height:1.3}
+p,small{color:#456163}small{display:block;font-size:14px}
+form{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:30px 0}
+select,input{display:block;box-sizing:border-box;width:100%;margin-top:8px;accent-color:#007060}
+select{color:inherit;background:white;padding:8px;border:1px solid #a4bab8;font-size:15px}
+label b{float:right;color:#007060}
+button{background:white;border:1px solid #a4bab8;padding:7px 12px;font:inherit;cursor:pointer;color:#14534b}
+nav{margin:0 0 16px;display:flex;gap:8px;flex-wrap:wrap}
+section{background:white;border:1px solid #dfe6df;padding:3%;border-radius:5px}
+table{width:100%;border-collapse:collapse;text-align:right;margin-top:20px;font-size:clamp(12px,2vw,16px)}
+td,th{border-bottom:1px solid #dfe6df;padding:8px 2px}
+th:first-child,td:first-child{text-align:left}
+.track{height:20px;background:#f0f2f0;margin:7px 0 12px;position:relative}
+.bar{height:100%;background:#287967}
+.marker{position:absolute;top:-4px;height:28px;border-left:2px solid #c05b21}
+#verdict{font-weight:600}a{color:#007060}
+@media(max-width:650px){form{grid-template-columns:1fr}}
+</style>
+<main>
+<header>CHRONON　/　03　·　预算推算</header>
+<h1>把查询加速，整刻能省多少？</h1>
+<p>用真实服务端的每刻记录做假设推算。两条滑杆分别控制脚本查询和其余工作。后者包括实体自身查询、移动、维护、同步等待和其他宿主工作。</p>
+<form>
+<label>实验 / 场景 / 模式<select id="case"></select></label>
+<label>整刻 P99 目标<select id="goal"><option value="10000">10 ms</option><option value="1000">1 ms</option><option value="100">0.1 ms</option></select></label>
+<label>查询加速 <b id="qval"></b><input id="q" type="range" min="0" max="300" value="100"></label>
+<label>其余工作加速 <b id="rval"></b><input id="r" type="range" min="0" max="300" value="0"></label>
+</form>
+<nav><button onclick="preset(100,0,10000)">查询 10×</button><button onclick="preset(200,100,1000)">查询 100×，其余 10×</button><button onclick="preset(300,200,100)">查询 1,000×，其余 100×</button></nav>
+<section>
+<div id="bars"></div>
+<small>共用线性刻度，橙线为目标。所有数值单位为 ms。</small>
+<table><thead><tr><th>整刻</th><th>均值</th><th>P95</th><th>P99</th><th>最大</th></tr></thead><tbody id="numbers"></tbody></table>
+<p id="verdict"></p><small id="limit"></small>
+</section>
+<p>每个样本分别计算 其余耗时 ÷ 其余加速倍数 ＋ 查询耗时 ÷ 查询加速倍数，然后重新排序。假设两部分互不影响，未计新算法的额外开销。推算不能代替实测，样本最大值也无法保证未来的最坏时延。</p>
+<small>paced 为正常 20 TPS，sprint 为连续运行。base 为宿主基线，index 为版本戳索引，java 和 rust 为批量失效算法。spread 为均匀，dense 为拥挤。q 开头的数字为每刻查询次数。<a href="../experiments/03/README.md">阅读实验说明</a> · <a href="budget.csv">下载数据表</a></small>
+</main>
+<script>
+const data=/*DATA*/;
+const el=id=>document.getElementById(id);
+for (const name of Object.keys(data)) el("case").add(new Option(name,name));
+el("case").value="01-paced / q16384 / base";
+function quant(v,p){return v[Math.ceil(p*v.length)-1]}
+function stats(v){
+ v.sort((a,b)=>a-b);
+ return [v.reduce((a,b)=>a+b,0)/v.length,quant(v,.95),quant(v,.99),v[v.length-1]]
+}
+function preset(q,r,g){
+ el("q").value=q;el("r").value=r;el("goal").value=g;render();
+}
+function render(){
+ const factor=id=>Number((10**(+el(id).value/100)).toFixed(2));
+ const pairs=data[el("case").value], q=factor("q"), r=factor("r"), g=+el("goal").value*1000;
+ el("qval").textContent=q+"×";el("rval").textContent=r+"×";
+ const rows=[["实测",stats(pairs.map(([b,x])=>b+x))],["推算",stats(pairs.map(([b,x])=>b/r+x/q))],
+             ["仅余其他¹",stats(pairs.map(([b])=>b))]];
+ const max=Math.max(g,rows[0][1][2])*1.05;
+ const ms=n=>(n/1e6).toFixed(3);
+ el("bars").innerHTML=rows.slice(0,2).map(([label,s])=>label+" P99　"+ms(s[2])+
+    '<div class="track"><div class="bar" style="width:'+s[2]/max*100+'%"></div><div class="marker" style="left:'+g/max*100+'%"></div></div>').join("");
+ el("numbers").innerHTML=rows.map(([label,s])=>"<tr><td>"+label+"</td>"+s.map(n=>"<td>"+ms(n)+"</td>").join("")+"</tr>").join("");
+ const factors=pairs.map(([b,x])=>b+x<=g?1:b>=g?Infinity:x/(g-b)).sort((a,b)=>a-b);
+ const speed=quant(factors,.99);
+ el("verdict").textContent=(rows[1][1][2]<=g?"按当前假设，P99 可达标。":"按当前假设，P99 仍超预算。")+
+    (speed===1?"实测 P99 已达标。":isFinite(speed)?"保持其余工作不变，脚本查询需加速约 "+speed.toFixed(2)+" 倍。":"单靠加速脚本查询无法达标。");
+ el("limit").textContent="¹ 把脚本查询假设为零成本，其余工作保持实测值。共 "+pairs.length+" 个稳定刻。";
+}
+document.querySelector("form").oninput=render;
+render();
+</script>
+</html>

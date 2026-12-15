@@ -1,0 +1,9 @@
+empty OK; cache hits 1
+spawn OK; cache hits 1
+teleport out OK; cache hits 1
+teleport back after section reordering OK; cache hits 1
+strict face contact OK; cache hits 1
+expand without position change OK; cache hits 1
+shrink OK; cache hits 1
+three moves in same tick OK; cache hits 1
+discard OK; cache hits 1

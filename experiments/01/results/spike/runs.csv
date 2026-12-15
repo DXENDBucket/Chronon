@@ -1,0 +1,2 @@
+phase,mode,pair,ticks,mean_us,p50_us,p95_us,p99_us,max_us,over50_pct,cpu_us,alloc_B,peak_heap_MiB,max_queue,done,move_pct,cross_pct,cross_of_movers_pct,reuse_pct,matches_per_query,accepted_per_query,move_us,query_us,setup_us,setup_B,end_debt_ms,peak_debt_ms,windows_ms
+save,base,1,60,303.73667,19.3,116.4,16431.6,16431.6,0.0,260.41667,19876.13333,242.49986,0,0,0.0,0.0,0,0,0.0,0.0,0.09167,0.055,0.0,0.0,0.0,0.0,0.023 0.869 0.019

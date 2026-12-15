@@ -1,0 +1,13 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="All Rights Reserved"
+[[mods]]
+modId="chronon_example"
+version="0.1.0-alpha.1"
+displayName="Chronon sensor integration example"
+[[dependencies.chronon_example]]
+modId="chronon"
+type="required"
+versionRange="[0.1.0-alpha.1,0.2)"
+ordering="AFTER"
+side="BOTH"

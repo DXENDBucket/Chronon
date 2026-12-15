@@ -1,0 +1,11 @@
+plan,run,phase,t,tick6000_us,other_p50_us,other_max_us,tick6000_alloc_B
+latency,1-base.csv.gz,natural,20,21703.4,323.8,1223.9,2721696
+latency,1-index.csv.gz,natural,20,22911.4,340.3,905.9,2731416
+latency,1-observe.csv.gz,natural,20,16356.5,326.7,1029.5,2707352
+latency,2-base.csv.gz,natural,20,24723.9,410.2,928.0,2730808
+latency,2-index.csv.gz,natural,20,18042.3,318.8,1191.9,2721416
+latency,2-observe.csv.gz,natural,20,19677.9,333.2,1026.5,2721432
+latency,3-base.csv.gz,natural,20,17754.2,312.7,864.9,2732328
+latency,3-index.csv.gz,natural,20,18286.8,321.2,941.4,2730360
+latency,3-observe.csv.gz,natural,20,19920.7,344.3,1196.2,2721864
+spike,1-base.csv.gz,save,20,16431.6,19.3,344.9,568224

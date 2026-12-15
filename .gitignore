@@ -1,0 +1,7 @@
+.local/
+__pycache__/
+*.class
+*.jfr
+.gradle/
+build/
+/target/

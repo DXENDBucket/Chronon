@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chronon · 固定范围查询</title>
+<style>
+body{margin:0;background:#f7f7f2;color:#152d32;font:15px/1.55 system-ui,"Microsoft YaHei",sans-serif}
+main{max-width:1120px;margin:auto;padding:4vw 3vw}
+header{border-top:4px solid #152d32;padding:15px 0;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:13px}
+strong{letter-spacing:2px}
+h1{font-size:clamp(25px,4vw,42px);margin:20px 0 0;line-height:1.3}
+p{max-width:840px;color:#41575b}
+form{display:flex;flex-wrap:wrap;gap:16px;margin:24px 0 20px}
+select{display:block;margin-top:6px;font:inherit;padding:7px 18px 7px 10px;border:1px solid #aab4af;border-radius:4px;background:white;color:#152d32}
+section{overflow:auto}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;white-space:nowrap}
+th,td{padding:10px 8px;text-align:right;border-bottom:1px solid #d5ded9}
+th{font-size:13px;color:#496267}
+td:first-child,th:first-child{text-align:left}
+tr:hover td{background:#e7efeb}
+.plots{min-width:155px;width:28%}
+.track{position:relative;height:16px;background:linear-gradient(90deg,transparent 49.8%,#849796 49.8%,#849796 50.2%,transparent 50.2%)}
+i{position:absolute;top:3px;height:10px}
+aside{margin-top:20px;font-size:13px;color:#536b6d}
+a{color:#096d64}
+</style>
+<main>
+<header><strong>CHRONON　/　实验 01</strong><span>MC 1.21.1　·　NeoForge 21.1.228　·　Java 21</span></header>
+<h1>固定区域反复查询，缓存能省多少时间？</h1>
+<p>每行使用同样的世界、实体移动和传感器输入。绿色向左表示所选指标降低，橙色向右表示增加。切换配对组可检查结果是否稳定。</p>
+<form>
+<label>调度方式<select id="plan"><option value="latency">连续运行 · Sprint</option><option value="capacity">正常调度 · 20 TPS</option></select></label>
+<label>对照方式<select id="mode"><option value="index">索引对基线</option><option value="observe">观测对基线</option></select></label>
+<label>指标<select id="metric"><option value="mean_us">整刻均值</option><option value="p50_us">整刻 P50</option><option value="p95_us">整刻 P95</option><option value="p99_us">整刻 P99</option><option value="query_us">脚本查询均值</option><option value="move_us">移动批次均值</option><option value="alloc_B">主线程分配量</option><option value="over50_pct">超 50 ms 比例</option></select></label>
+<label>运行组<select id="pair"><option value="all">合并三组</option><option value="1">第 1 组</option><option value="2">第 2 组</option><option value="3">第 3 组</option></select></label>
+</form>
+<section><table><thead id="heading"></thead><tbody id="body"></tbody></table></section>
+<aside id="notes"></aside>
+<p>夹具仅对脚本查询启用缓存。移动为瞬移，复用率为脚本查询中直接使用缓存的比例。两个计划的预热和场景顺序不同，不能据此单独推断调度影响。<a href="../docs/protocol.md">实验方法</a> · <a href="latency/summary.csv">延迟数据</a> · <a href="capacity/summary.csv">容量数据</a></p>
+</main>
+<script>
+const data=/*DATA*/;
+const el=id=>document.getElementById(id);
+function draw(){
+ const plan=el("plan").value, key=el("metric").value, pair=el("pair").value;
+ el("mode").options[1].disabled=plan==="capacity";
+ if(plan==="capacity") el("mode").value="index";
+ const mode=el("mode").value;
+ const isRate=key==="over50_pct", unit=isRate?"%":key==="alloc_B"?"KiB":plan==="capacity"?"ms":"μs";
+ const scale=unit==="ms"?1000:unit==="KiB"?1024:1;
+ const cells=Object.values(data[plan]).map(p=>{
+   const b=p.runs["base"+pair], c=p.runs[mode+pair];
+   const delta=isRate?c[key]-b[key]:b[key]?(c[key]/b[key]-1)*100:null;
+   return {p,b,c,delta};
+ });
+ const extent=Math.max(1,...cells.map(x=>Math.abs(x.delta)));
+ el("heading").innerHTML="<tr>"+["分布","实体","查询/刻","移动","复用","基线 "+unit,(mode==="index"?"索引 ":"观测 ")+unit,isRate?"差值":"相对变化","降低　←　0　→　增加"].map(x=>"<th>"+x+"</th>").join("")+"</tr>";
+ const fmt=n=>(n/scale).toFixed(unit==="ms"?3:2);
+ el("body").innerHTML=cells.map(({p,b,c,delta})=>{
+   const w=Math.abs(delta)*50/extent, color=delta<0?"#007565":"#b44d20";
+   const diff=delta===null?"—":(delta>0?"+":"")+delta.toFixed(1)+(isRate?" pp":"%");
+   const cols=[p.dense?"拥挤":"均匀",p.n,p.q,b.move_pct.toFixed(2)+"%",mode==="index"&&+p.q?c.reuse_pct.toFixed(1)+"%":"—",fmt(b[key]),fmt(c[key]),diff];
+   return '<tr title="每种模式 '+b.ticks+' 刻，跨区段 '+b.cross_pct.toFixed(2)+'%">'+cols.map(x=>"<td>"+x+"</td>").join("")+
+      '<td class="plots"><div class="track"><i style="background:'+color+';width:'+w+'%;left:'+(delta<0?50-w:50)+'%"></i></div></td></tr>';
+ }).join("");
+ el("notes").textContent="条形图两端为 ±"+extent.toFixed(1)+(isRate?" 个百分点（pp）":"%")+"。悬停可查看样本数和跨区段比例。基线为零时不计算相对变化。";
+}
+document.querySelector("form").onchange=draw;
+draw();
+</script>
+</html>
