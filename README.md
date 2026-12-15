@@ -1,6 +1,6 @@
 # Chronon · Project 100 μs
 
-在固定的世界、规则和输入下，研究 Minecraft 服务端模拟延迟和可持续规模。项目名中的 100 μs 用于拓宽研究范围，实际收益看相同工作下的耗时分布、资源代价与持续容量。
+在固定的世界、规则和输入下，研究 Minecraft 服务端模拟延迟和可持续规模。100 μs 是明确负载下完整服务端 Tick 的长期挑战目标。每轮看相同工作下的耗时分布、资源代价与持续容量。
 
 **接续研究**　[当前证据与下一问](docs/current.md) · [长期目标与验证方法](docs/research.md) · [实验模板](experiments/TEMPLATE.md) · [代理工作约定](AGENTS.md)
 
@@ -9,6 +9,8 @@
 **给玩家**　[Chronon Meter 独立查询模组](dist/chronon-meter-neoforge-1.21.1-0.1.0-alpha.1.jar) · [用 `/chronon` 查看最近的服务端 Tick 耗时](docs/meter.md)
 
 **给模组作者**　[Chronon 0.1.0-alpha.5 库](dist/chronon-neoforge-1.21.1-0.1.0-alpha.5.jar) · [压机迁移与调度 API](docs/scheduler.md) · [批量查询接入](docs/library.md)
+
+[实验 20　固定 20 TPS 下的保存容量](experiments/20/README.md) · [按写入量比较积压](experiments/20/capacity.html) · [区域写入耗时拆分](experiments/20/windows.csv)
 
 [实验 19　连续保存的后台积压](experiments/19/README.md) · [逐批队列曲线](experiments/19/queue.html) · [各进程与档位](experiments/19/windows.csv)
 
@@ -101,6 +103,7 @@ python -S tools/section_report.py experiments/16/runs
 python -S tools/terrain_report.py experiments/17/runs
 python -S tools/natural_report.py experiments/18/runs
 python -S tools/queue_report.py experiments/19/runs
+python -S tools/capacity_report.py experiments/20/runs
 
 # 另用 JDK 21 编译压机示例并核对带取消与同刻读取的轨迹
 python tools/inputs.py experiments/09/results --trace

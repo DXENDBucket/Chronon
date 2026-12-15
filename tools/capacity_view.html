@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chronon 20 · 保存量与积压</title>
+<style>
+*{box-sizing:border-box}body{max-width:1060px;margin:auto;padding:24px;background:#f4f4ed;color:#17394a;font:16px/1.6 system-ui,sans-serif}
+header,.row,nav,.legend{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+a,header b{color:#006960}header b{letter-spacing:2px;font:bold 14px monospace}
+h1{font-size:2rem;margin:16px 0 5px}h2{font-size:1.2em;margin:0}p{margin:8px 0 16px}
+section{background:white;padding:22px;border-radius:14px;margin:16px 0}nav{gap:8px;justify-content:flex-start}
+button,select{font:inherit;cursor:pointer;border:1px solid #9caca9;color:inherit;background:white;padding:6px 12px;border-radius:7px}
+button[aria-pressed=true]{background:#006960;border-color:#006960;color:white}
+.legend{justify-content:flex-start;margin:12px 0;font-size:14px}.key{display:inline-block;width:11px;height:11px;border-radius:4px;margin-right:5px}
+small{color:#466172;display:block}.scroll{overflow:auto}svg,table{width:100%;min-width:680px}svg{display:block}svg text{font:14px system-ui;fill:#355368}
+#caption{background:#eef6f3;border-radius:8px;padding:10px;margin:10px 0}
+table{border-collapse:collapse;margin:10px 0;font-variant-numeric:tabular-nums}
+td,th{text-align:right;padding:8px 5px;border-bottom:1px solid #dee7e4}td:first-child,th:first-child{text-align:left}footer{font-size:14px}
+@media(max-width:690px){body{padding:12px;font-size:14px}section{padding:14px}h1{font-size:24px}button{padding:5px 8px}}
+#sizes{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+#sizes button{text-align:left;padding:10px;border-color:#b7ceca}
+#sizes b,#sizes span{display:block}#sizes b{font-size:1.35rem;line-height:1.25}
+#sizes span{font-size:.83rem}
+.bar{background:#edf0ee;display:flex;height:13px;border-radius:3px;overflow:hidden;width:100%}
+.bar i:first-child,.pre{background:#08766e}.bar i:nth-child(2),.file{background:#c07731}
+.bar i:last-child,.post{background:#7c82a8}
+.track{min-width:130px;width:27%;position:relative}.track:after{content:'';border-left:1px dashed #233e49;position:absolute;top:15%;height:70%;left:var(--line)}
+thead{font-size:.92em}
+@media(max-width:780px){#sizes{grid-template-columns:repeat(3,1fr)}}
+</style>
+<header><b>CHRONON / 20</b><a href="README.md">实验报告</a></header>
+<h1>每刻能保存多少个区块？</h1>
+<p>20 TPS · 4 个独立进程 · 每档连续保存 12 刻。选择每刻写入量，比较各次启动的积压和耗时。</p>
+<nav id="sizes" aria-label="每刻区块数和连续落后进程数"></nav>
+<section>
+<div class="row"><h2 id="title"></h2>
+<label>指标 <select id="metric"><option value="prior">批前在途写入</option><option value="prior_age">批前最老请求年龄</option><option value="pending_end">刻末在途写入</option><option value="wall">保存刻耗时</option><option value="worker">每批区域写入时间之和</option><option value="before">进入文件写入前</option><option value="region">文件写入方法内</option><option value="remaining">批前剩余区域写入时间</option><option value="ideal">批前剩余时间下界</option></select></label></div>
+<div class="legend" id="legend"></div>
+<div id="chart" class="scroll"></div>
+<div id="caption" aria-live="polite"></div>
+<small>横轴为批次，纵轴自动缩放。批前取该批首笔请求发出前的状态。在途量包含正在写入的目标。虚线标记 50 ms。剩余时间下界用实测请求时刻与耗时离线计算，假设串行写入且有任务就立即处理。</small>
+</section>
+<section><h2>每批后台时间花在哪里？</h2>
+<div class="legend"><span><i class="key pre"></i>文件写入前</span><span><i class="key file"></i>文件写入内</span><span><i class="key post"></i>返回后</span></div>
+<div class="scroll"><table><thead><tr><th>进程</th><th>区域写入均值</th><th>合计 ms</th><th>写入前 ms</th><th>写入内 ms</th><th>压缩后 KiB</th><th>批距 ms</th></tr></thead><tbody id="cost"></tbody></table></div>
+<small>条形图虚线标记 50 ms。进入 RegionFile.write 前包括 NBT 编码、压缩和可能的等待，方法内包括分配、文件操作和头部更新。字节数只计 zlib 数据。批距按相邻批首笔请求计算。</small>
+</section>
+<section><h2>每两刻看一次，队列清空了吗？</h2>
+<div class="scroll"><table>
+<thead><tr><th>进程</th><th>保存刻 P95 ms</th><th>跨刻</th><th>跨两刻组</th><th>峰值在途</th><th>收尾 ms</th><th>连续落后</th></tr></thead>
+<tbody id="rows"></tbody></table></div>
+<small>每两刻一组。固定 24 与交替 40、8 在同一进程每组都写同样的 48 个坐标。跨组表示下一组到达时仍有早先的请求未完成。连续落后要求后半段队列未清空，末四批相对首四批的批前在途中位数至少增加一批平均写入量，且最老请求年龄中位数增加。收尾从末批刻结束计至最后一次目标回调。</small>
+</section>
+<footer><a href="windows.csv">逐窗口</a>　<a href="batches.csv">逐批</a>　<a href="ticks.csv">逐刻</a>　<a href="summary.csv">分布统计</a>　<a href="peers.csv">慢写入同坐标对照</a>　<a href="other.csv">其他写入</a></footer>
+<script>
+const data=__DATA__, $=id=>document.getElementById(id);
+const colors=['#006e64','#ac6220','#525d9b','#b33868'];
+const key=i=>'<span class="key" style="background:'+colors[i]+'"></span>进程 '+i;
+const ms=t=>(t/1e6).toFixed(2);
+const tr=a=>'<tr>'+a.map(v=>'<td>'+v+'</td>').join('')+'</tr>';
+const maxWork=Math.max(6e8,...data.windows.map(r=>r.worker))*1.04;
+let size=32;
+for (const id of [16,24,28,32,40,-24]){
+ const b=document.createElement('button');b.dataset.size=id;
+ const count=data.windows.filter(r=>r.size===id&&r.growing).length;
+ b.innerHTML='<b>'+(id>0?id+' 个':'40 / 8')+'</b><span>'+count+' / 4 连续落后</span>';
+ b.onclick=()=>{size=id;draw()};$('sizes').append(b);
+}
+$('legend').innerHTML=colors.map((c,i)=>'<span>'+key(i)+'</span>').join('');
+function draw(){
+ for(const btn of $('sizes').children)btn.setAttribute('aria-pressed',Number(btn.dataset.size)===size);
+ const w=data.windows.filter(x=>x.size===size);
+ const metric=$('metric').value, time=!['prior','pending_end'].includes(metric);
+ $('title').textContent=$('metric').selectedOptions[0].textContent+(time?' (ms)':' (笔)');
+ if(w.some(r=>r.overlaps)&&metric==='ideal'){
+  $('chart').textContent='区域写入区间有重叠，无法使用串行下界。';
+ }else{
+ const values=w.map(x=>data.batches.filter(r=>r.fork===x.fork&&r.size===size).map(r=>r[metric]/(time?1e6:1)));
+ const high=Math.max(...values.flat(),['wall','worker'].includes(metric)?50:0),scale=Math.max(4,Math.ceil(high/4)*4);
+ const x=k=>58+810*k/11,y=v=>267-242*v/scale;
+ let html='<svg viewBox="0 0 901 303" role="img" aria-label="四个进程连续十二批保存的变化">';
+ for(let j=0;j<=4;j++){
+  const v=scale*j/4;html+='<path d="M58 '+y(v)+'h810" stroke="#dce6e4"/><text x="46" y="'+(y(v)+5)+'" text-anchor="end">'+v+'</text>';
+ }
+ for(let j=0;j<12;j++)html+='<text x="'+x(j)+'" y="291" text-anchor="middle">'+(j+1)+'</text>';
+ if(['wall','worker'].includes(metric))html+='<path d="M58 '+y(50)+'h810" stroke="#b33868" stroke-dasharray="6 5"/>';
+ values.forEach((a,i)=>{
+  html+='<polyline points="'+a.map((v,k)=>x(k)+','+y(v)).join(' ')+'" fill="none" stroke="'+colors[i]+'" stroke-width="2.4"/>';
+  a.forEach((v,k)=>{html+='<circle cx="'+x(k)+'" cy="'+y(v)+'" r="3.5" fill="'+colors[i]+'"><title>进程 '+i+' · 第 '+(k+1)+' 批 · '+(size>0?size:(k%2?8:40))+' 个区块 · '+(time?v.toFixed(2)+' ms':v+' 笔')+'</title></circle>'});
+ });
+ $('chart').innerHTML=html+'</svg>';
+ }
+ const pair=w.reduce((total,r)=>total+r.pair_crossings,0);
+ const cross=w.reduce((total,r)=>total+r.crossings,0);
+ $('caption').textContent=(size>0?'固定每刻 '+size+' 个。':'每两刻先写 40 个，再写 8 个。')+
+  '有 '+cross+' / 44 次跨刻，'+pair+' / 20 次跨组。'+w.filter(r=>r.growing).length+' / 4 个进程出现连续落后。';
+ $('rows').innerHTML=w.map(r=>tr([key(r.fork),ms(r.p95),r.crossings+' / 11',r.pair_crossings+' / 5',r.peak,ms(r.tail),r.growing?'是':'否'])).join('');
+ $('cost').innerHTML=w.map(r=>{
+  const bars=['before','region','after'].map(k=>'<i style="width:'+r[k]*100/maxWork+'%"></i>').join('');
+  return '<tr><td>'+key(r.fork)+'</td><td class="track" style="--line:'+6e10/maxWork+'%"><div class="bar">'+bars+'</div></td>'+
+    [ms(r.worker/12),ms(r.before/12),ms(r.region/12),(r.zlib/12288).toFixed(1),ms(r.mean_gap)].map(v=>'<td>'+v+'</td>').join('')+'</tr>';
+ }).join('');
+}
+$('metric').onchange=draw;draw();
+</script></html>
