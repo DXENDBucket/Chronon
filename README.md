@@ -1,12 +1,14 @@
 # Chronon · Project 100 μs
 
-在固定的世界、规则和输入下，研究 Minecraft 服务端模拟延迟和可持续规模。
+在固定的世界、规则和输入下，研究 Minecraft 服务端模拟延迟和可持续规模。项目名中的 100 μs 用于拓宽研究范围，实际收益看相同工作下的耗时分布、资源代价与持续容量。
 
 **接续研究**　[当前证据与下一问](docs/current.md) · [长期目标与验证方法](docs/research.md) · [实验模板](experiments/TEMPLATE.md) · [代理工作约定](AGENTS.md)
 
 在仓库根目录运行 `python tools/continuity.py` 可查看交接。只检查入口时加 `--check`。它只读本地文件，检查编号报告、交接栏目、发布库引用和入口链接。数据可信度、行为与性能由各轮的专用验证程序和人工复核判断。
 
 **给模组作者**　[Chronon 0.1.0-alpha.5 库](dist/chronon-neoforge-1.21.1-0.1.0-alpha.5.jar) · [压机迁移与调度 API](docs/scheduler.md) · [批量查询接入](docs/library.md)
+
+[实验 14　密集写入值得先分块吗](experiments/14/README.md) · [分块与对照波动交互图](experiments/14/layout.html) · [异常慢刻](experiments/14/spikes.csv)
 
 [实验 13　预约改写与整刻成本](experiments/13/README.md) · [时间轮与扫描交互对照](experiments/13/deadlines.html) · [分进程复核](experiments/13/sensitivity.csv)
 
@@ -80,6 +82,7 @@ python tools/pressure.py experiments/10/load
 python tools/switch_report.py experiments/11/results
 python tools/challenge_report.py experiments/12/results
 python tools/deadline_report.py experiments/13/results --wheel experiments/13/wheel
+python tools/layout_report.py experiments/14/ticks
 
 # 另用 JDK 21 编译压机示例并核对带取消与同刻读取的轨迹
 python tools/inputs.py experiments/09/results --trace

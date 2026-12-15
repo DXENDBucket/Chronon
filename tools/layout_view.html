@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chronon 14 · 分块和波动</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f1;color:#193738;font:15px/1.5 system-ui,sans-serif}
+main{max-width:1050px;margin:auto;padding:25px 4vw}header,nav{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+small,a{color:#006451}small{font-weight:750;letter-spacing:.14em}h1{font-size:clamp(23px,4vw,34px);margin:7px 0}
+p{margin:5px 0 14px}label,footer{font-size:14px;color:#465955}select,button{color:inherit;border:1px solid #becfc9;border-radius:6px;background:white;font:inherit;padding:6px;cursor:pointer}
+section{background:white;border-radius:14px;padding:16px;margin:16px 0}
+#grid{overflow:auto;max-height:60vh}table{width:100%;min-width:660px;table-layout:fixed;border-spacing:3px;font-size:14px;font-variant-numeric:tabular-nums;text-align:center}
+thead{position:sticky;top:0;background:white}th{font-weight:550}td{padding:0}button{width:100%;height:100%;padding:5px 2px;border:2px solid transparent}
+button[aria-pressed=true]{border-color:#153344}#summary{display:flex;gap:12px;flex-wrap:wrap}#summary div{flex:1;min-width:min(300px,100%);padding:12px 18px;border-radius:10px;background:#e0eee9}
+strong{font-size:20px}#detail{background:#f3f5ef;padding:12px;margin:12px 0}#detail b{display:block}
+.rise{color:#a23a18}.drop{color:#00675a}thead tr:first-child th{border-bottom:1px solid #ccd8d1;padding-bottom:4px}
+</style>
+<main>
+<header><small>CHRONON &nbsp; / &nbsp; EXPERIMENT 14</small><a href="README.md">实验报告</a></header>
+<h1>把散写按机器 ID 分块，省下的时间够搬运吗？</h1>
+<p>NeoForge 独立服 · 10 万台合成机器 · 三次混合测试与三次全直接写入对照</p>
+<nav>
+<label>计时窗口　<select id="scope"><option value="D">密集刻</option><option value="S">稀疏刻</option><option value="run">全部输入刻</option><option value="tail">收尾</option><option value="combined">输入与收尾</option></select></label>
+<label>指标　<select id="metric"><option value="wall_mean">整刻均值</option><option value="wall_p50">整刻 P50</option><option value="wall_p95">整刻 P95</option><option value="wall_p99">整刻 P99</option><option value="logic_mean">机器均值</option><option value="logic_p99">机器 P99</option></select></label>
+<label>单位　<select id="unit"><option value="9">相对差 %</option><option value="8">绝对差 μs</option></select></label>
+</nav>
+<section>
+<div id="summary"></div>
+<div id="detail" aria-live="polite"></div>
+<p>每格比较中间编号的路径与同进程两条直接写入路径的平均值。<b class="rise">正值更慢</b>，<b class="drop">负值更快</b>。点选格子查看原值。路径编号按块轮换执行位置。</p>
+<div id="grid"><table>
+<thead><tr><th colspan="2">输入</th><th colspan="3">密集刻分块</th><th colspan="3">全部直接写入</th></tr>
+<tr><th>顺序</th><th>额外预约</th><th>进程 0</th><th>进程 1</th><th>进程 2</th><th>进程 3</th><th>进程 4</th><th>进程 5</th></tr></thead>
+<tbody id="cells"></tbody></table></div>
+</section>
+<footer>每个进程 27 个条件。稀疏刻和收尾始终直接写入。对照组也会出现波动。<a href="pairs.csv">逐对差值</a> · <a href="cells.csv">原始统计</a> · <a href="pooled.csv">按进程汇总</a></footer>
+</main>
+<script>
+const rows=__PAIRS__, $=id=>document.getElementById(id);
+const names={alternate:"交替",attack14:"第 14 刻",block:"分段"};
+let chosen=0;
+function render(){
+ const win=$("scope").value, k=+$("unit").value;
+ const data=rows.filter(r=>r[3]===win && r[4]===$("metric").value);
+ const num=r=>k===9?r[k]:r[k]/1000, label=k===9?"%":" μs";
+ const signed=v=>(v>0?"+":"")+v.toFixed(k===9?1:2)+label;
+ const limit=Math.max(...data.map(r=>Math.abs(num(r))),0.001);
+ $("summary").innerHTML=[0,3].map(i=>{
+  const group=data.filter(r=>r[2]>=i&&r[2]<i+3);
+  const values=group.map(num).sort((a,b)=>a-b);
+  return "<div>"+(i?"全直接对照":"混合测试")+" · 差值中位数 <strong>"+signed(values[40])+"</strong><br>快于两条基线 "+group.filter(r=>r[11]).length+" / 81　慢于两条 "+group.filter(r=>r[12]).length+" / 81</div>";
+ }).join("");
+ const table=$("cells");
+ table.replaceChildren();
+ let tr;
+ function pick(i){
+  const r=data[i], n={D:256,S:256,run:512,tail:70,combined:582}[win];
+  table.querySelector('[aria-pressed=true]')?.setAttribute("aria-pressed",false);
+  table.querySelectorAll("button")[i].setAttribute("aria-pressed",true);
+  chosen=i;
+  const path=r[2]<3&&win!=="S"&&win!=="tail"?"含分块":"直接";
+  $("detail").innerHTML="<b>"+names[r[0]]+" · 额外预约 "+r[1]+" · 进程 "+r[2]+" · 每条路径 "+n+" 刻</b>"+
+   ["直接 A",path+" B","直接 C"].map((name,j)=>name+" "+(r[5+j]/1000).toFixed(2)+" μs").join("　")+"　差值 "+signed(num(r));
+ }
+ data.forEach((r,i)=>{
+  if(i%6===0){tr=table.insertRow();tr.insertCell().textContent=names[r[0]];tr.insertCell().textContent=r[1]}
+  const b=document.createElement("button"),v=num(r);
+  b.textContent=signed(v);
+  b.setAttribute("aria-pressed",false);
+  b.style.background="rgba("+(v<0?"28,157,142":"223,111,68")+","+(0.65*Math.sqrt(Math.abs(v)/limit))+")";
+  b.onclick=()=>pick(i);
+  tr.insertCell().appendChild(b);
+ });
+ pick(chosen);
+}
+document.querySelectorAll("select").forEach(e=>e.onchange=render);
+render();
+</script></html>
