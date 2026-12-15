@@ -285,6 +285,57 @@ public final class SchedulerTest {
         return d==0?SLEEP:t+d;
     }
 
+    static void batches(QueueMode mode) throws Exception {
+        try (var clock=new TickScheduler(0,mode); var other=new TickScheduler()) {
+            Signal[] table=new Signal[4097];
+            Arrays.setAll(table,i->clock.signal());
+            var batch=clock.signalBatch(table);
+            var out=new ArrayList<Integer>();
+            var a=clock.register(t->{out.add(1);return t+128;},table[63],table[4096]);
+            clock.register(t->{out.add(2);return t+7;},table[64],table[63]);
+            clock.register(t->{out.add(3);return SLEEP;},table[0]);
+            var b=clock.register(t->{
+                rejects(IllegalStateException.class,()->batch.changed(new int[]{0}));
+                return SLEEP;
+            });
+            check(clock.step()==4);
+            out.clear();
+            rejects(IllegalArgumentException.class,()->clock.signalBatch(table[0],other.signal()));
+            rejects(IndexOutOfBoundsException.class,()->batch.changed(new int[]{0,4097}));
+            rejects(IndexOutOfBoundsException.class,()->batch.changed(new int[]{0,-1}));
+            rejects(IndexOutOfBoundsException.class,()->batch.changed(new int[0],0,1));
+            check(clock.nextDeadline()==7 && clock.pendingCount()==2);
+            var failure=new AtomicReference<Throwable>();
+            var thread=new Thread(()->{
+                try { rejects(IllegalStateException.class,()->batch.changed(new int[]{0})); }
+                catch (Throwable e) { failure.set(e); }
+            });
+            thread.start();
+            thread.join();
+            check(failure.get()==null);
+            table[0]=other.signal(); // binding is a snapshot
+            batch.changed(new int[]{-1,0,64,64,4096,-1},1,4);
+            check(clock.flush()==3 && out.equals(List.of(1,2,3)));
+            out.clear();
+            int[] dense=new int[200];
+            Arrays.fill(dense,4096);
+            dense[0]=63;
+            dense[1]=0;
+            batch.changed(dense);
+            a.close();
+            check(clock.step()==2 && out.equals(List.of(2,3)));
+            batch.changed(new int[0]);
+            Arrays.fill(dense,4096);
+            batch.changed(dense);
+            check(clock.step()==0);
+            clock.register(t->{out.add(4);return SLEEP;},table[4096]);
+            clock.step();
+            batch.changed(dense);
+            check(clock.step()==1 && out.equals(List.of(2,3,4,4)));
+            b.close();
+        }
+    }
+
     public static void main(String[] args) throws Exception {
         graph();
         failures();
@@ -292,6 +343,7 @@ public final class SchedulerTest {
         rebuild(false);
         churn();
         for (var mode:QueueMode.values()) {
+            batches(mode);
             wheelBoundaries(mode);
             random(mode,37);
             random(mode,193);

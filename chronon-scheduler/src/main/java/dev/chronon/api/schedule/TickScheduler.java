@@ -160,6 +160,69 @@ public final class TickScheduler implements AutoCloseable {
 
     public Signal signal() { check(); return new Signal(); }
 
+    /**
+     * Bind stable, caller-owned IDs (array indices) to signals. Prefer IDs in
+     * registration order. Rebuild the table when a signal is replaced.
+     */
+    public SignalBatch signalBatch(Signal... signals) {
+        check();
+        Signal[] table = signals.clone();
+        for (Signal s : table) {
+            if (s.clock() != this) throw new IllegalArgumentException("signal belongs to a different clock");
+        }
+        return new SignalBatch(table);
+    }
+
+    /** Reusable on the owner thread. Only notifications may be coalesced. */
+    public final class SignalBatch {
+        private final Signal[] table;
+        private final long[] words;
+
+        private SignalBatch(Signal[] table) {
+            this.table = table;
+            words = new long[(int)((table.length + 63L) >>> 6)];
+        }
+
+        public void changed(int[] ids) { changed(ids, 0, ids.length); }
+
+        /** Check the thread and evaluation boundary before changing application state. */
+        public void checkAccess() {
+            check();
+            if (current != null) throw new IllegalStateException("batch outside evaluation");
+        }
+
+        /**
+         * Notify the current subscribers of successfully applied changes. No
+         * callback runs here. Submit before any observer, flush, step or change
+         * of subscriptions. Invalid slices or IDs queue nothing.
+         */
+        public void changed(int[] ids, int offset, int length) {
+            checkAccess();
+            Objects.checkFromIndexSize(offset, length, ids.length);
+            int end = offset + length;
+            for (int i=offset; i<end; i++) Objects.checkIndex(ids[i], table.length);
+            if (length <= words.length) {
+                // Sparse batches: duplicate wakes already coalesce in enqueueNow.
+                for (int i=offset; i<end; i++) table[ids[i]].changed();
+                return;
+            }
+            for (int i=offset; i<end; i++) {
+                int id = ids[i];
+                words[id >>> 6] |= 1L << id;
+            }
+            for (int w=0; w<words.length; w++) {
+                long mask = words[w];
+                if (mask == 0) continue;
+                words[w] = 0;
+                while (mask != 0) {
+                    int id = (w << 6) + Long.numberOfTrailingZeros(mask);
+                    table[id].changed();
+                    mask &= mask - 1;
+                }
+            }
+        }
+    }
+
     public final class Signal {
         private Edge firstEdge;
         private Signal() {}
