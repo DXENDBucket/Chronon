@@ -136,6 +136,53 @@ public final class SchedulerTest {
         }
     }
 
+    // A full rank table can be resized or compacted while the ready bitmap
+    // and both timer structures contain jobs. New jobs must still sort last.
+    static void rebuild(boolean compact) {
+        final int n=8192;
+        try (var c=new TickScheduler(0,QueueMode.BITMAP)) {
+            var jobs=new Handle[n];
+            var seen=new ArrayList<Integer>();
+            for (int id=0;id<n;id++) {
+                int i=id;
+                jobs[id]=c.register(t->{
+                    if (t==0) return i==63?64:i==64?2:SLEEP;
+                    seen.add(i);
+                    if (i==0) {
+                        jobs[4096].close();
+                        jobs[4097].wake();
+                        jobs[4097].wake();
+                    }
+                    return SLEEP;
+                });
+            }
+            check(c.step()==n);
+            if (compact) {
+                for (int i=65;i<4095;i++) jobs[i].close();
+                for (int i=4098;i<8191;i++) jobs[i].close();
+            }
+            for (int i:new int[]{0,n-1,4096,4095,62,1}) jobs[i].wake();
+            var last=c.register(t->{seen.add(n);return SLEEP;});
+            check(c.pendingCount()==9 && c.nextDeadline()==1);
+            jobs[62].close();
+            check(c.step()==6);
+            check(seen.equals(List.of(0,1,4095,4097,8191,8192)));
+            check(c.pendingCount()==2 && c.nextDeadline()==2 && c.step()==1);
+            check(c.nextDeadline()==64);
+            while (c.now()<=64) c.step();
+            check(seen.equals(List.of(0,1,4095,4097,8191,8192,64,63)));
+            last.close();
+            // Remove both bucket ends. Only middle entries remain ready.
+            jobs[0].wake();
+            jobs[n-1].wake();
+            jobs[4095].wake();
+            jobs[0].close();
+            jobs[n-1].close();
+            check(c.pendingCount()==1 && c.nextDeadline()==c.now());
+            check(c.flush()==1 && c.nextDeadline()==SLEEP);
+        }
+    }
+
     static void random(QueueMode mode, int span) {
         final int n=256;
         var random=new Random(20261215);
@@ -198,6 +245,8 @@ public final class SchedulerTest {
     public static void main(String[] args) throws Exception {
         graph();
         failures();
+        rebuild(true);
+        rebuild(false);
         for (var mode:QueueMode.values()) {
             wheelBoundaries(mode);
             random(mode,37);

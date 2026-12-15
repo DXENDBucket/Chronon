@@ -26,7 +26,87 @@ public final class TickScheduler implements AutoCloseable {
     private Handle first;
     private int registered;
     private boolean failed, closed;
-    public enum QueueMode { HEAP, BUCKETS }
+    public enum QueueMode { HEAP, BUCKETS, BITMAP }
+
+    private static final int MARKED = -2;
+    private ReadyIndex readyIndex;
+
+    /**
+     * Only for same-tick inserts between a bucket's ends. A set bit in level
+     * k+1 denotes a nonempty word in level k. Find the lowest registration
+     * without scanning sleeping jobs, even after cancellation or re-waking.
+     */
+    private static final class ReadyIndex {
+        Handle[] ranks = new Handle[64];
+        long[][] bits = {new long[1]};
+        int used, count;
+
+        void append(Handle job, int live) {
+            if (used == ranks.length) rebuild(live);
+            job.order = used;
+            ranks[used++] = job;
+        }
+
+        // Only called at registration, outside evaluation. Holes are never
+        // handed directly to new jobs: that would change tie-breaking order.
+        private void rebuild(int live) {
+            if (live > ranks.length / 2) {
+                ranks = Arrays.copyOf(ranks, Math.multiplyExact(ranks.length,2));
+                int levels = (Integer.numberOfTrailingZeros(ranks.length)+5)/6;
+                bits = new long[levels][];
+                int words = ranks.length;
+                for (int i=0; i<levels; i++) {
+                    words = (words+63) >>> 6;
+                    bits[i] = new long[words];
+                }
+            } else {
+                for (long[] layer:bits) Arrays.fill(layer,0);
+            }
+            count = 0;
+            int out = 0;
+            for (int i=0; i<used; i++) {
+                Handle h = ranks[i];
+                if (h == null) continue;
+                ranks[out] = h;
+                h.order = out++;
+                if (h.index == MARKED) add(h);
+            }
+            Arrays.fill(ranks,out,used,null);
+            used = out;
+        }
+
+        void add(Handle job) {
+            int bit = (int)job.order;
+            job.index = MARKED;
+            count++;
+            for (long[] layer:bits) {
+                int word = bit >>> 6;
+                long old = layer[word];
+                layer[word] = old | (1L << bit);
+                if (old != 0) break;
+                bit = word;
+            }
+        }
+
+        void remove(Handle job) {
+            int bit = (int)job.order;
+            job.index = -1;
+            count--;
+            for (long[] layer:bits) {
+                int word = bit >>> 6;
+                layer[word] &= ~(1L << bit);
+                if (layer[word] != 0) break;
+                bit = word;
+            }
+        }
+
+        Handle front() {
+            int i = 0;
+            for (int k=bits.length-1; k>=0; k--)
+                i = (i << 6) + Long.numberOfTrailingZeros(bits[k][i]);
+            return ranks[i];
+        }
+    }
 
     // Each deadline in [now, now+63] has a unique slot. Far timers and
     // non-monotone inserts share the indexed heap, without later migration.
@@ -47,7 +127,8 @@ public final class TickScheduler implements AutoCloseable {
     public TickScheduler(long firstTick, QueueMode mode) {
         if (firstTick < 0 || firstTick == SLEEP) throw new IllegalArgumentException("invalid tick");
         now = firstTick;
-        boolean buckets = Objects.requireNonNull(mode) == QueueMode.BUCKETS;
+        boolean buckets = Objects.requireNonNull(mode) != QueueMode.HEAP;
+        if (mode == QueueMode.BITMAP) readyIndex = new ReadyIndex();
         heads = buckets ? new Handle[SLOTS] : null;
         tails = buckets ? new Handle[SLOTS] : null;
     }
@@ -64,9 +145,13 @@ public final class TickScheduler implements AutoCloseable {
     public long now() { check(); return now; }
     public int registeredCount() { check(); return registered; }
     /** Includes future deadlines. A nonempty queue need not mean overdue work. */
-    public int pendingCount() { check(); return size + bucketSize; }
+    public int pendingCount() {
+        check();
+        return size + bucketSize + (readyIndex == null ? 0 : readyIndex.count);
+    }
     public long nextDeadline() {
         check();
+        if (readyIndex != null && readyIndex.count != 0) return now;
         long best = size == 0 ? SLEEP : heap[0].due;
         if (occupied == 0) return best;
         int distance = Long.numberOfTrailingZeros(Long.rotateRight(occupied, (int)now));
@@ -114,7 +199,7 @@ public final class TickScheduler implements AutoCloseable {
 
     /** A registration owns its timer and dependency edges. Close on removal. */
     public final class Handle implements AutoCloseable {
-        private final long order;
+        private long order;
         private Task task;
         private long due = SLEEP;
         private int index = -1;
@@ -123,8 +208,12 @@ public final class TickScheduler implements AutoCloseable {
         private Handle earlier, later;
 
         private Handle(Task task) {
-            order = Math.incrementExact(serial);
-            serial = order;
+            if (readyIndex == null) {
+                order = Math.incrementExact(serial);
+                serial = order;
+            } else {
+                readyIndex.append(this, registered);
+            }
             this.task = task;
             next = first;
             if (first != null) first.prev = this;
@@ -142,6 +231,7 @@ public final class TickScheduler implements AutoCloseable {
             checkThread();
             if (task == null) return;
             if (due != SLEEP) remove(this);
+            if (readyIndex != null) readyIndex.ranks[(int)order] = null;
             for (Edge edge=inputs; edge!=null; edge=edge.sibling) edge.unlink();
             inputs = null;
             if (prev == null) first = next;
@@ -218,6 +308,7 @@ public final class TickScheduler implements AutoCloseable {
         if (current != null) throw new IllegalStateException("close outside evaluation");
         if (closed) return;
         closed = true;
+        readyIndex = null;
         Arrays.fill(heap,null);
         if (heads != null) {
             Arrays.fill(heads,null);
@@ -241,9 +332,13 @@ public final class TickScheduler implements AutoCloseable {
 
     private static int slot(long tick) { return (int)tick & (SLOTS - 1); }
 
-    // Recheck both fronts after each callback: it can wake or cancel other jobs.
+    // Recheck all fronts after each callback: it can wake or cancel other jobs.
     private Handle ready() {
         Handle front = occupied == 0 ? null : heads[slot(now)];
+        if (readyIndex != null && readyIndex.count != 0) {
+            Handle marked = readyIndex.front();
+            if (front == null || marked.order < front.order) front = marked;
+        }
         if (size != 0 && heap[0].due == now && (front == null || heap[0].order < front.order))
             return heap[0];
         return front;
@@ -293,6 +388,11 @@ public final class TickScheduler implements AutoCloseable {
                 job.due = due;
                 return;
             }
+            if (due == now && readyIndex != null) {
+                readyIndex.add(job);
+                job.due = now;
+                return;
+            }
         }
         job.due = due;
         int i = job.index;
@@ -316,7 +416,8 @@ public final class TickScheduler implements AutoCloseable {
     private void remove(Handle job) {
         int i = job.index;
         if (i < 0) {
-            unlink(job);
+            if (i == MARKED) readyIndex.remove(job);
+            else unlink(job);
             job.due = SLEEP;
             return;
         }
