@@ -1,0 +1,90 @@
+{
+  "base": "231604eb7a4cb9d837084bc1c1070450115f9848",
+  "java": "java version \"21.0.9\" 2025-10-21 LTS\nJava(TM) SE Runtime Environment (build 21.0.9+7-LTS-338)\nJava HotSpot(TM) 64-Bit Server VM (build 21.0.9+7-LTS-338, mixed mode, sharing)\n",
+  "sources": {
+    "tools/pace47_runs.py": "b1820152bd2d1842e3112690415b2946c45a96755068416ea388b04882ff088a",
+    "experiments/47/Pace47.java": "aae27092a4e66a648d04c4d6c239d28184b9678fa8fea209884cb170d5fd1cfe",
+    "experiments/47/Stages47.java": "267fe60e0c27a140fa8d437cb1df9ded150ae494104d1ba8636a689a86426943",
+    "experiments/01/src/chronon/Fixture.java": "bbd7ac1dcbfb8ecfc08fc6a4bf98e93c2e4977fbfce3f8da6d22e111eee59118",
+    "experiments/01/src/chronon/core/Sensors.java": "0b8cbb3d82c4228ef996839b9733283f18d4b2bdafe33719d7fea57621f5401a",
+    "experiments/01/results/snapshot.zip": "46ad78b6afa25d285e5606181af6590e30431d07d1a71de624fc24366af6bbd7",
+    "dist/chronon-neoforge-1.21.1-0.1.0-alpha.5.jar": "97e0a7a7ed84702f6ac14ac122507b6ca51d11bc8f73b851066b57453784f045",
+    "experiments/01/results/capacity/plan.csv": "e4724bdffa252597266693957678e68c7a9ff60a0505babb8ec641b7fa09099d",
+    "experiments/01/results/capacity/environment.json": "bcc8fb573765b416b3f258de43b4309fe5f3cfa8ffb1db8a8a97beb24526b8c8",
+    "experiments/01/results/capacity/1-base.csv.gz": "24019460835ec9f871b919c82797455fea2f2fc1be40aeb8d0bf07dfa8967565",
+    "experiments/01/results/capacity/1-index.csv.gz": "b83d253b5c9d2b01740346b6125d0c4f42b87e36c0664cd645887cdd9f09bf0d",
+    "tools/lab.py": "79c1734811a0f6aa64281a671e5ded08c4c177384b6b374c7005094939e5da65"
+  },
+  "plan": [
+    "jit,384,8192,1,750,80,0",
+    "paced_small,96,1024,0,10,60,120",
+    "q8192,384,8192,1,750,30,60",
+    "q16384,384,16384,1,750,30,60"
+  ],
+  "order": [
+    [
+      0,
+      "HIB",
+      "light"
+    ],
+    [
+      0,
+      "HIB",
+      "detail"
+    ],
+    [
+      1,
+      "IBH",
+      "detail"
+    ],
+    [
+      1,
+      "IBH",
+      "light"
+    ],
+    [
+      2,
+      "BHI",
+      "light"
+    ],
+    [
+      2,
+      "BHI",
+      "detail"
+    ]
+  ],
+  "flags": [
+    "-Xms1G",
+    "-Xmx3G",
+    "-XX:+UseG1GC",
+    "-Dfile.encoding=UTF-8"
+  ],
+  "logical": 16,
+  "hardware": [
+    "Intel(R) Core(TM) Ultra 7 255H",
+    "16193752",
+    "10.0.26300.0"
+  ],
+  "classes": {
+    "chronon/core/Sensors$Slot.class": "095bb12fe7fbb600e8dde16f29103836cc6eb6bbe8623830db6f7145c0efc508",
+    "chronon/core/Sensors.class": "508cff7a87efd11cf05587fab777e63ed18825a0d7006f9b9b6a9e31d73a88dd",
+    "chronon/Fixture.class": "97a63848d2fcbd2174fe10677204a6a0fdcc3b6a47ddeb5072a6191ab8d500d9",
+    "chronon/mixin/Children47.class": "71721bc8dcf9e9ece1e391b4c96d963124a95ca69f05ea0aee0be6a530ef0cfd",
+    "chronon/mixin/Chunks47.class": "8cddb01e689e639024a76294ab7c55b1ea5c5a2085598c4c4aba3617d8ba6e67",
+    "chronon/mixin/Hooks47.class": "8976fdd47d38a43537a23caf69307fd223abff2d6598e3bfdffbaaec1b1e1be0",
+    "chronon/mixin/Tick47.class": "485fad931929031001b3f704f50f0c18698c340869cde55a03ea37ec7fc7108e",
+    "chronon/mixin/Tracking47.class": "f981fd483dc4d98872766c479fe08e0454431e0d1ea76afa7a9249f8c00944ed",
+    "chronon/mixin/World47.class": "6b736e4965cf067685a74e2370b47c4bf8567dc69fb88ab0466ee46070592c4e",
+    "chronon/Pace47$Entry.class": "e7dc312131ba8a3f81f249076ab2aac899cc3b8ba55124123d6ed2090f3fafee",
+    "chronon/Pace47.class": "e21d6b2eac0043bcf28774b94b1100cf99a94fa012ac2b6433b97b3cca15cb17"
+  },
+  "files": {
+    "0-detail.csv.gz": "c512911a85d5097e469f14c1541f230a85015aa4c8e44f75a5db568b2d70a465",
+    "0-light.csv.gz": "1072339a0833225f65e03c59d9b1f9546352e35b1a09ee04437dfdd1f5da61c2",
+    "1-detail.csv.gz": "b6998407c7e7c9967ab6823fc52e0bafe69d0e9e0ef438a09ad17f24a74a7c00",
+    "1-light.csv.gz": "bfaea9b8b5fad6c48759b127972035071239d4635b8395d47269a3a328e3bd50",
+    "2-detail.csv.gz": "73e8c3071ada55f35ba3174434b560c2d5d2afe18476ec09492345d56f381d58",
+    "2-light.csv.gz": "a14d9ae8cfdb0163557f85883212af2bc67dc5c8d483455896c16ff54e93d57e",
+    "verify.csv.gz": "3b338082f3d363eb83bef7ed0161619e1d2d599b256b43dfb69dbb9f21f7bfbc"
+  }
+}

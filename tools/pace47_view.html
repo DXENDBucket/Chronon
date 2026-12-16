@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chronon 47 · 一刻的时间花在哪里</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f4f6;color:#173047;font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1050px;margin:32px auto;padding:0 16px}
+h1,h2,p{margin:0 0 7px}h1{font-size:clamp(24px,4vw,36px)}h2{font-size:19px}
+#kicker{color:#09635c;font-size:13px;font-weight:750;letter-spacing:.1em}
+p,label{color:#486279}section{background:#fff;border:1px solid #d7e1e6;border-radius:14px;padding:18px;margin:15px 0}
+nav{display:flex;gap:12px;flex-wrap:wrap;align-items:end}
+label{display:grid;font-size:14px;gap:3px}
+select,button{font:inherit;background:white;color:#173047;border:1px solid #a6bac7;border-radius:6px;padding:6px 9px;cursor:pointer}
+button:hover,button:focus-visible,select:focus-visible{outline:2px solid #177669;outline-offset:2px}
+#paths{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:15px}
+#paths button{display:grid;text-align:left;padding:12px;background:#f2f6fa;border-color:transparent}
+#paths button[aria-pressed=true]{color:#fff;background:#174e62}
+strong{font-size:23px;font-weight:700}small{font-size:13px}
+#series{display:flex;align-items:end;gap:1px;height:136px;margin:10px 0 6px;background:#edf3f5;border-bottom:1px solid #cedce1}
+#series button{display:block;flex:1;padding:0;border:0;min-width:0;height:100%;position:relative;background:transparent;border-radius:0}
+#series span{display:block;position:absolute;bottom:0;width:100%;background:#529999;min-height:1px}
+#series .slow span{background:#cb6833}
+#series [aria-pressed=true] span{background:#123456}
+#series [aria-pressed=true]{box-shadow:inset 0 0 0 1px #234454}
+#axis{display:flex;justify-content:space-between;color:#476171;font-size:13px}
+#info{background:#edf4f7;border-left:4px solid #25847b;margin:12px 0;padding:10px}
+#split{margin-top:12px}
+.item{display:grid;grid-template-columns:155px 1fr 112px 70px;align-items:center;gap:10px;min-height:29px}
+.item div{height:11px;background:#e8edf1;border-radius:3px;overflow:hidden}
+.item i{display:block;height:100%;background:#218278}.item b,.item span{text-align:right;font-size:14px}
+.item b{font-weight:600}.item span{color:#476171}
+.item.query i{background:#e69348}
+#why{margin-top:10px}
+@media(max-width:620px){main{padding:0 9px;margin:16px auto}section{padding:12px}body{font-size:14px}#paths{gap:5px}#paths button{padding:6px}
+strong{font-size:17px}small{font-size:12px}.item{grid-template-columns:106px 1fr 75px 42px;gap:5px}.item b,.item span{font-size:12px}#series{gap:0}}
+</style>
+<main>
+<div id="kicker">CHRONON　/　47　·　NEOFORGE 21.1.228</div>
+<h1>一刻的时间花在哪里？</h1>
+<p>目标节奏 20 TPS，单位 μs。每次选择一个进程，在相同输入下比较三条路径。路径在进程内依次运行，三个进程轮换顺序。</p>
+<section>
+<nav>
+<label>场景<select id="scene"><option value="paced_small">96 实体 · 1,024 次查询</option><option value="q8192">384 实体 · 8,192 次查询</option><option value="q16384">384 实体 · 16,384 次查询</option></select></label>
+<label>进程对<select id="fork"><option>0</option><option>1</option><option>2</option></select></label>
+<label>计时<select id="kind"><option value="detail">分段计时</option><option value="light">仅整刻计时</option></select></label>
+</nav>
+<div id="paths"></div>
+<p id="order"></p>
+</section>
+<section>
+<h2>逐刻耗时</h2>
+<nav>
+<label>纵轴<select id="scale"><option value="wall">完整 Tick</option><option value="rest">扣除查询后</option></select></label>
+<button id="peak">跳到最慢刻</button><button id="prev">上一刻</button><button id="next">下一刻</button>
+</nav>
+<div id="series"></div>
+<div id="axis"></div>
+<p id="info" aria-live="polite"></p>
+<p>点击竖条查看细节。纵轴从零到当前最大值。橙色表示整刻超 50 ms，深蓝标出当前刻。扣除查询后仍含脚本移动和计时开销。</p>
+</section>
+<section>
+<h2>分段开销</h2>
+<nav><label>范围<select id="scope"><option value="mean">本场景均值</option><option value="one">选中一刻</option></select></label></nav>
+<div id="split"></div>
+<p id="why"></p>
+</section>
+<p>从 tickServer 入口夹具开始到返回。各段已扣除直接子段。实体遍历包含实体回调。事件仅指服务端与维度的前后事件。墙钟包含同步等待，不能直接换算成 CPU 用时。</p>
+</main>
+<script>
+const data=__DATA__;
+const el=id=>document.getElementById(id);
+const names={H:"宿主逐槽",I:"历史索引",B:"发布库批量"};
+const labels=["脚本移动","脚本查询","区块模拟","实体追踪","区块其他","实体遍历","方块实体","维度其他","维度事件","子系统其他","服务端事件","保存","外层其他"];
+const rows=data.rows.map(r=>Object.fromEntries(data.columns.map((k,i)=>[k,r[i]])));
+const mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
+const fmt=v=>v.toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1});
+const q=(a,p)=>[...a].sort((x,y)=>x-y)[Math.ceil(p*a.length)-1];
+const rest=r=>r.wall_us-r.query_us;
+const value=r=>el('scale').value==='wall'?r.wall_us:rest(r);
+function add(parent,tag,text){
+ const node=document.createElement(tag);
+ if(text!==undefined)node.textContent=text;
+ parent.append(node);return node;
+}
+let path='I',current=[],index=0;
+function draw(){
+ const pick=rows.filter(r=>r.kind===el('kind').value&&r.fork===+el('fork').value&&r.phase===el('scene').value);
+ const detail=el('kind').value==='detail';
+ el('scale').disabled=!detail;
+ el('scope').disabled=!detail;
+ if(!detail)el('scale').value='wall';
+ el('order').textContent='进程内顺序　'+[...new Set(pick.map(r=>r.path))].map(p=>names[p]).join(' → ');
+ el('paths').replaceChildren();
+ for(const p of Object.keys(names)){
+  const b=pick.filter(r=>r.path===p),v=b.map(r=>r.wall_us);
+  const btn=add(el('paths'),'button');
+  btn.setAttribute('aria-pressed',String(p===path));
+  add(btn,'span',names[p]);add(btn,'strong',fmt(mean(v)));
+  add(btn,'small','P99　'+fmt(q(v,.99)));
+  add(btn,'small','超时　'+v.filter(t=>t>50000).length+' / '+b.length);
+  if(detail)add(btn,'small','扣查询　'+fmt(mean(b.map(rest))));
+  btn.onclick=()=>{path=p;draw()};
+ }
+ current=pick.filter(r=>r.path===path);
+ index=Math.min(index,current.length-1);
+ const peak=Math.max(...current.map(value));
+ el('series').replaceChildren();
+ current.forEach((r,j)=>{
+  const b=add(el('series'),'button');
+  b.title='#'+r.tick+'　'+fmt(value(r))+' μs';b.setAttribute('aria-label',b.title);
+  if(r.wall_us>50000)b.className='slow';
+  add(b,'span').style.height=(value(r)*100/peak)+'%';
+  b.onclick=()=>select(j);
+ });
+ const axis=el('axis');axis.replaceChildren();
+ for(const t of ['#'+current[0].tick,'最大 '+fmt(peak)+' μs','#'+current.at(-1).tick])add(axis,'span',t);
+ select(index);
+}
+function select(j){
+ index=(j+current.length)%current.length;
+ Array.from(el('series').children).forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
+ const r=current[index],timed=r.kind==='detail';
+ el('info').textContent='#'+r.tick+'　'+names[path]+'　整刻 '+fmt(r.wall_us)+' μs　'+
+  (timed?'查询 '+fmt(r.query_us)+' μs　余量 '+fmt(rest(r))+' μs　实体遍历 '+r.passes+' 个维度　':'')+
+  '保存 '+r.saves+' 次';
+ el('split').replaceChildren();
+ el('why').textContent=timed?'条长按当前显示范围内的总时间计算。扣除查询时仍保留移动与索引失效。':'仅整刻计时组没有分段数据。切换到分段计时可查看对应进程。';
+ if(!timed)return;
+ const block=el('scope').value==='one'?[r]:current;
+ const pieces=data.parts.map((k,i)=>({k,name:labels[i],v:mean(block.map(t=>t[k+'_us']))}));
+ const base=mean(block.map(t=>t.wall_us));
+ for(const item of pieces.sort((a,b)=>b.v-a.v)){
+   const row=add(el('split'),'div');row.className='item '+item.k;
+   add(row,'label',item.name);
+   add(add(row,'div'),'i').style.width=(item.v/base*100)+'%';
+   add(row,'b',fmt(item.v));add(row,'span',(item.v/base*100).toFixed(1)+'%');
+ }
+}
+for(const id of ['fork','scene','kind','scope','scale'])el(id).onchange=draw;
+el('peak').onclick=()=>select(current.map(value).indexOf(Math.max(...current.map(value))));
+el('prev').onclick=()=>select(index-1);
+el('next').onclick=()=>select(index+1);
+draw();
+</script>
+</html>

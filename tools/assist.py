@@ -221,8 +221,9 @@ def render(role, answer, result, kind):
     if role == "review":
         for group, row in result["groups"].items():
             label = "一致" if row["agrees"] else "胜数错误"
+            tail = f'P99 较低 {row["p99_wins"]} 组' if "p99_wins" in row else f'整窗较快 {row["window_wins"]} 组'
             lines.append(f'{group}【{label}】B 较快 {row["b_wins"]}/{row["pairs"]} 组，答卷填 {row["reported"]} 组，'
-                         f'每刻均值差 A−B {row["mean_saved_ms"]:+.3f} ms，整窗较快 {row["window_wins"]} 组')
+                         f'每刻均值差 A−B {row["mean_saved_ms"]:+.3f} ms，{tail}')
         for i, item in enumerate(answer["findings"], 1):
             lines.extend(["", f'意见 {i}　' + "、".join(item["evidence"]), item["claim"],
                           "其他解释　" + item["alternative"], "复查办法　" + item["test"]])
@@ -361,7 +362,7 @@ def run(args):
 def parser():
     p = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     p.add_argument("role", choices=(*ROLES, "all", "models", *KEY_ACTIONS), nargs="?", default="all")
-    p.add_argument("--scenario", choices=SCENARIOS, help="第 44 轮保存负载或第 46 轮 attachments，默认 sync-1")
+    p.add_argument("--scenario", choices=SCENARIOS, help="第 44 轮保存、第 46 轮 attachments 或第 47 轮 paced，默认 sync-1")
     p.add_argument("--topic", help="自定义研究问题，仅供 scout 使用")
     p.add_argument("--dialog", action="store_true", help="在本机弹出掩码密钥输入框，仅本次使用")
     p.add_argument("--catalog", action="store_true", help="推理前用同一密钥查询一次模型清单")

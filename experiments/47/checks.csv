@@ -1,0 +1,7 @@
+kind,fork,order,ticks,measured,saved,entity_passes,peak_queue,completed,last_queue
+detail,0,HIB,1320,720,0,60=3 301=1,0,163,0
+detail,1,IBH,1320,720,0,60=3 301=1,0,163,0
+detail,2,BHI,1320,720,0,60=3 301=1,0,163,0
+light,0,HIB,1320,720,0,,0,162,0
+light,1,IBH,1320,720,0,,0,163,0
+light,2,BHI,1320,720,0,,0,162,0

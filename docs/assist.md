@@ -61,6 +61,15 @@ python -S -X utf8 tools/assist.py review --scenario attachments --send
 
 第 46 轮完成采集后，Sol 独立读表的胜数为 10、7、8，各 18 对，与本地复算一致。它标出的 f0-30 极端窗口经逐刻 JFR 复核后列入[报告](../experiments/46/README.md)。另用 scout 讨论下一轮 CPU 时钟分辨率，长窗口核对和短窗调度追踪留作待测方案。两次估算共 0.042838 美元。
 
+### review --scenario paced　第 47 轮整刻审查
+
+```powershell
+python -S -X utf8 tools/assist.py review --scenario paced
+python -S -X utf8 tools/assist.py review --scenario paced --send
+```
+
+只从[逐进程表](../experiments/47/runs.csv)抽取 54 行的数字字段，附计时与顺序定义。A、B、C 分别对应报告的 H、B、I。三个场景独立复算轻量组 B 比 A 均值更低的进程数和 P99 胜数。detail 前缀的额外计时行只用于审查。第 47 轮采集后 Sol 的均值胜数答为 3、3、3，与本地一致，本次估算 0.024688 美元。它提出的运行位置问题另用[同位置对照](../experiments/47/positions.csv)复核，保留进程次序的局限。
+
 ### challenge　反例生成
 
 只发送[冻结成本表](../experiments/11/model.json)中的服务和切换费用、阈值规则及输出格式。每条候选由若干 `(s, d, repeat)` 块组成，按稀疏、密集的次序重复。必须恰好有 256 个稀疏刻、256 个密集刻。本地展开前先检查边界，拒绝重复轨迹。模型无法指定程序、路径或执行参数。

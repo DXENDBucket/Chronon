@@ -9,9 +9,10 @@ import re
 from statistics import fmean
 
 ROOT = Path(__file__).resolve().parents[1]
-SCENARIOS = ("async-0", "async-1", "async-20", "sync-0", "sync-1", "sync-20", "attachments")
+SCENARIOS = ("async-0", "async-1", "async-20", "sync-0", "sync-1", "sync-20", "attachments", "paced")
 OBSERVERS = ("bare", "light", "jfr")
 SOURCES = {
+    "47/runs.csv": "9b9e70e6bcffd366c20cfee3cb25744befe554a4897f512fb1cf7e428a431e0b",
     "46/windows.csv": "5ac3e013409d7dc3c603711da2049cc0a5e22ff81ca8122a1c6bdc187a0833aa",
     "46/costs.csv": "a32eec1282c943447e1caead23bba604f4ae9d3f8ea2bac1148c38608448b3c6",
     "46/runs/guard/cases.csv": "d990e80dc649d3ddb3fa557d7bab681f561d8d98e06ed0046d7ed5ebe7eb6b21",
@@ -70,6 +71,8 @@ def validate(value, schema, path="result"):
 
 
 def review(scenario):
+    if scenario == "paced":
+        return paced_review()
     if scenario == "attachments":
         return attachment_review()
     m = SCENARIOS.index(scenario)
@@ -144,6 +147,33 @@ def attachment_review():
     return review_spec(instructions, evidence, ("f0", "f3", "f4"))
 
 
+def paced_review():
+    rows = {}
+    scenes = {"paced_small": "small", "q8192": "middle", "q16384": "large"}
+    for r in csv.DictReader(io.StringIO(source("47/runs.csv"))):
+        side = {"H": "A", "B": "B", "I": "C"}[r["path"]]
+        key = f'{scenes[r["phase"]]}-{r["fork"]}-{side}'
+        fields = ("position", "mean_us", "p99_us", "over50", "alloc_B", "span_cpu_us")
+        if r["kind"] == "detail":
+            key = "detail-" + key
+            fields += ("query_us", "rest_mean_us", "entities_us", "total_chunks_us")
+        rows[key] = {k: float(r[k]) for k in fields}
+    require(len(rows) == 54, "缺少整刻对照")
+    instructions = (
+        "独立审查正常目标20 TPS整刻实验。b_wins 仅按无 detail 前缀的行，在三个场景各统计"
+        "B 的 mean_us 严格小于同进程 A 的次数，另比较 C 和尾部。给出三至四个带行号的发现。"
+        "特别检查位置影响、探针扰动及 CPU 解释边界，提出最值得做的单变量实验。")
+    evidence = dict(
+        design=("small 均匀96实体1024查询，低移动，正式120刻。middle/large 拥挤384实体高移动，"
+                "8192/16384查询，各60刻。场景-进程-路径。A宿主逐槽、B批量、C历史索引。"
+                "各路径依次运行一遍相同脚本，position 为零基位置，三进程轮换。输入和有序行为已核对。"
+                "detail 是匹配进程的额外分段探针，单独启动。位置0的小场景前101刻遍历三个维度的实体，"
+                "之后只遍历一个维度，三个维度仍做区块处理。整刻排除主动等待，over50 是超50毫秒刻数。"
+                "span_cpu_us 是窗口主线程累计CPU除刻数，包含刻间工作，读数步长约15625微秒。"
+                "rest 为逐刻扣查询后的时间，含移动，实体遍历与区块处理是其中两个不相交子段。"), rows=rows)
+    return review_spec(instructions, evidence, tuple(scenes.values()))
+
+
 def challenge():
     instructions = (
         "给两状态在线调度器构造 1 至 3 个不同的固定输入，尽量增大在线成本与离线最优成本之比。"
@@ -190,11 +220,13 @@ def audit(rows, answer):
         pairs = [(row, rows[key[:-1] + "B"]) for key, row in rows.items()
                      if key.startswith(obs + "-") and key.endswith("-A")]
         require(len(pairs) == (18 if obs.startswith("f") else 6 if obs == "jfr" else 3), "配对缺失")
-        wins = sum(y["mean_ms"] < x["mean_ms"] for x, y in pairs)
+        paced = "mean_us" in pairs[0][0]
+        metric, tail = ("mean_us", "p99_us") if paced else ("mean_ms", "window_ms")
+        wins = sum(y[metric] < x[metric] for x, y in pairs)
         groups[obs] = dict(pairs=len(pairs), b_wins=wins,
                            reported=answer["b_wins"][obs], agrees=wins == answer["b_wins"][obs],
-                           mean_saved_ms=round(fmean(x["mean_ms"] - y["mean_ms"] for x, y in pairs), 6),
-                           window_wins=sum(y["window_ms"] < x["window_ms"] for x, y in pairs))
+                           mean_saved_ms=round(fmean(x[metric] - y[metric] for x, y in pairs) / (1000 if paced else 1), 6))
+        groups[obs]["p99_wins" if paced else "window_wins"] = sum(y[tail] < x[tail] for x, y in pairs)
     return dict(scope="只核对行号与胜数。因果解释需另行验证。", groups=groups)
 
 
