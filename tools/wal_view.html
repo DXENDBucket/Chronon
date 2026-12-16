@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chronon 37 · 断在第几个字节？</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f2f5f4;color:#143937;font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1030px;margin:24px auto;padding:0 18px}
+h1,h2,p{margin:0}h1{font-size:clamp(24px,4vw,36px);letter-spacing:-.04em}h2{font-size:18px}
+p,small,.legend{font-size:14px;color:#426560}a{color:#086556}b{font-weight:650}
+.top,.controls,.legend{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.controls,.legend{justify-content:flex-start;gap:8px}
+.legend{margin:8px 0 12px;gap:5px 20px}
+section{background:#fff;border:1px solid #d8e3e0;border-radius:12px;padding:16px 20px;margin:16px 0}
+button,select{font:inherit;color:inherit;border:1px solid #adbfbb;border-radius:6px;background:white;padding:5px 10px;cursor:pointer}
+:is(button,select):hover{border-color:#0b796a}button:focus-visible,select:focus-visible{outline:3px solid #a25919}
+table{border-collapse:collapse;width:100%;font-size:14px;text-align:right}
+td,th{padding:6px 4px;border-bottom:1px solid #e5ebe9}
+td:first-child,th:first-child{text-align:left}th{font-weight:500;color:#446660}
+.tag{font-weight:700;font-size:12px;color:#13695c;letter-spacing:.14em}
+.fg{background:#08766b}.bg{background:#bd7024}.legend i{display:inline-block;width:12px;height:12px;vertical-align:-1px;border-radius:2px;margin-right:5px}
+#note{margin-top:10px}
+
+body{background:#f3f4ef;color:#163934}main{max-width:950px}section{border-radius:10px}
+h1{line-height:1.28;margin:6px 0 10px}.tag{font-family:monospace;font-size:13px}
+.grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(230px,1fr);gap:26px;margin:15px 0}
+#inventory{display:flex;justify-content:space-around;align-items:center;background:#f4f5ee;border-radius:8px;padding:14px;text-align:center}
+#inventory b{display:block;font:600 30px/1.2 system-ui;color:#0a695f}
+input[type=range]{width:100%;margin:10px 0;accent-color:#097468;cursor:ew-resize}
+#tape,.track{display:flex;overflow:hidden;height:18px;border-radius:3px;background:#e9eeec}
+#tape{height:32px;position:relative;margin-top:12px}
+#tape:after{content:'';position:absolute;left:50%;top:0;bottom:0;width:2px;background:white}
+#tape i{background:repeating-linear-gradient(-45deg,#d89b54,#d89b54 4px,#e9ba82 4px,#e9ba82 8px)}
+#tape span{background:#08766b}
+#actions button{font-size:13px;padding:2px 8px}
+#scale,#labels{display:flex;justify-content:space-between;color:#526761;font-size:12px}
+#labels{margin-top:4px}
+#plan{margin:12px 0}.row{display:grid;grid-template-columns:110px 1fr 108px;align-items:center;gap:8px;margin:9px 0}
+.row b{text-align:right}.track>span{display:block;height:100%}.track{height:21px}
+#comment{padding-top:10px;border-top:1px solid #e1e8e4}
+@media(max-width:620px){main{margin:14px auto;padding:0 10px}section{padding:14px}
+.grid{grid-template-columns:1fr;gap:12px}.row{grid-template-columns:1fr auto;gap:4px;font-size:14px}
+.row .track{grid-column:1/-1;grid-row:2}#inventory{padding:8px}button,select{font-size:14px}}
+</style>
+<main>
+<div class="top"><span class="tag">CHRONON / 37</span><small>1.21.1　·　独立存档回放</small></div>
+<h1>写到一半断了，桶里还有几枚铜锭？</h1>
+<p>用两个真实区块里的桶，合成两次从右往左的转移。每次移动一枚，两个桶的变化写在同一帧里。拖动滑块查看每个截断点的实测恢复结果。</p>
+<section>
+<div class="top"><h2>日志剩下 <span id="bytes"></span> / 324 字节</h2><small id="status"></small></div>
+<div class="grid">
+<div>
+<div id="tape"><span></span><i></i></div>
+<div id="labels"><span>初始</span><span>162 字节</span><span>324 字节</span></div>
+<input type="range" id="cut" aria-label="日志保留字节" min="0" max="324" value="161">
+<div id="actions" class="controls"></div>
+</div>
+<div id="inventory">
+<div><small>左桶</small><b id="left"></b></div>
+<div>←<br><small>总数 <span id="total"></span></small></div>
+<div><small>右桶</small><b id="right"></b></div>
+</div>
+</div>
+<p id="outcome" role="status"></p>
+</section>
+<section>
+<div class="top"><h2>什么时候算保存完成？</h2><small>480 个区块，每 50 ms 到达 40 个</small></div>
+<div id="plan" class="controls">
+<select id="metric" aria-label="成本口径">
+<option value="work">每批确认用时</option><option value="active">整轮工作含导出</option>
+<option value="paced">整轮经过时间含限速</option><option value="bytes">每批确认前逻辑写入</option>
+<option value="alloc">每批线程分配</option></select>
+<select id="fork" aria-label="选择进程"><option value="-1">全部 8 个 JVM</option></select>
+</div>
+<div class="legend" id="legend"></div><div id="chart"></div>
+<p id="comment"></p>
+</section>
+<section>
+<div class="top"><h2>只加快导出，能省下整轮工作吗？</h2><small id="model"></small></div>
+<label for="save">假设导出耗时减少 <b id="percent"></b></label>
+<input id="save" type="range" min="0" max="100" value="30">
+<div id="projection" role="status"></div>
+<p>这是按上方所选进程推算的时间预算。其他各段保持实测均值。减少的时间比例不能当成需要合并的区块比例。</p>
+</section>
+<p>仅测已有序列化 NBT 的区域写入。日志等待 force 返回后才确认，原版在导出前看不到新状态。未模拟真实断电，也未接管玩家存档。<a href="README.md">报告</a> · <a href="runs/cuts.csv">截断数据</a></p>
+</main>
+<script>
+const data=__REPLAY__;
+const $=id=>document.getElementById(id);
+function cut(){
+  const r=data.cuts[+$('cut').value],tail=r.bytes-r.consumed;
+  $('bytes').textContent=r.bytes;
+  $('status').textContent='可恢复 '+r.committed+' 笔　·　尾部 '+tail+' 字节';
+  $('tape').firstElementChild.style.width=r.consumed/324*100+'%';
+  $('tape').lastElementChild.style.width=tail/324*100+'%';
+  $('left').textContent=r.left;
+  $('right').textContent=r.right;
+  $('total').textContent=r.left+r.right;
+  $('outcome').textContent=(tail?'橙色部分还未组成完整记录，两个桶都保留上次提交的状态。':'日志正好停在事务边界。')+
+    (r.missing_confirmed?'如果外部已确认两笔，恢复会因缺少 '+r.missing_confirmed+' 笔而报错。':'两笔都能恢复。');
+}
+for(const n of [0,161,162,323,324]){
+  const b=document.createElement('button');b.textContent=n;
+  b.onclick=()=>{$('cut').value=n;cut()};$('actions').append(b);
+}
+$('cut').oninput=cut;
+cut();
+const names=['原版直写','完整日志','差分 · 预热','差分 · 按需'];
+const fields={work:['encode','write','force'],active:['setup','service','close','recovery','export'],
+              paced:['paced'],bytes:['bytes'],alloc:['alloc']};
+const labels={encode:'编码',write:'写入含直写同步',force:'日志同步与提交',setup:'准备',service:'批次确认',close:'关闭',
+              recovery:'恢复',export:'原版导出',paced:'从准备到导出结束',bytes:'写入请求',alloc:'当前线程分配'};
+const colors=['#08766b','#dd9744','#706295','#5686ac','#8c5341'];
+for(let i=0;i<8;i++)$('fork').add(new Option('JVM '+i,i));
+const mean=(g,k)=>g.reduce((s,x)=>s+x[k],0)/g.length;
+function chart(){
+  const k=$('metric').value,f=+$('fork').value,whole=['active','paced'].includes(k);
+  const byte=['bytes','alloc'].includes(k);
+  const fmt=n=>byte?Math.round(n).toLocaleString('zh-CN')+' B':(n/1e6).toFixed(2)+' ms';
+  const rows=(whole?data.windows:data.batches).filter(x=>f<0||x.fork===f);
+  const groups=names.map((_,a)=>rows.filter(x=>x.arm===a));
+  const limit=Math.max(...groups.map(g=>mean(g,k)));
+  $('legend').innerHTML=fields[k].map((key,i)=>'<span><i style="background:'+colors[i]+'"></i>'+labels[key]+'</span>').join('');
+  $('chart').replaceChildren();
+  groups.forEach((g,i)=>{
+    const row=document.createElement('div');row.className='row';
+    row.innerHTML='<span>'+names[i]+'</span><div class="track"></div><b>'+fmt(mean(g,k))+'</b>';
+    fields[k].forEach((key,j)=>{
+      const bar=document.createElement('span');
+      bar.style.width=mean(g,key)/limit*100+'%';
+      bar.style.background=colors[j];bar.title=labels[key]+' '+fmt(mean(g,key));
+      row.querySelector('.track').append(bar);
+    });
+    $('chart').append(row);
+  });
+  $('comment').textContent='每条路径取 '+groups[0].length+(whole?' 个窗口':' 批')+'的均值。'+({
+    work:'预热差分提前解压了 480 个旧区块。切到整轮工作可计入准备、恢复和原版导出。',
+    active:'去掉主动限速，保留同步等待。每个窗口都重新打开日志，再把全部 480 个区块写回新副本。',
+    paced:'每 50 ms 提交一批，含等待。每轮 12 批，最后一批在 550 ms 时到达。',
+    bytes:'只计确认前的应用层请求。日志另有导出写入。设备实际写入量未知。',
+    alloc:'不含准备阶段和原生内存。按需解压把旧值的分配带进了每批确认。'
+  })[k];
+  project();
+}
+function project(){
+  const f=+$('fork').value,p=+$('save').value;
+  $('model').textContent=f<0?'全部 8 个 JVM':'JVM '+f;
+  $('percent').textContent=p+'%';
+  $('projection').replaceChildren();
+  for(const b of data.budget.filter(x=>x.fork===f)){
+    const gap=b.gap-b.export*p/100;
+    const line=document.createElement('div');
+    line.textContent=names[b.arm]+'　比直写'+(gap>0?'多':'少')+(Math.abs(gap)/1e6).toFixed(2)+
+        ' ms，持平需减少 '+b.cut_percent.toFixed(1)+'%。';
+    $('projection').append(line);
+  }
+}
+$('save').oninput=project;
+$('fork').onchange=$('metric').onchange=chart;
+chart();
+</script>
+</html>
