@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chronon 38 · 重复更新与导出时机</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f2f5f4;color:#143937;font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1030px;margin:24px auto;padding:0 18px}
+h1,h2,p{margin:0}h1{font-size:clamp(24px,4vw,36px);letter-spacing:-.04em}h2{font-size:18px}
+p,small,.legend{font-size:14px;color:#426560}a{color:#086556}b{font-weight:650}
+.top,.controls,.legend{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.controls,.legend{justify-content:flex-start;gap:8px}
+.legend{margin:8px 0 12px;gap:5px 20px}
+section{background:#fff;border:1px solid #d8e3e0;border-radius:12px;padding:16px 20px;margin:16px 0}
+button,select{font:inherit;color:inherit;border:1px solid #adbfbb;border-radius:6px;background:white;padding:5px 10px;cursor:pointer}
+:is(button,select):hover{border-color:#0b796a}button:focus-visible,select:focus-visible{outline:3px solid #a25919}
+table{border-collapse:collapse;width:100%;font-size:14px;text-align:right}
+td,th{padding:6px 4px;border-bottom:1px solid #e5ebe9}
+td:first-child,th:first-child{text-align:left}th{font-weight:500;color:#446660}
+.tag{font-weight:700;font-size:12px;color:#13695c;letter-spacing:.14em}
+.fg{background:#08766b}.bg{background:#bd7024}.legend i{display:inline-block;width:12px;height:12px;vertical-align:-1px;border-radius:2px;margin-right:5px}
+#note{margin-top:10px}
+
+body{background:#f4f4ee;color:#163934}
+h1{margin:8px 0;font-size:clamp(23px,4vw,34px);line-height:1.3}
+main{max-width:960px}.tag{font:600 13px monospace;letter-spacing:.1em}
+#cases{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:14px 0}
+#cases button{display:flex;flex-direction:column;align-items:center}
+#cases button[aria-pressed=true]{background:#145950;color:white;border-color:#145950}
+#cases button[aria-pressed=true] small{color:#e9fff8}
+#cases b{font-size:22px}button small{font-size:13px}
+#stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+#stats div{background:#f4f5ef;padding:10px 14px;border-radius:6px}
+#stats b{font-size:24px;display:block}#stats small{display:block}
+.row{display:grid;grid-template-columns:122px 1fr 94px;align-items:center;gap:12px;margin:11px 0}
+.row b{text-align:right}.track{display:flex;height:22px;border-radius:3px;background:#ebefec;overflow:hidden}
+.legend{font-size:13px}.legend i{margin-right:5px}
+#foot{border-top:1px solid #dfe6e3;padding-top:10px}
+#matrix{margin:8px 0 12px}
+#matrix th,#matrix td{font-size:14px}
+#matrix tr.here{outline:2px solid #176a58;outline-offset:-1px}
+.less{background:#e2f3ee;color:#085647}.more{background:#fdf0de;color:#87461c}
+@media(max-width:630px){
+ main{margin:12px auto;padding:0 10px}section{padding:12px}
+ #cases{grid-template-columns:repeat(3,1fr)}#cases b{font-size:18px}
+ .row{grid-template-columns:1fr auto;gap:3px;font-size:14px}.track{grid-area:2/1/3/3}
+ #stats b{font-size:18px}#stats div{padding:8px}small,p{font-size:13px}
+ #matrix td,#matrix th{font-size:12px;padding:6px 2px}
+ select{font-size:14px;padding:5px}.legend{gap:6px 10px}
+}
+</style>
+<main>
+<div class="top"><span class="tag">CHRONON / 38</span><small>Java 1.21.1　·　独立区域回放</small></div>
+<h1>同一区块改几次，合并写回才划算？</h1>
+<p>每 50 ms 更新 40 个桶，共 480 次。选一个区块数，观察 12 批写完后只导出最终版的收益，再让一个读者在第 6 批结束时取走原版文件。</p>
+<section>
+<div class="top"><h2>这 480 次修改分布在多少个区块？</h2><small>下排为每区块平均修改次数</small></div>
+<div id="cases" aria-label="不同区块数"></div>
+<div class="top">
+<select id="metric" aria-label="时间口径"><option value="active">工作耗时（去除主动限速）</option>
+<option value="paced">原版可用（含限速与收尾）</option><option value="cpu">线程 CPU 时间</option>
+<option value="alloc">线程分配量</option><option value="bytes">逻辑写入量</option></select>
+<select id="fork" aria-label="进程"><option value="-1">全部 8 个 JVM</option></select>
+</div>
+<div id="stats" role="status"></div>
+<div class="legend" id="legend"></div>
+<div id="chart"></div>
+<p id="foot"></p>
+</section>
+<section>
+<div class="top"><h2>各档相对直写的差值</h2><small id="unit"></small></div>
+<table id="matrix">
+<thead><tr><th>区块数</th><th>逐笔导出</th><th>末尾合并</th><th>中途读档</th></tr></thead>
+<tbody id="table"></tbody>
+</table>
+<p>绿色负值表示减少，橙色正值表示增加。每个进程在同一份输入上配对。中途读档包含两次恢复、两个分段导出和一次中途整文件读取。</p>
+</section>
+<section>
+<h2>宿主已经合并了哪些请求？</h2>
+<p id="pending"></p>
+<p>这里是在真实 IOWorker 中人为控制排队时机，统计各段待写坐标数之和。它没有提供 12 个独立可恢复的日志版本。</p>
+</section>
+<p>计时从已序列化区块开始。未测完整 Tick、断电或长期吞吐。<a href="README.md">实验报告</a> · <a href="windows.csv">逐窗数据</a> · <a href="runs/mailbox.csv">宿主队列</a></p>
+</main>
+<script>
+const data=__DATA__;
+const $=id=>document.getElementById(id);
+const sizes=[480,360,240,120,80,40],names=['原版直写','日志逐笔导出','日志末尾合并','合并＋中途读档'];
+const colors=['#09756b','#76689c','#d29340','#778d94','#c3d1cd'];
+const mean=(g,k)=>g.reduce((s,x)=>s+x[k],0)/g.length;
+let n=240;
+for(const size of sizes){
+  const b=document.createElement('button');
+  b.innerHTML='<b>'+size+'</b><small>× '+(+(480/size).toFixed(2))+'</small>';
+  b.onclick=()=>{n=size;render()};
+  $('cases').append(b);
+}
+for(let i=0;i<8;i++)$('fork').add(new Option('JVM '+i,i));
+function render(){
+  const k=$('metric').value, f=+$('fork').value;
+  const time=['active','paced'].includes(k),unit=['alloc','bytes'].includes(k)?'MB':'ms';
+  const rows=data.windows.filter(x=>f<0||x.fork===f);
+  function values(size){
+    return names.map((_,i)=>rows.filter(x=>x.arm===i&&x.distinct===size));
+  }
+  const groups=values(n),limit=Math.max(...groups.map(g=>mean(g,k)));
+  const fmt=x=>(x/1e6).toFixed(2);
+  [...$('cases').children].forEach((b,i)=>b.setAttribute('aria-pressed',n===sizes[i]));
+  $('unit').textContent='单位 '+unit+'　·　候选减直写';
+  $('stats').innerHTML=[2,3].map(a=>{
+    const diff=mean(groups[a],k)-mean(groups[0],k);
+    return '<div><small>'+names[a]+'对比直写</small><b>'+(diff<0?'省 ':'多 ')+fmt(Math.abs(diff))+' '+unit+
+           '</b><small>写回 '+mean(groups[a],'writes')+' 个区块版本</small></div>';
+  }).join('');
+  const stages=time?['12 批提交','恢复与筛选','区域导出','其他工作']:[$('metric').selectedOptions[0].textContent];
+  if(k==='paced')stages.push('主动限速');
+  $('legend').innerHTML=stages.map((s,j)=>'<span><i style="background:'+colors[j]+'"></i>'+s+'</span>').join('');
+  $('chart').replaceChildren();
+  groups.forEach((g,i)=>{
+    const value=mean(g,k);
+    const parts=time?[mean(g,'service'),mean(g,'decode')+mean(g,'index'),mean(g,'export')]:[value];
+    if(time)parts.push(mean(g,'active')-parts.reduce((x,y)=>x+y,0));
+    if(k==='paced')parts.push(value-mean(g,'active'));
+    const row=document.createElement('div');row.className='row';
+    row.innerHTML='<span>'+names[i]+'</span><div class="track"></div><b>'+fmt(value)+' '+unit+'</b>';
+    parts.forEach((p,j)=>{
+      const bar=document.createElement('span');
+      bar.title=stages[j]+' '+fmt(p)+' '+unit;
+      bar.style.width=p/limit*100+'%';bar.style.background=colors[j];
+      row.querySelector('.track').append(bar);
+    });
+    $('chart').append(row);
+  });
+  $('foot').textContent='同一档的 '+groups[0].length+' 组配对均值。中途读档使写入线程平均暂停 '+
+      fmt(mean(groups[3],'barrier'))+' ms，期间后续批次仍按原计划到达。';
+  $('table').innerHTML=sizes.map(size=>{
+    const g=values(size);
+    return '<tr class="'+(size===n?'here':'')+'"><td>'+size+'</td>'+g.slice(1).map(v=>{
+      const d=mean(v,k)-mean(g[0],k);
+      return '<td class="'+(d<0?'less':'more')+'">'+(d>0?'+':'')+fmt(d)+'</td>';
+    }).join('')+'</tr>';
+  }).join('');
+  const p=data.pending.filter(x=>x.distinct===n);
+  $('pending').textContent='对 '+n+' 个区块提交 480 次。每批等写完，共 '+p[0].pending+
+    ' 项。每 6 批一起排队，共 '+p[1].pending+' 项。全部先排队，共 '+p[2].pending+' 项。';
+}
+$('metric').onchange=$('fork').onchange=render;
+render();
+</script>
+</html>

@@ -10,6 +10,8 @@
 
 **给模组作者**　[Chronon 0.1.0-alpha.5 库](dist/chronon-neoforge-1.21.1-0.1.0-alpha.5.jar) · [压机迁移与调度 API](docs/scheduler.md) · [批量查询接入](docs/library.md)
 
+[实验 38　同一区块改几次，合并写回才划算](experiments/38/README.md) · [切换负载和读档时机](experiments/38/fold.html) · [进程差值](experiments/38/effects.csv) · [方法与复现](experiments/38/method.md)
+
 [实验 37　只写差分，什么时候才算存好了](experiments/37/README.md) · [拖动日志截断点与试算导出预算](experiments/37/wal.html) · [逐区块差异](experiments/37/fields.csv) · [方法与复现](experiments/37/method.md)
 
 [实验 36　区域文件写完头后还在做什么](experiments/36/README.md) · [三条路径与进程差异](experiments/36/region.html) · [故障对照](experiments/36/runs/guards.csv) · [方法与复现](experiments/36/method.md)
