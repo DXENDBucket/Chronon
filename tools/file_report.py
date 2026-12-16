@@ -25,7 +25,12 @@ def plan(i,p):
 
 def provenance(root,runner=q,extra=("events.csv","stages.csv")):
     meta=json.loads((root/"manifest.json").read_text())
-    require(tuple(meta["trace"])==OBS==runner.TRACE and tuple(meta["forks"])==runner.FORKS==(6,6,0,0,4,4,2,2),"schedule")
+    require(tuple(meta["trace"])==OBS==runner.TRACE,"observation schedule")
+    return verify_archive(root,runner,meta,[extra if observed else () for observed in OBS])
+
+
+def verify_archive(root,runner,meta,extras):
+    require(len(extras)==8 and tuple(meta["forks"])==runner.FORKS==(6,6,0,0,4,4,2,2),"schedule")
     require(meta["sources"]==runner.sources() and meta["flags"]==q.lab.FLAGS,"source or runtime drift")
     seed=meta["seed"]
     require(seed["properties"]==q.t.PROPS and seed["java"]==json.loads(q.t.PREV.read_text())["java"],"runtime")
@@ -38,7 +43,7 @@ def provenance(root,runner=q,extra=("events.csv","stages.csv")):
     require(meta["checked"]==[f"1022,{f}" for f in q.FORKS],"restart")
     names=["prep.csv","contracts.txt","preflight.csv","other.csv",
            *(f"{k}{p}.csv" for p in range(4) for k in ("ticks","writes"))]
-    files={f"{i}/{n}" for i,d in enumerate(OBS) for n in (names+list(extra) if d else names)}
+    files={f"{i}/{n}" for i,more in enumerate(extras) for n in names+list(more)}
     require(set(meta["files"])==files and all(q.lab.digest(root/k)==v for k,v in meta["files"].items()),"raw files")
     for i in range(8):
         q.check_inputs(root,i)
@@ -57,12 +62,12 @@ def provenance(root,runner=q,extra=("events.csv","stages.csv")):
     return meta
 
 
-def measure(root,i):
+def measure(root,i,obs=OBS):
     for ts,bs,w,bg,skips in prev.common.measure(root,i,plan):
         ws=read(root/str(i)/f'writes{w["phase"]}.csv')
         prev.check_mailbox(ws,skips)
         for row in [w,*ts,*bs,*bg]:
-            row.update(pair=i//2,trace=OBS[i],path=w["threads"]+w["reuse"])
+            row.update(pair=i//2,trace=obs[i],path=w["threads"]+w["reuse"])
         w["serial"]=w["offer"]+w["worker"]
         for b in bs:
             batch=[x for x in ws if x["row"]==b["row"]]

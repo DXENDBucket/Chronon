@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chronon 28 · 在同一进程内切换计时</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#132f41;--muted:#476378;--green:#006b5e;--blue:#23528b;--rule:#d9e4e8;--orange:#a14110}
+body{margin:auto;max-width:1192px;padding:24px;background:#f0f4f6;color:var(--ink);font:15px/1.6 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header,footer,.line,.key,.tabs{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+header,.line{justify-content:space-between}
+header strong{font:700 14px monospace;letter-spacing:2px}
+a{color:var(--blue)}h1{font-size:clamp(1.55rem,3.1vw,2rem);line-height:1.35;margin:18px 0 6px}
+h2,h3,p{margin:0}h2{font-size:18px}h3{font-size:16px}
+.info,small,.key,footer{color:var(--muted);font-size:13px}small{display:block}
+button,select{color:var(--ink);background:white;border-radius:7px;border:1px solid #adc3d2;padding:7px 10px;font:inherit;cursor:pointer}
+button:focus-visible,select:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0 12px}
+.tabs button{text-align:left;padding:12px 15px;border:0;border-radius:12px;box-shadow:0 1px 3px #13375210}
+.tabs b{display:block;font-size:1.24em}
+.tabs [aria-pressed=true]{color:white;background:var(--ink)}
+.tabs [aria-pressed=true] small{color:#d5e7f0}
+.tabs button:hover{box-shadow:0 0 0 2px var(--green)}
+section{background:white;border-radius:14px;padding:19px;margin-bottom:14px}
+.layout{display:grid;grid-template-columns:1.8fr 1fr;gap:22px}
+aside{align-self:start;padding:15px;background:#f3f7f9;border-radius:11px}
+.key{gap:12px;margin:8px 0}
+.key span:before{display:inline-block;content:'';width:12px;height:12px;vertical-align:-1px;border-radius:3px;margin-right:5px;background:#d9e9fa}
+.key .on:before{background:var(--green)}
+.key .high:before{background:white;border:2px solid #d56926;vertical-align:-3px}
+.panel+.panel{border-top:1px solid var(--rule);margin-top:10px;padding-top:10px}
+.panel .line{margin-bottom:3px;font-size:13px}
+.band{display:grid;grid-template-columns:44px repeat(12,minmax(0,1fr));gap:4px;align-items:center;margin:4px 0;font-size:12px}
+.band button{background:#e0ecfa;color:#14467d;border-radius:5px;border:2px solid transparent;font:600 13px/1.25 system-ui,sans-serif;min-height:32px;padding:0;position:relative}
+.band .timed{background:var(--green);color:white}
+.band .high{border-color:#ed8234;box-shadow:inset 0 0 0 1px #fff}
+.band button[aria-pressed=true],.band button:hover{outline:2px solid var(--ink);outline-offset:1px;z-index:1}
+.band span{color:var(--muted)}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:10px 0}
+td,th{text-align:right;border-bottom:1px solid var(--rule);padding:6px 0}
+td:first-child,th:first-child{text-align:left}th:nth-child(2){color:var(--blue)}th:last-child{color:var(--green)}
+.alert{color:var(--orange);font-weight:700}
+#comparison p{font-size:14px;margin-top:10px}
+.stats{display:grid;grid-template-columns:1.5fr 1fr;gap:20px;align-items:center;margin:13px 0}
+#chart svg{display:block;width:100%;height:auto}
+#result b{display:block;font-size:24px;font-weight:700;margin-bottom:6px}
+#result p{margin:6px 0}
+.note{border-radius:8px;background:#edf6f4;color:#144d49;padding:11px 14px;font-size:14px}
+footer{padding:0 2px}
+@media(max-width:930px){.layout,.stats{grid-template-columns:1fr}.stats{gap:12px}.band button{min-height:36px}}
+@media(max-width:640px){
+body{padding:12px;font-size:14px}section{padding:12px}.tabs{grid-template-columns:repeat(2,1fr);gap:7px}.tabs button{padding:9px 11px}
+.band{grid-template-columns:30px repeat(12,minmax(0,1fr));gap:2px;font-size:11px}
+.band button{border:none;font-size:clamp(10px,2.7vw,13px);min-height:32px}
+.band .high{box-shadow:inset 0 -3px 0 #ed8234}
+.layout{gap:12px}.key{gap:8px}.key,small{font-size:12px}h2{font-size:17px}select{max-width:100%}
+}
+</style>
+<header><strong>CHRONON / 28</strong><a href="README.md">实验报告</a></header>
+<h1>写入变慢，跟计时开关有关吗？</h1>
+<p>每组两个 JVM 从相同快照启动，在相同输入上互换开关。下方比较两边都能测到的 <b>level.dat 写压缩文件整段耗时</b>。</p>
+<nav class="tabs" id="tabs" aria-label="选择进程组"></nav>
+<section class="layout">
+ <div>
+  <div class="line"><h2 id="heading"></h2><button id="peak">定位本组最慢调用</button></div>
+  <div class="key"><span>原流</span><span class="on">流计时</span><span class="high">整段达到 10 ms</span></div>
+  <div id="board"></div>
+  <small>每行是同一进程中连续的 12 刻，格内是四舍五入的毫秒数，橙框按未舍入的时间判断。点击任一格查看同列配对。</small>
+ </div>
+ <aside id="comparison" aria-live="polite"></aside>
+</section>
+<section>
+ <div class="line"><h2>全部 16 对窗口 · 65,536 种开关分配</h2><select aria-label="随机化检验指标" id="metric">
+ <option value="compress10">整段达到 10 ms 的次数</option><option value="compress">整段平均耗时</option>
+ <option value="metadata">元数据平均耗时</option><option value="wall">完整刻平均耗时</option><option value="over50">整刻超 50 ms 的次数</option>
+ </select></div>
+ <div class="stats">
+  <div><div id="chart"></div><small>横轴为计时减原流，柱高为分配数。橙色表示绝对差至少和实测一样大的分配。</small></div>
+  <div id="result"></div>
+ </div>
+ <div class="note" id="limit"></div>
+</section>
+<footer><a href="method.md">实验设计</a><a href="proof.md">缺失数据的推导</a><a href="tests.csv">随机化检验</a><a href="bounds.csv">首笔上下界</a><a href="details.csv">逐刻配对</a><a href="windows.csv">后台积压</a></footer>
+<script>
+"use strict";
+const {rows,tests,blocks,limit}=__DATA__;
+const $=id=>document.getElementById(id), ms=n=>(n/1e6).toFixed(2);
+const paths=['都关闭','只开复用','只开预压缩','两项都开'];
+let group=0;
+const calls=i=>rows.filter(r=>r.pair===i);
+const side=(r,id)=>id===r.fork?'':'base_';
+function tabs(){
+ for(let i=0;i<4;i++){
+   const list=calls(i),count=k=>list.filter(r=>r[k]>=1e7).length;
+   const b=document.createElement('button');
+   b.innerHTML='<small>第 '+(i+1)+' 组 · 各 48 刻</small><b>原流 '+count('base_compress')+' · 计时 '+count('compress')+'</b><small>整段达到 10 ms 的次数</small>';
+   b.onclick=()=>showGroup(i);
+   $('tabs').append(b);
+ }
+}
+function showGroup(i){
+ group=i;
+ [...$('tabs').children].forEach((b,j)=>b.setAttribute('aria-pressed',j===i));
+ $('heading').textContent='第 '+(group+1)+' 组 · 逐刻配对';
+ $('board').replaceChildren();
+ for(let p=0;p<4;p++){
+   const data=calls(group).filter(r=>r.phase===p),head=data[0];
+   const panel=document.createElement('div'); panel.className='panel';
+   panel.innerHTML='<div class="line"><b>'+(p+1)+' / '+paths[head.path]+'</b><small>第 '+head.tick+'–'+data.at(-1).tick+' 刻</small></div>';
+   for(const id of [2*i,2*i+1]){
+     const band=document.createElement('div');band.className='band';band.innerHTML='<span>进程'+id+'</span>';
+     for(const r of data){
+       const k=side(r,id),n=r[k+'compress'],b=document.createElement('button');
+       b.className=(k?'':'timed')+(n>=1e7?' high':'');
+       b.textContent=Math.round(n/1e6);
+       b.dataset.tick=r.tick;b.title='进程 '+id+' 第 '+r.tick+' 刻 · '+(k?'原流':'流计时')+' '+ms(n)+' ms';
+       b.setAttribute('aria-label',b.title);
+       b.onclick=()=>compare(r);band.append(b);
+     }
+     panel.append(band);
+   }
+   $('board').append(panel);
+ }
+ peak();
+}
+function peak(){
+ const score=r=>Math.max(r.compress,r.base_compress);
+ compare(calls(group).reduce((a,b)=>score(a)>score(b)?a:b));
+}
+function compare(r){
+ document.querySelectorAll('.band button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.tick===r.tick));
+ const prev=n=>n<0?'窗口起点':n?'计时':'原流';
+ const field=(title,k,f=ms)=>'<tr><td>'+title+'</td><td>'+f(r['base_'+k])+'</td><td>'+f(r[k])+'</td></tr>';
+ const delta=(r.compress-r.base_compress)/1e6;
+ $('comparison').innerHTML='<h3>第 '+r.tick+' 刻 · '+paths[r.path]+'</h3>'+
+  '<small>时间单位 ms，批前在途按请求数计</small>'+
+  '<table><tr><th>进程</th><th>原流 '+r.base_fork+'</th><th>计时 '+r.fork+'</th></tr>'+
+  field('前一刻','previous',prev)+field('批前在途','prior',String)+field('最老年龄','prior_age')+
+  field('完整刻','wall')+field('区块序列化','serialize')+field('元数据','metadata')+
+  field('写压缩文件','compress')+field('文件替换','replace')+'</table>'+
+  '<div class="note">整段差值 <b>'+(delta>0?'+':'')+delta.toFixed(2)+' ms</b></div>'+
+  '<p><b>计时侧的两次写入</b></p><table><tr><td>首笔 · 10 字节</td><td>'+ms(r.first)+' ms</td></tr>'+
+  '<tr><td>第二笔 · '+r.bytes2+' 字节</td><td>'+ms(r.second)+' ms</td></tr>'+
+  '<tr><td>整段其余时间</td><td>'+ms(r.residual)+' ms</td></tr></table>'+
+  '<p>原流首笔至多 '+ms(r.base_compress)+' ms。'+(r.base_compress<1e7?'已排除首笔达到 10 ms。':'无法判定首笔是否达到 10 ms。')+'</p>';
+}
+function distribution(){
+ const metric=$('metric').value,t=tests.find(r=>r.metric===metric),count=t.scale==='count';
+ const values=blocks.map(b=>b['delta_'+metric]),total=values.reduce((a,b)=>a+b);
+ let scores=[0];
+ for(const d of values)scores=scores.flatMap(x=>[x+d,x-d]);
+ const extent=values.reduce((a,b)=>a+Math.abs(b),0);
+ const bins=count?Math.min(51,extent+1):extent?45:1;
+ const bars=Array.from({length:bins},()=>[0,0]);
+ for(const x of scores){
+  const i=extent?Math.round((x+extent)*(bins-1)/(2*extent)):0;
+  bars[i][+(Math.abs(x)>=Math.abs(total))]++;
+ }
+ const extreme=bars.reduce((a,b)=>a+b[1],0);
+ if(extreme!==t.extreme||scores.length!==t.assignments)throw Error('randomization mismatch');
+ const high=Math.max(...bars.map(b=>b[0]+b[1]));
+ const width=520/bins;
+ const format=n=>count?n+' 次':(n/1e6).toFixed(3)+' ms';
+ const axis=n=>format(count?n:n/192);
+ const range=extent?'<text x="21" y="186">'+axis(-extent)+'</text><text x="539" text-anchor="end" y="186">'+axis(extent)+'</text>':'';
+ const bar=([a,b],i)=>{
+   const y=x=>161-130*x/high,w=Math.min(52,width*.88),x=20+(i+.5)*width-w/2;
+   return '<g><title>'+(a+b)+' 种分配，尾部 '+b+' 种</title><rect x="'+x+'" y="'+y(a)+'" width="'+w+'" height="'+(161-y(a))+'" fill="#4c79aa"/>'+
+     '<rect x="'+x+'" y="'+y(a+b)+'" width="'+w+'" height="'+(y(a)-y(a+b))+'" fill="#b35020"/></g>';
+ };
+ $('chart').innerHTML='<svg viewBox="0 0 560 195" role="img" aria-label="开关分配下的配对差值分布" font-size="13" fill="#476378">'+
+  '<text x="20" y="18">最高柱 '+high.toLocaleString('en-US')+' 种</text><path d="M20 161 H540" stroke="#a9bcca"/>'+
+  bars.map(bar).join('')+range+'<text x="280" text-anchor="middle" y="186">0</text></svg>';
+ $('result').innerHTML='<small>计时减原流 · '+(count?'次数差':'均值差')+'</small><b>'+(t.difference>0?'+':'')+format(t.difference)+'</b>'+
+  '<div>原流 '+format(t.control)+'，计时 '+format(t.timed)+'</div>'+
+  '<p>若开关对任何一刻均无影响，'+extreme.toLocaleString('en-US')+' 种分配的绝对差至少这么大，双侧 p = '+t.p.toFixed(5)+'。</p>'+
+  '<small>每次翻转整个窗口对，窗口内 12 个输入共同换边。较大的 p 值无法证明两侧等价。</small>';
+}
+$('peak').onclick=peak;$('metric').onchange=distribution;
+$('limit').textContent='单看 10 字节首笔达到 10 ms 的次数，计时侧与原流侧的差值可在 '+limit.delta_low+' 至 '+limit.delta_high+' 次之间。允许所有符合整段上界的补全，双侧 p 值的范围为 '+limit.p_min.toFixed(5)+' 至 '+limit.p_max.toFixed(5)+'。';
+tabs();showGroup(0);distribution();
+</script>
