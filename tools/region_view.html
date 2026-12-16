@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chronon 36 · 写完文件头之后</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f2f5f4;color:#143937;font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1030px;margin:24px auto;padding:0 18px}
+h1,h2,p{margin:0}h1{font-size:clamp(24px,4vw,36px);letter-spacing:-.04em}h2{font-size:18px}
+p,small,.legend{font-size:14px;color:#426560}a{color:#086556}b{font-weight:650}
+.top,.controls,.legend{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.controls,.legend{justify-content:flex-start;gap:8px}
+.legend{margin:8px 0 12px;gap:5px 20px}
+section{background:#fff;border:1px solid #d8e3e0;border-radius:12px;padding:16px 20px;margin:16px 0}
+button,select{font:inherit;color:inherit;border:1px solid #adbfbb;border-radius:6px;background:white;padding:5px 10px;cursor:pointer}
+:is(button,select):hover{border-color:#0b796a}button:focus-visible,select:focus-visible{outline:3px solid #a25919}
+table{border-collapse:collapse;width:100%;font-size:14px;text-align:right}
+td,th{padding:6px 4px;border-bottom:1px solid #e5ebe9}
+td:first-child,th:first-child{text-align:left}th{font-weight:500;color:#446660}
+.tag{font-weight:700;font-size:12px;color:#13695c;letter-spacing:.14em}
+.fg{background:#08766b}.bg{background:#bd7024}.legend i{display:inline-block;width:12px;height:12px;vertical-align:-1px;border-radius:2px;margin-right:5px}
+#note{margin-top:10px}
+.chart{margin-top:14px}
+.row{display:grid;grid-template-columns:140px 1fr 84px;align-items:center;gap:10px;padding:8px 0;border:0;width:100%;text-align:left}
+.track{display:flex;background:#f3f5f4;height:24px;border-radius:4px;overflow:hidden}
+.value{text-align:right;font-weight:650}
+.callout{background:#ebf5f1;padding:12px;border-radius:8px;margin:14px 0 4px}
+.note{margin-top:10px}
+.line{display:grid;grid-template-columns:115px 1fr 76px;align-items:center;gap:6px;padding:4px 0;text-align:right}
+.line>span:first-child{text-align:left}
+.mini{height:18px;background:#f4f6f5;position:relative}
+.mini:after{position:absolute;left:50%;content:"";top:0;bottom:0;border-left:1px solid #486161}
+.mini i{position:absolute;display:block;height:100%}
+.repeats{display:grid;grid-template-columns:1fr 1fr;gap:4px 40px;grid-auto-flow:column;grid-template-rows:repeat(6,auto)}
+@media(max-width:720px){
+main{margin:12px auto;padding:0 8px}
+section{padding:12px}
+.row{grid-template-columns:85px 1fr 58px;font-size:13px;gap:5px}
+.repeats{display:block}.line{font-size:13px;grid-template-columns:90px 1fr 58px}
+.controls,button,select{font-size:13px}td,th{font-size:12px;padding:6px 2px}
+}
+</style>
+<main>
+<div class="top"><span class="tag">CHRONON　/　实验 36</span><a href="README.md">实验报告</a></div>
+<h1>写完文件头之后</h1>
+<p>同一份区域文件，每批 40 个区块。独立回放，单位 ms。清理指尝试删除旧的外置区块文件。</p>
+<section>
+<div class="controls">
+<label>计时 <select id="trace"><option value="3">细分阶段</option><option value="0">只计总耗时</option></select></label>
+<label>进程 <select id="fork"><option value="-1">全部</option></select></label>
+<label>批次 <select id="tick"><option value="-1">全部</option></select></label>
+<button id="peak">最慢一批</button>
+</div>
+<div class="legend" id="legend"></div>
+<div class="chart" id="chart"></div>
+<p id="msg" class="callout" aria-live="polite"></p>
+<table><thead><tr><th>每批</th><th>直写</th><th>补清理</th><th>RegionFile</th></tr></thead><tbody id="table"></tbody></table>
+<p class="note">柱长为每批 40 笔的累计工作均值。完成从计划刻起点到末笔区域调用返回，含等待和排队。超期按完成 &gt; 50 ms 计。</p>
+</section>
+<section>
+<h2>哪几次进程改变了均值？</h2>
+<div class="controls">
+<select aria-label="比较" id="pair"><option value="01">补清理 − 直写</option><option value="12">RegionFile − 补清理</option><option value="02">RegionFile − 直写</option></select>
+<select aria-label="指标" id="metric"></select>
+</div>
+<p class="note">固定展示 12 个进程各自的配对均值差。左侧更快，右侧更慢。点击进程可查看上方明细。</p>
+<div class="repeats" id="repeats"></div>
+<p id="result" class="callout"></p>
+</section>
+</main>
+<script>
+const data=@DATA@;
+const $=id=>document.getElementById(id),ms=x=>(x/1e6).toFixed(2),signed=x=>(x>0?'+':'')+ms(x);
+const mean=(g,k)=>g.reduce((s,t)=>s+t[k],0)/g.length;
+const who=t=>t.fork+(t.suite==='repeat'?6:0);
+const label=i=>(i<6?'首轮 ':'复测 ')+(i%6);
+const names=['直写','补清理','RegionFile'],colors=['#08766b','#78b6a6','#c16e24','#657394'];
+const metrics={work:'总工作',response:'完成',data:'写数据',head:'写文件头',post:'写头后',outside:'文件调用外',channels:'两次写入'};
+for(let i=0;i<12;i++){
+ $('fork').add(new Option(label(i),i));$('tick').add(new Option(i+1,i));
+}
+let samples,grouped,diffs,limit;
+function resetMetric(){
+ const prev=$('metric').value;
+ $('metric').replaceChildren();
+ for(const [k,name] of Object.entries(metrics)){
+  if(+$('trace').value||['work','response'].includes(k))$('metric').add(new Option(name,k));
+ }
+ if([...$('metric').options].some(o=>o.value===prev))$('metric').value=prev;
+}
+function show(){
+ const mode=+$('trace').value,p=+$('fork').value,n=+$('tick').value;
+ samples=data.filter(t=>t.arm>=mode&&t.arm<mode+3&&(n<0||t.tick===n));
+ grouped=names.map((_,i)=>samples.filter(t=>t.arm===i+mode&&(p<0||who(t)===p)));
+ const means=k=>grouped.map(g=>mean(g,k));
+ const pieces=mode?['data','head','post','other']:['work'];
+ const work=means('work');
+ limit=Math.ceil(Math.max(...work));
+ $('legend').innerHTML=(mode?['写数据','写文件头','写头后','其他']:['总工作']).map((s,i)=>'<span><i style="background:'+colors[i]+'"></i>'+s+'</span>').join('');
+ $('chart').innerHTML=grouped.map((g,i)=>{
+   const bars=pieces.map((k,j)=>{
+     const v=k==='other'?mean(g,'pre')+mean(g,'between'):mean(g,k);
+     return '<span style="width:'+v*100/limit+'%;background:'+colors[j]+'"></span>';
+   }).join('');
+   return '<div class="row"><b>'+names[i]+'</b><div class="track">'+bars+'</div><span class="value">'+ms(work[i])+'</span></div>';
+ }).join('');
+ $('msg').textContent='每种方法 '+grouped[0].length+' 批。补上清理，平均工作量变化 '+signed(work[1]-work[0])+' ms。再换用 RegionFile，变化 '+signed(work[2]-work[1])+' ms。';
+ const rows=mode?['data','head','post','outside','work','response']:['work','response'];
+ const tr=(k,v)=>'<tr><td>'+k+'</td>'+v.map(x=>'<td>'+x+'</td>').join('')+'</tr>';
+ $('table').innerHTML=rows.map(k=>tr(metrics[k],means(k).map(ms))).join('')+
+    tr('最慢单笔',grouped.map(g=>ms(Math.max(...g.map(t=>t.worst)))))+
+    tr('超期批数',grouped.map(g=>g.filter(t=>t.response>5e7).length));
+ compare();
+}
+function compare(){
+ const m=+$('trace').value,[a,b]=$('pair').value.split('').map(Number),k=$('metric').value;
+ diffs=Array.from({length:12},(_,i)=>{
+   const cost=j=>mean(samples.filter(t=>who(t)===i&&t.arm===m+j),k);
+   return cost(b)-cost(a);
+ });
+ const span=Math.max(1,...diffs.map(Math.abs));
+ $('repeats').replaceChildren();
+ diffs.forEach((d,i)=>{
+    const t=document.createElement('button');
+    t.className='line';
+    const w=Math.abs(d)*50/span;
+    t.innerHTML='<span>'+label(i)+'</span><span class="mini"><i style="width:'+w+'%;left:'+(d<0?50-w:50)+'%;background:'+(d>0?'#bd7024':'#08766b')+'"></i></span><span>'+signed(d)+'</span>';
+    t.onclick=()=>{$('fork').value=i;show();$('chart').scrollIntoView({block:'center'})};
+    $('repeats').append(t);
+ });
+ $('result').textContent='平均差 '+signed(diffs.reduce((a,b)=>a+b)/12)+' ms。'+diffs.filter(d=>d>0).length+' 个进程变慢，'+diffs.filter(d=>d<0).length+' 个进程变快。';
+}
+$('trace').onchange=()=>{resetMetric();show()};
+$('peak').onclick=()=>{
+ const m=+$('trace').value;
+ const t=data.filter(x=>x.arm>=m&&x.arm<m+3).reduce((a,b)=>a.work>b.work?a:b);
+ $('tick').value=t.tick;$('fork').value=who(t);show();
+ $('msg').textContent+='峰值出现在窗口 '+t.window+' 的'+names[t.arm%3]+'，单批 '+ms(t.work)+' ms。表内仍对两次重复取平均。';
+};
+$('fork').onchange=$('tick').onchange=show;
+$('pair').onchange=$('metric').onchange=compare;
+resetMetric();show();
+</script>
+</html>
