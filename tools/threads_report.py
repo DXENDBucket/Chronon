@@ -82,8 +82,9 @@ def validate_slots(prep,n,packed):
         require(not any(v for k,v in prep.items() if k not in ("phase","size")),prep)
 
 
-def validate(ticks,writes,other,f,p):
-    size,_=plan(f,p)
+def validate(ticks,writes,other,f,p,size=None):
+    if size is None:
+        size,_=plan(f,p)
     groups=list(targets(f,size))
     require((len(ticks),len(writes))==(LENGTH,COUNT*abs(size)),"sample count")
     cursor=0
@@ -138,9 +139,14 @@ def overlap(t,writes):
 
 
 def analyze(ticks,writes,other,f,p,prep):
-    validate(ticks,writes,other,f,p)
     size,on=plan(f,p)
-    require((prep["phase"],prep["size"],prep["threads"])==(p,size,on),"wrong path")
+    return analyze_window(ticks,writes,other,f,p,prep,layout=f,size=size,threads=on)
+
+
+def analyze_window(ticks,writes,other,f,p,prep,*,layout,size,threads):
+    """Shared storage timeline. Callers supply the independently expected workload."""
+    validate(ticks,writes,other,layout,p,size)
+    require((prep["phase"],prep["size"],prep["threads"])==(p,size,threads),"wrong path")
     require(all(a["offer_end"]<=b["offer_begin"] for a,b in zip(writes,writes[1:])),"mailbox order")
     require(all(a["leave"]<=b["enter"] for a,b in zip(writes,writes[1:])),"storage order")
     validate_slots(prep,len(writes),sum(w["zlib"] for w in writes))
@@ -151,7 +157,7 @@ def analyze(ticks,writes,other,f,p,prep):
     for tick in ticks:
         t=tick.copy()
         t["fork"]=f
-        t["threads"]=on
+        t["threads"]=threads
         t["wall"]=t["finish"]-t["begin"]
         t["save"]=t["save_end"]-t["save_start"]
         end=t["finish"]
@@ -170,7 +176,7 @@ def analyze(ticks,writes,other,f,p,prep):
         first=ws[0]["request"]
         n,age=backlog([w for w in writes if w["row"]<i],first)
         behind,old=backlog(writes,t["save_end"])
-        batches.append(dict(fork=f,threads=on,phase=p,size=size,row=i,tick=t["tick"],first_request=first,
+        batches.append(dict(fork=f,threads=threads,phase=p,size=size,row=i,tick=t["tick"],first_request=first,
                             request_gap=first-batches[-1]["first_request"] if i else None,
                             tick_gap=t["begin"]-saves[i-1]["begin"] if i else None,
                             prior=n,prior_age=age,pending_save=behind,age_save=old,
@@ -195,7 +201,7 @@ def analyze(ticks,writes,other,f,p,prep):
     first=batches[0]["first_request"]
     end=saves[-1]["finish"]
     last=completed[-1]
-    summary=dict(fork=f,phase=p,size=size,threads=on,
+    summary=dict(fork=f,phase=p,size=size,threads=threads,
                  writes=len(writes),other=len(other),
                  over50=sum(t["wall"]>50_000_000 for t in saves),
                  region_max=max(w["file_stop"]-w["file_start"] for w in writes),
