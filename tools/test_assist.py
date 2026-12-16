@@ -41,6 +41,19 @@ class TaskTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "证据"):
             tasks.check("review", spec, answer)
 
+    def test_attachment_review(self):
+        spec = tasks.task("review", "attachments")
+        item = dict(evidence=["f0-30-A", "case-readonly-host"], claim="test", alternative="test", test="test")
+        answer = dict(b_wins=dict(f0=10, f3=7, f4=8), findings=[item, dict(item)])
+        groups = tasks.check("review", spec, answer)["groups"]
+        self.assertTrue(all(x["agrees"] and x["pairs"] == 18 for x in groups.values()))
+        self.assertEqual([x["window_wins"] for x in groups.values()], [12, 8, 8])
+        answer["b_wins"]["f0"] = 12
+        self.assertFalse(tasks.check("review", spec, answer)["groups"]["f0"]["agrees"])
+        item["evidence"] = ["f0-30-C"]
+        with self.assertRaisesRegex(ValueError, "证据"):
+            tasks.check("review", spec, answer)
+
     def test_blind_inputs(self):
         for scenario in tasks.SCENARIOS:
             spec = tasks.task("review", scenario)
@@ -48,7 +61,7 @@ class TaskTests(unittest.TestCase):
             self.assertFalse(packet["store"])
             self.assertNotIn("tools", packet)
             self.assertTrue(packet["text"]["format"]["strict"])
-            self.assertEqual(len(spec[1]["rows"]), 26)
+            self.assertEqual(len(spec[1]["rows"]), 136 if scenario == "attachments" else 26)
             for bad in ("README", "原路径均值", "Chronon", "experiments/", "sk-proj-", "user.dir"):
                 self.assertNotIn(bad, packet["input"])
         with tempfile.TemporaryDirectory() as tmp, patch.object(tasks, "ROOT", Path(tmp)):

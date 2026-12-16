@@ -9,9 +9,12 @@ import re
 from statistics import fmean
 
 ROOT = Path(__file__).resolve().parents[1]
-SCENARIOS = ("async-0", "async-1", "async-20", "sync-0", "sync-1", "sync-20")
+SCENARIOS = ("async-0", "async-1", "async-20", "sync-0", "sync-1", "sync-20", "attachments")
 OBSERVERS = ("bare", "light", "jfr")
 SOURCES = {
+    "46/windows.csv": "5ac3e013409d7dc3c603711da2049cc0a5e22ff81ca8122a1c6bdc187a0833aa",
+    "46/costs.csv": "a32eec1282c943447e1caead23bba604f4ae9d3f8ea2bac1148c38608448b3c6",
+    "46/runs/guard/cases.csv": "d990e80dc649d3ddb3fa557d7bab681f561d8d98e06ed0046d7ed5ebe7eb6b21",
     "12/results/inputs.json": "29bbf7e7c2acd98451601f4a13b728992409b2b05a7ef5646d21fcb43b341918",
     "44/windows.csv": "31a606446ad1ef4c7d37ec3de9d77b20263caddd7376c4c9d984263db67e7757",
     "44/events.csv": "def733155f84b60109359fac9bbfe8f41c976b0b2ee3939a51249b3f1da43cfa",
@@ -67,6 +70,8 @@ def validate(value, schema, path="result"):
 
 
 def review(scenario):
+    if scenario == "attachments":
+        return attachment_review()
     m = SCENARIOS.index(scenario)
     rows = {}
     for row in csv.DictReader(io.StringIO(source("44/windows.csv"))):
@@ -101,9 +106,42 @@ def review(scenario):
                 "slow 是各路径在 jfr 组内的最慢正式刻。fixture 为目标文件调用，union 为文件和 GC "
                 "时间并集，remaining 为录制区间未覆盖部分，uncategorized_force 为未分类强制同步。"),
         rows=rows)
-    ref = dict(type="string", enum=list(rows))
+    return review_spec(instructions, evidence, OBSERVERS)
+
+
+def review_spec(instructions, evidence, groups):
+    ref = dict(type="string", enum=list(evidence["rows"]))
     finding = obj(evidence=array(ref, 1, 8), claim=TEXT, alternative=TEXT, test=TEXT)
-    return instructions, evidence, obj(b_wins=obj(**{k: INT for k in OBSERVERS}), findings=array(finding, 2, 4))
+    return instructions, evidence, obj(b_wins=obj(**{k: INT for k in groups}), findings=array(finding, 2, 4))
+
+
+def attachment_review():
+    rows = {}
+    for r in csv.DictReader(io.StringIO(source("46/windows.csv"))):
+        side = {"control": "A", "capture": "B"}[r["observer"]]
+        label = f'f{r["fork"]}-{r["mode"]}{r["arm"]}-{side}'
+        rows[label] = {k: float(r[k]) for k in ("mean_ms", "p95_ms", "window_ms")}
+    for r in csv.DictReader(io.StringIO(source("46/costs.csv"))):
+        label = f'io-{r["fork"]}-{r["sync"]}-{r["dim"]}'
+        rows[label] = {k: int(r[k]) for k in ("n", "equal", "length_false", "pending", "late")}
+    for r in csv.DictReader(io.StringIO(source("46/runs/guard/cases.csv"))):
+        rows[f'case-{r["scenario"]}-{r["path"]}'] = {k: r[k] for k in ("before", "order", "error", "after", "same_file")}
+    require(len(rows) == 108+18+10, "缺少附件审查行")
+    instructions = (
+        "独立审查实验。按 f0、f3、f4 各 18 对逐行核算 B 的 mean_ms 严格小于 A 的对数填入 b_wins。"
+        "给出三至四个有行号的发现，覆盖性能、反例、验证盲点。区分进程和窗，指出最大的异常、"
+        "能否推断收益、哪些错误可能漏检。提出具体可在本地核对的检查。")
+    evidence = dict(
+        design=("三个进程对按 AB 或 BA 顺序运行，f0、f4 先 B，f3 先 A。每对同一快照、脚本和文件事件计时。"
+                "f组-模式分支-路径。模式0至2不等刷新，3至5等刷新，每组三档为每刻20个非空实体区块中改0、1、20个。"
+                "分支0至2为三种实体写入方式。A、B 都写附件，只有 B 镜像并比较内容。均值和P95看正式12刻，"
+                "window_ms 还加准备1刻及跟踪12刻。io-进程-刷新-维度为 B 正式笔数、与同维前次成功压缩字节相同、"
+                "等长却不同、提交时前笔在途、整刻后完成。主世界同对象原地改数，下界固定，末地空。"
+                "case 为独立临时文件两条路径，先写A，最后再写A。skip 按提交时最近确认的 A 省写，仍等队列。"
+                "B是同长异值文件，S跳过，E异常，same_file与首笔硬链接比较。external还原修改时间。"
+                "inflight在B临时文件未发布时提交A。这里只观测原子写出方法，外层会记录异常。"),
+        rows=rows)
+    return review_spec(instructions, evidence, ("f0", "f3", "f4"))
 
 
 def challenge():
@@ -148,9 +186,10 @@ def task(role, scenario=None, topic=None):
 
 def audit(rows, answer):
     groups = {}
-    for obs in OBSERVERS:
+    for obs in answer["b_wins"]:
         pairs = [(row, rows[key[:-1] + "B"]) for key, row in rows.items()
-                 if key.startswith(obs + "-") and key.endswith("-A")]
+                     if key.startswith(obs + "-") and key.endswith("-A")]
+        require(len(pairs) == (18 if obs.startswith("f") else 6 if obs == "jfr" else 3), "配对缺失")
         wins = sum(y["mean_ms"] < x["mean_ms"] for x, y in pairs)
         groups[obs] = dict(pairs=len(pairs), b_wins=wins,
                            reported=answer["b_wins"][obs], agrees=wins == answer["b_wins"][obs],

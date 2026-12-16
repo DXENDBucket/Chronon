@@ -222,7 +222,7 @@ def render(role, answer, result, kind):
         for group, row in result["groups"].items():
             label = "一致" if row["agrees"] else "胜数错误"
             lines.append(f'{group}【{label}】B 较快 {row["b_wins"]}/{row["pairs"]} 组，答卷填 {row["reported"]} 组，'
-                         f'平均每刻节省 {row["mean_saved_ms"]:+.3f} ms，整窗较快 {row["window_wins"]} 组')
+                         f'每刻均值差 A−B {row["mean_saved_ms"]:+.3f} ms，整窗较快 {row["window_wins"]} 组')
         for i, item in enumerate(answer["findings"], 1):
             lines.extend(["", f'意见 {i}　' + "、".join(item["evidence"]), item["claim"],
                           "其他解释　" + item["alternative"], "复查办法　" + item["test"]])
@@ -361,7 +361,7 @@ def run(args):
 def parser():
     p = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     p.add_argument("role", choices=(*ROLES, "all", "models", *KEY_ACTIONS), nargs="?", default="all")
-    p.add_argument("--scenario", choices=SCENARIOS, help="第 44 轮盲审负载，默认 sync-1")
+    p.add_argument("--scenario", choices=SCENARIOS, help="第 44 轮保存负载或第 46 轮 attachments，默认 sync-1")
     p.add_argument("--topic", help="自定义研究问题，仅供 scout 使用")
     p.add_argument("--dialog", action="store_true", help="在本机弹出掩码密钥输入框，仅本次使用")
     p.add_argument("--catalog", action="store_true", help="推理前用同一密钥查询一次模型清单")

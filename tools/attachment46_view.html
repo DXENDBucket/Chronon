@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chronon 46 · 相同字节与不同结果</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f2f5f5;color:#173047;font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1010px;margin:30px auto;padding:0 16px}
+small{font-weight:700;letter-spacing:.07em;color:#006d64}
+h1,h2,p{margin:0 0 8px}
+h1{font-size:clamp(23px,4vw,35px)}
+h2{font-size:20px}
+p{color:#536374}
+section{background:white;border:1px solid #d6dfe2;padding:19px;border-radius:14px;margin:16px 0}
+label{display:grid;font-size:13px;color:#394f67}
+select,button{color:#163347;background:#fff;border:1px solid #b6c6d0;border-radius:5px;font:inherit;padding:6px 9px}
+button{cursor:pointer}
+button:hover,button:focus-visible,select:focus-visible{outline:2px solid #173047;outline-offset:1px}
+nav{display:flex;align-items:end;flex-wrap:wrap;gap:12px;margin:10px 0}
+#examples{display:flex;gap:6px;flex-wrap:wrap;margin:15px 0}
+#examples [aria-pressed=true]{color:white;background:#173047}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:12px 0}
+article{background:#eff6f4;border-radius:9px;padding:12px 18px;overflow-wrap:anywhere}
+article+article{background:#fef2e8}
+article strong{font-size:18px;display:block}
+article p{font-size:14px;padding-top:6px}
+#legend{display:flex;gap:18px;flex-wrap:wrap;font-size:13px}
+i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:middle}
+.same{background:#5fae9b}.changed{background:#dc792c}
+#list{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;align-items:center;margin:15px 0}
+#list button{min-width:0;border:0;height:31px;position:relative;color:#102739;padding:2px}
+#list button[aria-pressed=true]{outline:3px solid #123352;outline-offset:0}
+#list button.late::after{content:"";position:absolute;right:2px;top:2px;width:6px;height:6px;border-radius:50%;background:#122e54}
+#numbers{font-weight:650;margin:8px 0}
+#detail{padding:12px 14px;background:#f2f5f9;border-left:3px solid #446588;min-height:68px}
+#why{color:#21364c}
+@media(max-width:620px){main{margin:10px auto;padding:0 9px}section{padding:12px}.cols{grid-template-columns:1fr;gap:6px}#list{grid-template-columns:repeat(6,minmax(0,1fr))}article{padding:9px}body{font-size:14px}}
+</style>
+<main>
+<small>CHRONON　/　实验 46　·　NEOFORGE 21.1.228</small>
+<h1>内容相同，还能省掉写入吗？</h1>
+<p>先回放五个小文件案例，再看独立服每一笔附件。省写只出现在隔离目录的反例中。</p>
+<section>
+<h2>01　最后一次写 A，会发生什么？</h2>
+<p>两边都已成功写过 A。A 和 B 是两个不同的 48 字节存档，判断省写时只参考最近确认的内容。</p>
+<div id="examples"></div>
+<p id="before"></p>
+<div class="cols"><article id="host"></article><article id="skip"></article></div>
+<div id="why" aria-live="polite"></div>
+</section>
+<section>
+<h2>02　真实附件写入</h2>
+<p>每格代表一个正式保存刻中的一笔附件，格内为解码后的值。点选任一格查看计时。每窗首笔与准备刻比较。</p>
+<nav>
+<label>进程<select id="fork"><option>0</option><option>3</option><option>4</option></select></label>
+<label>维度<select id="dim"><option value="overworld">主世界 · 原地变更</option><option value="nether">下界 · 固定值</option><option value="end">末地 · 空附件</option></select></label>
+<label>刷新<select id="sync"><option value="-1">全部</option><option value="0">不请求刷新</option><option value="1">请求刷新</option></select></label>
+<button id="peak">最迟完成</button>
+</nav>
+<div id="numbers"></div>
+<div id="legend"><span><i class="same"></i> 与上一版逐字节相同</span><span><i class="changed"></i> 内容变化</span><span>● 整刻后才完成</span></div>
+<div id="list"></div>
+<div id="detail" aria-live="polite"></div>
+</section>
+<p>比较对象为同一维度在 FIFO 中前一次成功原子写出的压缩字节。复制与比较计时含时钟读数。晚于整刻完成仅指文件写入方法返回晚于 Tick，无法证明设备断电后可恢复。</p>
+</main>
+<script>
+const data=__DATA__;
+const el=id=>document.getElementById(id),ms=n=>(n/1e6).toFixed(3);
+const scenarios={
+ readonly:['只读文件','把文件标为只读，字节仍是 A。','宿主报告替换失败。省写掩盖了这个错误，即使最终字节相同也能观察到差异。'],
+ inflight:['前一笔在途','写 B 的任务停在临时文件阶段。此时请求再写 A，随后放行 B。','即使后一笔排在 B 后面完成，若按提交时的旧版本决定跳过，最终还是留下 B。'],
+ external:['同长覆盖','外部将文件原地改成 B，并还原修改时间。文件身份和长度均保留。','仅凭身份、长度和修改时间，无法检测这次覆盖。'],
+ deleted:['外部删除','在最后一次提交前删除目标路径。','宿主重新创建文件，省写路径遗漏了重建。'],
+ unchanged:['没有干扰','保留第一笔 A 的原文件。','两边的内容都正确。宿主完成了文件替换，省写仍然指向原文件，见证硬链接可以区分。']
+};
+for(const [key,[name,before,why]] of Object.entries(scenarios)){
+ const item=document.createElement('button');item.textContent=name;
+ item.onclick=()=>{
+  for(const other of el('examples').children)other.setAttribute('aria-pressed',String(item===other));
+  el('before').textContent=before;el('why').textContent=why;
+  for(const k of ['host','skip']){
+   const r=data.cases.find(x=>x.scenario===key&&x.path===k),card=el(k);
+   const outcome=document.createElement('strong'),state=document.createElement('p');
+   card.textContent=k==='host'?'宿主完整写入':'按旧确认值省写';
+   outcome.textContent=r.after==='missing'?'目标不存在':'最终内容 '+r.after;
+   state.textContent=r.order.split('').map(s=>({A:'写 A',B:'写 B',S:'跳过',E:'失败'})[s]).join(' → ')+
+       '　'+(r.error==='none'?'无异常':r.error);
+   card.append(outcome,state);
+  }
+ };
+ el('examples').append(item);
+}
+el('examples').firstChild.click();
+let rows=[];
+function draw(){
+ rows=data.trace.filter(r=>r.fork===+el('fork').value&&r.dim===el('dim').value&&
+    (+el('sync').value===-1||r.sync===+el('sync').value));
+ const n=rows.length,equal=rows.filter(r=>r.same).length;
+ el('numbers').textContent=n+' 笔　相同 '+equal+' 笔　长度相同但内容不同 '+rows.filter(r=>r.same_size&&!r.same).length+
+     ' 笔　跨刻完成 '+rows.filter(r=>r.after_ns>0).length+' 笔';
+ el('list').replaceChildren();
+ for(const r of rows){
+  const b=document.createElement('button');
+  b.textContent=r.value<0?'空':r.value;
+  b.className=(r.same?'same':'changed')+(r.after_ns?' late':'');
+  b.title='第 '+r.tick+' 刻 · '+r.size+' B · '+(r.same?'相同':'内容变化');
+  b.onclick=()=>{
+   for(const btn of el('list').children)btn.setAttribute('aria-pressed',String(btn===b));
+   el('detail').textContent=b.title+'　'+(r.sync?'请求刷新':'不请求刷新')+'　提交时前一笔'+(r.pending?'仍在途':'已返回')+
+    '　复制 '+r.copy_ns+' ns　比较 '+r.compare_ns+' ns　排队 '+ms(r.wait_ns)+' ms　后台调用 '+ms(r.worker_ns)+
+    ' ms　其中强制同步 '+ms(r.force_ns)+' ms　刻后 '+ms(r.after_ns)+' ms';
+  };
+  el('list').append(b);
+ }
+ el('list').firstChild.click();
+}
+for(const id of ['fork','dim','sync'])el(id).onchange=draw;
+el('peak').onclick=()=>{
+ const i=rows.reduce((best,r,j)=>r.after_ns>rows[best].after_ns?j:best,0);
+ el('list').children[i].click();
+};
+draw();
+</script>
+</html>

@@ -1,0 +1,11 @@
+scenario,path,before,order,error,after,same_file,no_cleanup
+unchanged,host,A,AA,none,A,false,0
+unchanged,skip,A,AS,none,A,true,0
+deleted,host,missing,AA,none,A,false,0
+deleted,skip,missing,AS,none,missing,false,0
+external,host,B,AA,none,A,false,0
+external,skip,B,AS,none,B,true,0
+readonly,host,A,AE,AccessDeniedException,A,true,0
+readonly,skip,A,AS,none,A,true,0
+inflight,host,A,ABA,none,A,false,0
+inflight,skip,A,ABS,none,B,false,0

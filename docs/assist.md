@@ -50,6 +50,17 @@ python -S -X utf8 tools/assist.py challenge --check examples/assist/challenge.js
 
 模型提交逐组胜数、带行号的发现、替代解释和证伪办法。本地根据正式刻均值重算每组 B 比 A 快的进程数，另列整窗胜数。行号有效不代表文字解读正确。胜数不符时保留差异并返回非零退出码。
 
+### review --scenario attachments　第 46 轮复核
+
+```powershell
+python -S -X utf8 tools/assist.py review --scenario attachments
+python -S -X utf8 tools/assist.py review --scenario attachments --send
+```
+
+先预览，再发送。此选项读取固定哈希的[108 个窗口](../experiments/46/windows.csv)、[18 行附件分组](../experiments/46/costs.csv)和[10 行文件案例](../experiments/46/runs/guard/cases.csv)。只发送选定字段和设计说明。模型知道 A 为对照、B 为采集，未见报告与原始日志。按 f0、f3、f4 分别核对同负载、同实体路径下 B 的 12 刻均值严格更低的窗口数。整窗另含准备和跟踪。两组都执行真实写入，差值表示观测与进程间波动。
+
+第 46 轮完成采集后，Sol 独立读表的胜数为 10、7、8，各 18 对，与本地复算一致。它标出的 f0-30 极端窗口经逐刻 JFR 复核后列入[报告](../experiments/46/README.md)。另用 scout 讨论下一轮 CPU 时钟分辨率，长窗口核对和短窗调度追踪留作待测方案。两次估算共 0.042838 美元。
+
 ### challenge　反例生成
 
 只发送[冻结成本表](../experiments/11/model.json)中的服务和切换费用、阈值规则及输出格式。每条候选由若干 `(s, d, repeat)` 块组成，按稀疏、密集的次序重复。必须恰好有 256 个稀疏刻、256 个密集刻。本地展开前先检查边界，拒绝重复轨迹。模型无法指定程序、路径或执行参数。
