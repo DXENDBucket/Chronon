@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chronon 41 · 实体保存的重复字节</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f2f5f4;color:#143937;font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1030px;margin:24px auto;padding:0 18px}
+h1,h2,p{margin:0}h1{font-size:clamp(24px,4vw,36px);letter-spacing:-.04em}h2{font-size:18px}
+p,small,.legend{font-size:14px;color:#426560}a{color:#086556}b{font-weight:650}
+.top,.controls,.legend{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.controls,.legend{justify-content:flex-start;gap:8px}
+.legend{margin:8px 0 12px;gap:5px 20px}
+section{background:#fff;border:1px solid #d8e3e0;border-radius:12px;padding:16px 20px;margin:16px 0}
+button,select{font:inherit;color:inherit;border:1px solid #adbfbb;border-radius:6px;background:white;padding:5px 10px;cursor:pointer}
+:is(button,select):hover{border-color:#0b796a}button:focus-visible,select:focus-visible{outline:3px solid #a25919}
+table{border-collapse:collapse;width:100%;font-size:14px;text-align:right}
+td,th{padding:6px 4px;border-bottom:1px solid #e5ebe9}
+td:first-child,th:first-child{text-align:left}th{font-weight:500;color:#446660}
+.tag{font-weight:700;font-size:12px;color:#13695c;letter-spacing:.14em}
+.fg{background:#08766b}.bg{background:#bd7024}.legend i{display:inline-block;width:12px;height:12px;vertical-align:-1px;border-radius:2px;margin-right:5px}
+#note{margin-top:10px}
+
+body{background:#f4f4ee;color:#163934}
+h1{margin:8px 0;font-size:clamp(23px,4vw,34px);line-height:1.3}
+main{max-width:960px}.tag{font:600 13px monospace;letter-spacing:.1em}
+#grid{display:grid;grid-template-columns:62px repeat(12,minmax(0,1fr));gap:3px;margin:15px 0;align-items:center}
+#grid button{padding:0;height:21px;border:0;border-radius:3px}
+#grid button[aria-pressed=true]{outline:2px solid #152521;outline-offset:1px}
+#grid span{font:12px system-ui;text-align:center;color:#526762}
+#grid .coord{text-align:left}
+.same{background:#c5e6df}.collision{background:#c15f24}.different{background:#2f627e}
+.legend{margin:10px 0}.legend span{white-space:nowrap}
+.controls{margin:12px 0}
+label{display:flex;align-items:center;gap:6px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stats div{padding:9px 12px;background:#f2f5f3;border-radius:8px}
+.stats b{display:block;font-size:21px}
+#info{padding:12px;background:#f2f5f3;border-left:4px solid #08766b;color:#234740}
+#focus{margin:8px 0}small{display:block}
+@media(max-width:600px){
+main{padding:0 9px;margin:12px auto}section{padding:11px}
+#grid{grid-template-columns:48px repeat(12,minmax(0,1fr));gap:2px}#grid span{font-size:10px}#grid button{height:18px}
+label,small,.legend{font-size:12px}select{padding:4px}.stats div{padding:5px}.stats b{font-size:15px}
+}
+</style>
+<main>
+<div class="top"><div class="tag">CHRONON · 41 / NEOFORGE 1.21.1</div><a href="README.md">实验报告 ↗</a></div>
+<h1>改了几个区块，写了几个区块？</h1>
+<p>每格是一份非空实体区块记录。对比同一坐标的上次提交，第一列与本窗口预备保存比较。</p>
+<section>
+<div class="controls">
+<label>进程<select id="fork"><option>0</option><option>3</option><option>4</option></select></label>
+<label>保存<select id="sync"><option value="0">非刷新</option><option value="3" selected>全量刷新</option></select></label>
+<label>每刻改动<select id="edit"><option value="0">不修改</option><option value="1">1 个区块</option><option value="2" selected>20 个区块</option></select></label>
+</div>
+<div class="stats">
+<div><small>完全相同</small><b id="same"></b></div>
+<div><small>等长但不同</small><b id="collision"></b></div>
+<div><small>文件头占比</small><b id="ratio"></b></div>
+</div>
+<div class="legend">
+<span><i class="same"></i>内容相同</span>
+<span><i class="collision"></i>内容变，长度相同</span>
+<span><i class="different"></i>长度也变了</span>
+</div>
+<p>横向为 12 个连续修改刻，纵向为区块坐标。选任一格查看记录。</p>
+<div id="grid"></div>
+<p id="info" aria-live="polite"></p>
+<button id="focus">查看等长反例</button>
+</section>
+<section>
+<h2>实体存储与主线程等待</h2>
+<p id="cost"></p>
+<small>均为每刻均值。文件调用在后台执行，主线程可能同时做其他工作，不能将两者相加。这里没有跳过写入。</small>
+</section>
+<a href="flow.csv">文件流量</a> · <a href="method.md">计时边界与复现</a>
+</main>
+<script>
+const data=__DATA__;
+const $=id=>document.getElementById(id);
+const kind=c=>c[2]&&c[3]?'same':c[10]?'collision':'different';
+function select(cell){
+ const [k,r,raw,frame,confirmed,size,moved,stamp,version,order]=cell;
+ const [x,z,n]=data.slots[k];
+ const key=k+'-'+r;
+ const grid=$('grid');
+ grid.querySelector('[aria-pressed=true]')?.setAttribute('aria-pressed','false');
+ $(key).setAttribute('aria-pressed','true');
+ $('info').textContent='第 '+r+' 刻 · 区块 ('+x+', '+z+') · '+n+' 个实体。这一刻第 '+(order+1)+' 个提交，记录 '+size+' 字节。'+
+   (raw?'NBT 相同。':'NBT 已变。')+(frame?'压缩记录相同。':cell[10]?'长度相同，压缩内容已变。':'压缩长度已变。')+
+   (moved?'位置已变。':'位置未变。')+(stamp?'时间戳已变。':'时间戳未变。');
+}
+function draw(){
+ const f=+$('fork').value,m=+$('sync').value+ +$('edit').value;
+ const run=data.runs.find(d=>d.f===f&&d.m===m),s=run.flow;
+ $('same').textContent=s.same_frame+' / 240';
+ $('collision').textContent=s.same_size_changed;
+ $('ratio').textContent=(100*s.headers_B/s.total_B).toFixed(1)+'%';
+ const cells=run.cells.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+ const grid=$('grid');
+ grid.innerHTML='<span class="coord">X / Z</span>'+Array.from({length:12},(_,j)=>'<span>'+(j+1)+'</span>').join('');
+ for(const c of cells){
+   const [k,r]=c,[x,z]=data.slots[k];
+   if(r===1){
+     const label=document.createElement('span');label.className='coord';
+     label.textContent=x+'/'+z;grid.append(label);
+   }
+   const b=document.createElement('button');
+   b.id=k+'-'+r;b.className=kind(c);
+   b.setAttribute('aria-label','区块 '+x+' '+z+' 第 '+r+' 刻');
+   b.setAttribute('aria-pressed','false');b.onclick=()=>select(c);
+   grid.append(b);
+ }
+ const example=cells.find(c=>kind(c)==='collision');
+ $('focus').disabled=!example;$('focus').hidden=!example;
+ $('focus').onclick=()=>select(example);
+ select(example||cells.find(c=>kind(c)==='different')||cells[0]);
+ $('cost').textContent='每刻写入数据耗时 '+s.data_ms.toFixed(2)+' ms，写入文件头耗时 '+s.header_ms.toFixed(2)+' ms。实体存储刷新等待 '+(s.wait0_ms+s.wait1_ms).toFixed(2)+' ms，刻末最多 '+s.peak_qout+' 笔目标请求未完成。';
+}
+for(const el of document.querySelectorAll('select'))el.addEventListener('change',draw);
+draw();
+</script>
+</html>
