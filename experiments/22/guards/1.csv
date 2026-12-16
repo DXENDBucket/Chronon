@@ -1,0 +1,3 @@
+phase,size,enabled,offered,used,full,oversized,invalid,merged,rejected,snapshot,validate,encode,wait,bytes,packed,high,cpu,alloc
+0,2,1,2,0,0,0,1,0,1,138600,54200,1454400,10300,65580,0,2,0,19680
+1,2048,1,2048,1,0,0,0,2047,0,8382200,26900,49153700,1900,32768,24,7,93750000,18571008

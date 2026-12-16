@@ -10,6 +10,8 @@
 
 **给模组作者**　[Chronon 0.1.0-alpha.5 库](dist/chronon-neoforge-1.21.1-0.1.0-alpha.5.jar) · [压机迁移与调度 API](docs/scheduler.md) · [批量查询接入](docs/library.md)
 
+[实验 22　真实服务端的有界预压缩](experiments/22/README.md) · [整刻与收尾对照](experiments/22/mailbox.html) · [逐进程配对](experiments/22/pairs.csv)
+
 [实验 21　并行编码与顺序写入](experiments/21/README.md) · [配对回放与每刻 3,200 个区块的估算](experiments/21/pipeline.html) · [逐组敏感性分析](experiments/21/sensitivity.csv)
 
 [实验 20　固定 20 TPS 下的保存容量](experiments/20/README.md) · [按写入量比较积压](experiments/20/capacity.html) · [区域写入耗时拆分](experiments/20/windows.csv)
@@ -107,6 +109,7 @@ python -S tools/natural_report.py experiments/18/runs
 python -S tools/queue_report.py experiments/19/runs
 python -S tools/capacity_report.py experiments/20/runs
 python -S tools/pipeline_report.py experiments/21/runs
+python -S tools/mailbox_report.py experiments/22/runs
 
 # 另用 JDK 21 编译压机示例并核对带取消与同刻读取的轨迹
 python tools/inputs.py experiments/09/results --trace
