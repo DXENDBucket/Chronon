@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chronon 45 · 保存时间轴</title>
+<style>
+*{box-sizing:border-box}
+body{background:#f4f6f8;color:#182c40;font:15px/1.55 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums;margin:0}
+main{max-width:1080px;margin:auto;padding:24px 15px}
+h1{margin:4px 0;font-size:clamp(23px,4vw,35px);letter-spacing:-.03em}
+p{margin:6px 0 16px;color:#475d71}
+small{font-weight:650;letter-spacing:.1em;color:#12645d}
+nav,section{border:1px solid #dbe1e7;background:white;border-radius:12px;padding:16px;margin:12px 0}
+nav{display:flex;align-items:end;gap:10px;flex-wrap:wrap}
+label{display:grid;gap:4px;font-size:13px}
+select,button{font:inherit;color:inherit;background:white;border:1px solid #bccad4;border-radius:6px;height:34px;padding:4px 9px}
+button{cursor:pointer;background:#ecf6f2;border-color:#a9d4c6;color:#125449;font-size:13px}
+button:hover,button:focus-visible{background:#ccebdd}
+#readout{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;color:#475d71;font-size:13px}
+b{display:block;font-size:22px;color:#173650}
+#heading{font-size:17px;font-weight:650;margin:0}
+.line{display:grid;grid-template-columns:minmax(112px,20%) 1fr;align-items:center;min-height:29px;font-size:13px}
+.track{height:28px;position:relative;border-bottom:1px solid #e4e9ed;border-right:1px solid #ccd4d9;background:linear-gradient(to right,#dfe6eb 1px,transparent 1px);background-size:25% 100%}
+i{position:absolute;top:5px;height:17px;min-width:1px;opacity:.9}
+.axis{display:flex;justify-content:space-between;font-size:12px;color:#506479}
+#detail{font-size:13px;min-height:28px;color:#263e59;margin-bottom:0}
+@media(max-width:550px){nav,section{padding:10px}main{padding:15px 9px}.line{font-size:12px}.axis{font-size:10px}}
+</style>
+<main>
+<small>CHRONON　/　实验 45　·　NEOFORGE 21.1.228</small>
+<h1>一次保存，主线程在等谁？</h1>
+<p>各行共享同一条时间轴，单位为毫秒。上层调用包含下层调用，后台操作可以并行，各行时长不能相加。</p>
+<nav>
+<label>进程<select id="group"></select></label>
+<label>输入<select id="mode"><option value="-1">全部负载</option></select></label>
+<label>路径<select id="arm"><option value="-1">全部路径</option></select></label>
+<label>刻号 · JFR 长度<select id="tick"></select></label>
+<button id="peak">本组最慢</button>
+<button id="repeat">复查第 326 刻</button>
+</nav>
+<section id="readout"></section>
+<section>
+<div id="heading"></div>
+<p id="detail" aria-live="polite">悬停或点选色块，查看区间起点和终点。</p>
+<div id="chart"></div>
+</section>
+<p>主线程计时为蓝绿色，后台写入与同步为橙色，紫色是区域文件和其他事件。间隙指文件写入、强制同步和 GC 暂停的并集未覆盖的时间。附件同步和 join 的交集只描述时间重叠。跨刻事件按刻边界裁剪。长度按每刻单独缩放，极短事件至少画 1 像素。</p>
+<p>只列各窗准备刻和 12 个主动保存刻。准备刻强制刷新并重置 20 个名称。单列的首组用于查错，未配对。第 326 刻按钮打开本轮 2 号的相同输入，第 44 轮没有阶段记录。</p>
+</main>
+<script>
+const rows=__DATA__;
+const el=id=>document.getElementById(id), fmt=v=>v.toFixed(2);
+const modes=['异步 · 静止','异步 · 改 1','异步 · 改 20','刷新 · 静止','刷新 · 改 1','刷新 · 改 20'];
+const arms=['原路径','命中仍写头','跨秒写头'];
+const groups=[...new Set(rows.map(r=>r.observer+'-'+r.fork))];
+const lines=[
+ ['save','保存总调用'],['overworld','主世界'],['nether','下界'],['end','末地'],
+ ['chunks','区块保存'],['entities','实体保存'],['join','维度数据 join'],['wait','主线程等待'],
+ ['tag','世界数据'],['levelFile','level.dat 文件'],['compress','压缩与写出'],['replace','文件替换'],
+ ['levelWrite','level 临时写'],['atomic','后台原子写'],['temp','创建临时文件'],['force','附件强制同步'],
+ ['move','后台文件移动'],['fixture','目标实体文件'],['other','其他文件 / GC']
+];
+groups.forEach(g=>el('group').add(new Option(g.startsWith('pilot')?'首组 · 单列':'配对 · '+g.slice(-1)+' 号',g)));
+modes.forEach((m,i)=>el('mode').add(new Option(m,i)));
+arms.forEach((m,i)=>el('arm').add(new Option(m,i)));
+let batch;
+function choose(tick){
+ batch=rows.filter(r=>r.observer+'-'+r.fork===el('group').value &&
+    ['mode','arm'].every(k=>+el(k).value===-1||r[k]===+el(k).value));
+ el('tick').replaceChildren(...batch.map(r=>new Option(r.tick+' · '+fmt(r.span_ms)+' ms',r.tick)));
+ el('tick').value=tick??batch.reduce((a,b)=>a.span_ms>b.span_ms?a:b).tick;
+ draw();
+}
+function draw(){
+ const r=batch.find(v=>v.tick===+el('tick').value);
+ el('heading').textContent=el('group').selectedOptions[0].text+'　#'+r.tick+'　'+
+   (r.part==='prime'?'准备刻':modes[r.mode])+'　'+arms[r.arm];
+ el('detail').textContent='悬停或点选色块，查看区间起点和终点。';
+ el('readout').replaceChildren();
+ for(const [name,key] of [['JFR 整刻','span'],['文件与 GC 间隙','remaining'],['附件同步','attach'],
+    ['维度数据 join','join_only'],['join 内附件同步','join_force'],['文件替换','replace_only']]){
+  const item=document.createElement('div'),v=document.createElement('b');
+  item.textContent=name+' / ms';v.textContent=fmt(r[key+'_ms']);item.append(v);el('readout').append(item);
+ }
+ const chart=el('chart');
+ chart.innerHTML='<div class="line"><span>相对刻起点 / ms</span><div class="axis"></div></div>';
+ for(let k=0;k<5;k++){
+  const tick=document.createElement('span');tick.textContent=fmt(r.span_ms*k/4);chart.querySelector('.axis').append(tick);
+ }
+ lines.forEach(([key,name],j)=>{
+  const line=document.createElement('div'),track=document.createElement('div');
+  line.className='line';line.textContent=name;track.className='track';line.append(track);chart.append(line);
+  for(const [kind,a,b] of r.lanes)if(kind===key){
+   const bar=document.createElement('i');
+   bar.style.left=(a/r.span_ms/10)+'%';bar.style.width=((b-a)/r.span_ms/10)+'%';
+   bar.style.background=j>=17?'#73579c':j>=13?'#cc682c':j>=8?'#206695':'#147668';
+   bar.title=name+'　'+(a/1000).toFixed(4)+' – '+(b/1000).toFixed(4)+' ms　区间长度 '+((b-a)/1000).toFixed(4)+' ms';
+   bar.onmouseenter=bar.onclick=()=>el('detail').textContent=bar.title;
+   track.append(bar);
+  }
+ });
+}
+for(const id of ['group','mode','arm'])el(id).onchange=()=>choose();
+el('tick').onchange=draw;
+el('peak').onclick=()=>choose();
+el('repeat').onclick=()=>{el('group').value='phase-2';el('mode').value=4;el('arm').value=2;choose(326)};
+if(groups.includes('pilot-2'))el('group').value='pilot-2';
+choose();
+</script>
+</html>

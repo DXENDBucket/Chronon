@@ -1,0 +1,18 @@
+{
+  "post_hoc": true,
+  "base": "94e7388",
+  "checked": {
+    "phase-2": "538"
+  },
+  "aborted": {
+    "jfr-2": 11
+  },
+  "files": {
+    "markers.txt": "0d925aab0fd60c7283adf1ea4a6121ad4172c51df125fc8de5fb39a7b33d0b7f",
+    "phase-2/detail.csv": "cda77f4035a0c698f2e07bf2651b1d7efd32e81bccc17f75e9d0f770e65fb594",
+    "phase-2/events.csv": "50475de9d18c0036e90b348368f5037bfda6b74f0188c34d33aec2197522f4af",
+    "phase-2/images.gz": "78af2f51e9aab29dcac3922f758a99ebfc40ed833c0dabe85730f71f71f69ff0",
+    "phase-2/system.csv": "58e032081bbdd43b9a91ebb43230940cbc46965b2a4eb7b979cf62a57267bf36",
+    "phase-2/ticks.csv": "31dd3c1328a5f15f75700e7bf56ceb6c7a8430cbb0e9db52e804a95373de31d2"
+  }
+}

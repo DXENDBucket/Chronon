@@ -1,0 +1,20 @@
+phase-FINISHED 2
+GUARD43_OK 2
+JFR43_OK
+FINISHED_44 4800 18
+phase-RELOADED 2
+RELOADED_44 512 57
+jfr-FINISHED 2
+GUARD43_OK 2
+06:23:48 All dimensions are saved
+06:23:49 All dimensions are saved
+06:23:49 All dimensions are saved
+06:23:49 All dimensions are saved
+06:23:49 All dimensions are saved
+06:23:49 All dimensions are saved
+06:23:49 All dimensions are saved
+06:23:49 All dimensions are saved
+06:23:50 All dimensions are saved
+06:23:52 All dimensions are saved
+06:23:54 All dimensions are saved
+java.lang.AssertionError: pending at image

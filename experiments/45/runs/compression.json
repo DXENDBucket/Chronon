@@ -1,0 +1,32 @@
+{
+  "jfr-1/images.gz": {
+    "gzip": "05a73bdbe470231337ab29cb504dc8931fdf5c54f0158067781226b83d023cec",
+    "raw": "1c1d8381f53e1b7913108f7f4cd6d8417411a7a81e8d458f841ed199f0f1c72d",
+    "xz": "b79ca4bc3dd3b91cd7f57565cb9cb57e14f4979d6d1598883f14fe2684d7d869"
+  },
+  "jfr-2/images.gz": {
+    "gzip": "cfce1c1872b4206b2f21e635609bf0db6e268deda8178d75cec0f44389a43948",
+    "raw": "22726c99c1e136ec6298faedb6cc9b7d9deba78818d946007376d9bd920d4406",
+    "xz": "827562437d1ea8246c03c1fc1ceda4f6c0968f580fa3bb8bb954cee61d2efc41"
+  },
+  "jfr-5/images.gz": {
+    "gzip": "d7da261339d1dabc4026d82598472e742bdb4de3957528d3011cf70a0cc9a0a2",
+    "raw": "3af4afc6cdb2ed0ae234dc7ad66ca69351f50dd6cbea7a76bff02bffe1f45278",
+    "xz": "ebd667865201e3204dfea2f74871fe13f5c15f246dc240b8dce886f1f4bee2e1"
+  },
+  "phase-1/images.gz": {
+    "gzip": "e811662f83b0b6d6757d7a33f0bc78a62c3a54fb3095aaedebb7c6016e359cd4",
+    "raw": "1c38f2700757fad5a44c0efe05bb45e6526027b09a34872726d075f9be4572c2",
+    "xz": "f3ac840ef3b6878b42270dbc3572bec2992b60fe8d48fdf4468c65b8e6fe8552"
+  },
+  "phase-2/images.gz": {
+    "gzip": "c4bf17da646c0a2861df53e9d611334564455b1eed35b29ecef9d260aa3e20bf",
+    "raw": "dca9630446542d708ea45ba7e91b08ca038a40eb2ff84134b83ca55ebaf3bad9",
+    "xz": "89e1e6d534b04cfc4b0a4eb0939f671ab1f839862703ec82873af1d2405a1d2a"
+  },
+  "phase-5/images.gz": {
+    "gzip": "841cee19d8334e29b43a1e43162c8b34d2de9cc6b1ceb42a2e486947a41e6a68",
+    "raw": "23caf2433d486666ffe2985d77e5a04c0417430188b4d195b920797260221768",
+    "xz": "e08bd29d809a633f8e1f09ce968960d4b0c2dab5ec75af7f8c656b6f86f58261"
+  }
+}
