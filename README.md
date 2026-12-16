@@ -2,7 +2,7 @@
 
 在固定的世界、规则和输入下，研究 Minecraft 服务端模拟延迟和可持续规模。100 μs 是明确负载下完整服务端 Tick 的长期挑战目标。每轮看相同工作下的耗时分布、资源代价与持续容量。
 
-**接续研究**　[当前证据与下一问](docs/current.md) · [长期目标与验证方法](docs/research.md) · [实验模板](experiments/TEMPLATE.md) · [代理工作约定](AGENTS.md)
+**接续研究**　[当前证据与下一问](docs/current.md) · [下一阶段路线图](docs/roadmap.md) · [长期目标与验证方法](docs/research.md) · [实验模板](experiments/TEMPLATE.md) · [代理工作约定](AGENTS.md)
 
 **研究助手**　[独立审查、调度反例与跨领域选题](docs/assist.md) · `python -S -X utf8 tools/assist.py --demo` 可离线查看三个样例。仅显式指定 `--send` 时调用 API。
 
