@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chronon 25 · 区块保存的四种组合</title>
+<style>
+*{box-sizing:border-box} :root{--ink:#19384c;--green:#006b60;--rust:#a84a12;--line:#dbe3e0;--muted:#476072}
+body{margin:auto;max-width:1100px;padding:24px;color:var(--ink);font:16px/1.55 system-ui,sans-serif;background:#f4f4ed;font-variant-numeric:tabular-nums}
+header,.row,nav,.legend,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header b{letter-spacing:2px;font:bold 14px monospace}a,header b,.pos{color:var(--green)}.neg{color:var(--rust)}
+h1{font-size:2rem;line-height:1.3;margin:18px 0 5px}h2{font-size:1.2em;margin:0}
+p{margin:8px 0 14px}section{padding:20px 22px;border-radius:14px;background:white;margin:16px 0}
+small{color:var(--muted);display:block;font-size:14px}button,select{font:inherit;cursor:pointer;border:1px solid #a2b6b4;padding:5px 10px;border-radius:7px;color:inherit;background:white}
+button[aria-pressed=true]{color:white;background:var(--green);border-color:var(--green)}button:focus-visible,select:focus-visible{outline:3px solid #b37011}
+select{max-width:100%}.scroll{overflow:auto}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+article{background:white;border-top:4px solid var(--c);border-radius:12px;padding:12px 16px}
+article strong{font-size:1.5em;display:block}article small{font-size:13px}
+nav,footer,.legend{justify-content:flex-start;gap:12px;font-size:14px}
+nav{gap:6px}.legend{margin:8px 0}.legend span:before{content:'';display:inline-block;height:11px;width:11px;background:var(--c);border-radius:4px;margin-right:5px}
+table{border-collapse:collapse;margin:8px 0 12px;width:100%}
+td,th{text-align:right;border-bottom:1px solid var(--line);font-size:14px;padding:7px 10px;white-space:nowrap}
+td:first-child,th:first-child{text-align:left}td button{font-size:13px;min-width:70px;padding:2px 7px}
+.tracks{text-align:center;width:46%}.track{height:12px;background:#eff2f0;position:relative;border-radius:3px;min-width:150px}
+.track:before{position:absolute;width:1px;left:50%;background:#738289;height:16px;top:-2px;content:''}
+.track i{position:absolute;height:100%;border-radius:3px}
+.focus{background:#eef6f3}
+#summary{padding:12px 14px;background:#eaf4ee;border-radius:8px;margin:14px 0}
+.controls{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:12px 0}
+svg{width:100%;display:block;min-width:720px}svg text{font:14px system-ui;fill:var(--muted)}
+footer a{white-space:nowrap}.hint{display:none}
+@media(max-width:780px){body{padding:12px;font-size:14px}section{padding:14px}h1{font-size:24px}.kpis{grid-template-columns:repeat(2,1fr)}article{padding:9px}article strong{font-size:1.35em}.tracks{display:none}th,td{padding:6px 4px;font-size:12px}td button{min-width:auto;font-size:12px}.hint{display:block;margin:6px 0}.legend{gap:8px}select{padding:4px 6px}}
+</style>
+<header><b>CHRONON / 25</b><a href="README.md">实验报告</a></header>
+<h1>调色板复用和预压缩，应该一起开吗？</h1>
+<p>独立服 · 每刻 40 个自然区块 · 8 个进程。每个进程跑齐四种组合，每次连续保存 12 刻，再观察 60 刻。</p>
+<div id="cards" class="kpis"></div>
+<section>
+<div class="row"><h2>两项开关的收益</h2><nav aria-label="分组方式">
+<button id="within" aria-pressed="true">同一进程</button><button id="across" aria-pressed="false">相同输入</button>
+</nav></div>
+<div class="controls">
+<label>对照 <select id="comparison">
+<option value="03">都关闭 → 两项都开</option>
+<option value="01">都关闭 → 只开复用</option>
+<option value="02">都关闭 → 只开预压缩</option>
+<option value="13" selected>只开复用 → 两项都开</option>
+<option value="23">只开预压缩 → 两项都开</option>
+<option value="interaction">两项的交互影响</option>
+</select></label>
+<label>指标 <select id="metric">
+<option value="mean">完整保存刻均值</option>
+<option value="serialize">区块序列化 / 批</option>
+<option value="alloc">主线程分配 / 刻</option>
+<option value="metadata">世界元数据 / 批</option>
+<option value="cpu">主线程 CPU / 刻</option>
+<option value="tail">末批收尾</option>
+<option value="latency">单笔写入均值</option>
+<option value="elapsed">整段完成</option>
+<option value="serial">邮箱串行工作 / 批</option>
+<option value="prep_wait">等待预压缩 / 批</option>
+<option value="region">区域文件写入 / 批</option>
+</select></label></div>
+<div id="summary" aria-live="polite"></div>
+<small id="explain"></small>
+<div class="scroll"><table><thead><tr><th id="group">进程</th><th id="first"></th><th id="second"></th>
+<th class="tracks">← 增加　│　节省 →</th><th id="delta"></th></tr></thead><tbody id="pairs"></tbody></table></div>
+<small id="note"></small>
+</section>
+<section>
+<div class="row"><h2>下一批到达时，还有多少笔没写完？</h2><select id="choose" aria-label="查看分组"></select></div>
+<div id="legend" class="legend"></div>
+<div id="chart" class="scroll"></div>
+<small class="hint">左右滑动查看全部 12 批和表格各列。</small>
+<div class="scroll"><table><thead><tr><th>路径</th><th>进程 · 窗口</th><th>刻均值 ms</th><th>超 50 ms</th><th>槽满</th><th>在途峰值</th><th>收尾 ms</th><th>整段 ms</th></tr></thead><tbody id="details"></tbody></table></div>
+<small>曲线为本批首笔目标请求发出时仍在途的旧请求。保存刻均值排除主动限速。收尾为末批刻结束后额外经过的时间，整段包含刻间限速，直到末批刻和全部目标写入均完成。</small>
+</section>
+<footer><a href="summary.csv">完整分布</a><a href="effects.csv">配对汇总</a><a href="contrasts.csv">逐组差值</a><a href="windows.csv">分窗口</a><a href="ticks.csv">逐刻</a><a href="batches.csv">逐批</a><a href="spikes.csv">慢刻</a><a href="peers.csv">慢刻对照</a><a href="fallback.csv">回退</a></footer>
+<script>
+const data=__DATA__, $=id=>document.getElementById(id);
+const labels=['都关闭','只开复用','只开预压缩','两项都开'], colors=['#9e4b16','#33668b','#7455af','#007161'];
+const fmt=n=>(n/1e6).toFixed(2);
+let cross=false,index=0,blocks=[];
+$('legend').innerHTML=labels.map((s,i)=>'<span style="--c:'+colors[i]+'">'+s+'</span>').join('');
+$('cards').innerHTML=data.summary.filter(s=>s.scope==='save').map((s,i)=>
+ '<article style="--c:'+colors[i]+'">'+labels[i]+'<strong>'+fmt(s.mean)+' ms</strong><small>保存刻均值 · 共 '+s.samples+' 刻</small><small>保存刻 P95 '+fmt(s.p95)+' ms</small><small>收尾均值 '+fmt(s.tail)+' ms</small><small>连续落后 '+s.growing+' / 8 组</small></article>').join('');
+function title(i){return cross?'布局 '+Math.floor(i/4)+' · '+(i%4+1):'进程 '+i}
+function select(i){
+ index=i;$('choose').selectedIndex=i;
+ Array.from($('pairs').children).forEach((row,j)=>{
+  row.classList.toggle('focus',i===j);row.querySelector('button').setAttribute('aria-pressed',i===j);
+ });
+ const rows=blocks[i];
+ const lines=rows.map(w=>data.batches.filter(t=>t.fork===w.fork&&t.phase===w.phase));
+ const max=Math.max(4,Math.ceil(Math.max(...lines.flat().map(t=>t.prior))/4)*4);
+ const y=v=>228-205*v/max,x=j=>80+j*72;
+ let svg='<svg viewBox="0 0 920 265" role="img" aria-label="每批到达时尚未完成的旧请求数，单位笔">';
+ for(let j=0;j<=4;j++){
+  const h=j*max/4;
+  svg+='<path d="M48 '+y(h)+'h855" stroke="#dbe3e0"/><text x="38" y="'+(y(h)+4)+'" text-anchor="end">'+h+'</text>';
+ }
+ for(let j=0;j<12;j++)svg+='<text x="'+x(j)+'" y="252" text-anchor="middle">'+(j+1)+'</text>';
+ lines.forEach((ts,k)=>{
+  svg+='<polyline fill="none" stroke="'+colors[k]+'" stroke-width="2.6" points="'+ts.map((t,j)=>x(j)+','+y(t.prior)).join(' ')+'"/>';
+  ts.forEach((t,j)=>svg+='<circle cx="'+x(j)+'" cy="'+y(t.prior)+'" r="'+(6.5-1.4*k)+'" fill="'+colors[k]+'"><title>'+labels[k]+' · 第 '+(j+1)+' 批 · 在途 '+t.prior+' 笔 · 最老 '+fmt(t.prior_age)+' ms</title></circle>');
+ });
+ $('chart').innerHTML=svg+'</svg>';
+ $('details').innerHTML=rows.map((w,k)=>'<tr>'+[labels[k],w.fork+' · '+(w.phase+1),fmt(w.mean),w.over50+' / 12',w.prep_full,w.peak,fmt(w.tail),fmt(w.elapsed)].map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('');
+}
+function draw(){
+ $('within').setAttribute('aria-pressed',!cross);$('across').setAttribute('aria-pressed',cross);
+ const k=$('metric').value,unit=k==='alloc'?'MB':'ms';
+ const c=$('comparison').value,interaction=c==='interaction';
+ const value=w=>w[k]/(['serialize','metadata','serial','prep_wait','region'].includes(k)?12:1);
+ blocks=Array.from({length:8},(_,i)=>data.windows.filter(w=>(cross?4*w.layout+w.phase:w.fork)===i).sort((a,b)=>a.path-b.path));
+ const points=blocks.map(group=>{
+  const v=group.map(value);
+  // The extra saving is (precompression alone - both) - (baseline - reuse alone).
+  return interaction?[v[2]-v[3],v[0]-v[1]]:[v[Number(c[0])],v[Number(c[1])]];
+ });
+ const diffs=points.map(([a,b])=>a-b);
+ const sorted=[...diffs].sort((a,b)=>a-b),max=Math.max(...diffs.map(Math.abs),1);
+ const avg=diffs.reduce((a,b)=>a+b,0)/diffs.length;
+ const effect=n=>interaction?'额外节省 '+fmt(n):(n<0?'增加 ':n>0?'减少 ':'变化 ')+fmt(Math.abs(n));
+ const gain=interaction?'额外节省为正':k==='alloc'?'分配量下降':'耗时下降';
+ $('summary').textContent='平均'+effect(avg)+' '+unit+'，按中位数算'+effect((sorted[3]+sorted[4])/2)+' '+unit+'，'+diffs.filter(v=>v>0).length+' / 8 组'+gain+'。';
+ $('explain').textContent=interaction?'先分别计算开关预压缩时复用带来的节省，再取前者减后者。正值表示同时开启的节省超过两项单独节省之和。':'节省量等于切换前减去切换后。点击第一列可查看该组的逐批队列。';
+ $('group').textContent=cross?'布局 · 窗口':'进程';
+ $('first').textContent=interaction?'预压缩开':'切换前';
+ $('second').textContent=interaction?'预压缩关':'切换后';
+ $('delta').textContent=(interaction?'额外 ':'节省 ')+unit;
+ $('pairs').innerHTML=points.map(([a,b],i)=>{
+   const d=diffs[i],width=49*Math.abs(d)/max;
+   const bar='<div class="track"><i style="background:var(--'+(d>=0?'green':'rust')+');left:'+(d>=0?50:50-width)+'%;width:'+width+'%"></i></div>';
+   return '<tr><td><button>'+title(i)+'</button></td><td>'+fmt(a)+'</td><td>'+fmt(b)+'</td><td class="tracks">'+bar+'</td><td class="'+(d>=0?'pos':'neg')+'">'+(d>0?'+':'')+fmt(d)+'</td></tr>';
+ }).join('');
+ $('note').textContent=(cross?'同一布局和窗口的四个独立进程，提交顺序和完整 NBT 指纹一致。':'同一进程的四个窗口，坐标相同，库存数量和游戏时间随窗口变化。')+'两种分组共用数据。窗口从 1 编号。';
+ Array.from($('pairs').querySelectorAll('button')).forEach((b,i)=>b.onclick=()=>select(i));
+ $('choose').innerHTML=blocks.map((_,i)=>'<option>'+title(i)+'</option>').join('');
+ select(index);
+}
+$('within').onclick=()=>{cross=false;draw()};$('across').onclick=()=>{cross=true;draw()};
+$('metric').onchange=draw;$('comparison').onchange=draw;$('choose').onchange=()=>select($('choose').selectedIndex);draw();
+</script></html>

@@ -29,20 +29,20 @@ def mode(f,p):
     return int(ORDERS[f][p])
 
 
-def provenance(folder):
+def provenance(folder,runner=q,forks=FORKS):
     meta=json.loads((folder/"manifest.json").read_text())
     seed=meta["seed"]
-    require(meta["sources"]==q.sources() and meta["flags"]==q.lab.FLAGS and seed["properties"]==q.t.PROPS
-            and seed["java"]==json.loads(q.t.PREV.read_text())["java"],"source or runtime drift")
+    require(meta["sources"]==runner.sources() and meta["flags"]==runner.lab.FLAGS and seed["properties"]==runner.t.PROPS
+            and seed["java"]==json.loads(runner.t.PREV.read_text())["java"],"source or runtime drift")
     require(all(meta["sources"][name]==value for name,value in seed["sources"].items()),"generator drift")
     require(meta["classes"]["research/deadlines/Barrels.class"]==seed["classes"]["research/deadlines/Barrels.class"],
             "fixture class")
-    with zipfile.ZipFile(q.SNAP) as z:
+    with zipfile.ZipFile(runner.SNAP) as z:
         require(json.loads(z.read("seed.json"))==seed,"fixture changed")
     names=["prep.csv","contracts.txt","other.csv","preflight.csv",
            *(f"{prefix}{j}.csv" for prefix in ("ticks","writes") for j in range(WINDOWS))]
-    require(meta["files"]=={f"{f}/{s}":q.lab.digest(folder/str(f)/s) for f in range(FORKS) for s in names},"files")
-    require(meta["checked"]==[f"1022,{f}" for f in range(FORKS)],"checkpoint time or fork")
+    require(meta["files"]=={f"{f}/{s}":runner.lab.digest(folder/str(f)/s) for f in range(forks) for s in names},"files")
+    require(meta["checked"]==[f"1022,{f}" for f in range(forks)],"checkpoint time or fork")
 
 
 def level_overlap(t,writes):
@@ -69,11 +69,15 @@ def replay_slots(writes,prep):
     return skipped
 
 
-def analyze(ticks,writes,other,f,p,prep,preflight):
-    rows,batches,s=io.analyze_window(ticks,writes,other,f,p,prep,layout=f//2,size=SIZE,threads=2)
+def plan(f,p):
+    return f//2,mode(f,p),2
+
+
+def analyze(ticks,writes,other,f,p,prep,preflight,schedule=plan):
+    layout,enabled,threads=schedule(f,p)
+    rows,batches,s=io.analyze_window(ticks,writes,other,f,p,prep,layout=layout,size=SIZE,threads=threads)
     require(s["inversions"]==0,"write completion order")
-    skipped=replay_slots(writes,prep)
-    enabled=mode(f,p)
+    skipped=replay_slots(writes,prep) if threads else []
     for t in rows:
         require(t["reuse"]==enabled,"order")
         if t["row"]<0:
@@ -101,7 +105,7 @@ def analyze(ticks,writes,other,f,p,prep,preflight):
     return rows,batches,s,skipped
 
 
-def measure(folder,f):
+def measure(folder,f,schedule=plan):
     path=folder/str(f)
     prep=io.read_cost(path/"prep.csv")
     require(len(prep)==9+WINDOWS,"setup and measured windows")
@@ -118,7 +122,7 @@ def measure(folder,f):
         bg=[w for w in other if start<=w["tick"]<start+LENGTH]
         count+=len(bg)
         writes=read(path/f"writes{p}.csv")
-        t,b,s,skipped=analyze(read(path/f"ticks{p}.csv"),writes,bg,f,p,prep[p+9],checks[0])
+        t,b,s,skipped=analyze(read(path/f"ticks{p}.csv"),writes,bg,f,p,prep[p+9],checks[0],schedule)
         order=[(w["row"],w["x"],w["z"],w["palettes"]) for w in writes]
         require(seen is None or seen==order,"order or palette drift")
         seen=order
@@ -179,13 +183,13 @@ def summarize_pairs(pairs):
     return forks,stats
 
 
-def summary(ticks,windows):
+def summary(ticks,windows,*,column="reuse",modes=(0,1)):
     result=[]
-    for mode_id in (0,1):
-        group=[s for s in windows if s["reuse"]==mode_id]
+    for mode_id in modes:
+        group=[s for s in windows if s[column]==mode_id]
         for scope in ("save","drain"):
-            ts=[t for t in ticks if t["reuse"]==mode_id and (t["row"]>=0)==(scope=="save")]
-            r=dict(reuse=mode_id,scope=scope,**dict(zip(FIELDS,summarize(ts))))
+            ts=[t for t in ticks if t[column]==mode_id and (t["row"]>=0)==(scope=="save")]
+            r={column:mode_id,"scope":scope,**dict(zip(FIELDS,summarize(ts)))}
             r.update(over50=sum(t["wall"]>50_000_000 for t in ts),
                      **{k:sum(t[k] for t in ts) for k in ("gc_ms","waited_ms","blocked_ms")})
             if scope=="save":

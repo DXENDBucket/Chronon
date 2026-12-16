@@ -10,6 +10,8 @@
 
 **给模组作者**　[Chronon 0.1.0-alpha.5 库](dist/chronon-neoforge-1.21.1-0.1.0-alpha.5.jar) · [压机迁移与调度 API](docs/scheduler.md) · [批量查询接入](docs/library.md)
 
+[实验 25　调色板复用和预压缩该一起开吗](experiments/25/README.md) · [四路交互图](experiments/25/factor.html) · [配对汇总](experiments/25/effects.csv) · [慢刻对照](experiments/25/peers.csv)
+
 [实验 24　连续保存时复用单值调色板](experiments/24/README.md) · [逐组交互图](experiments/24/reuse.html) · [相同输入配对](experiments/24/matched.csv) · [槽满回放](experiments/24/fallback.csv)
 
 [实验 23　一个压缩线程够用吗](experiments/23/README.md) · [三路径对照](experiments/23/threads.html) · [单笔延迟分解](experiments/23/stages.csv) · [慢刻](experiments/23/spikes.csv)
