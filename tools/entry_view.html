@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chronon 31 · 慢刻发生在哪一段？</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f5f4;color:#182f36;font:15px/1.55 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1050px;margin:0 auto;padding:30px 25px}
+h1,h2,p{margin:0}h1{font-size:clamp(25px,4vw,36px);letter-spacing:-.03em}h2{font-size:18px}
+p,small{font-size:14px;color:#496268}a{color:#146661}header,.flex,.tools,.legend{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{margin-bottom:18px}.tag{color:#146661;letter-spacing:.14em;font-weight:700;font-size:12px}
+section{padding:18px 22px;background:white;border:1px solid #dbe1de;border-radius:12px;margin:14px 0}
+button,select{color:inherit;background:white;border:1px solid #b9c9ca;border-radius:6px;padding:6px 10px;font:inherit;cursor:pointer}
+button:hover,select:hover{border-color:#13675f}button:focus-visible,select:focus-visible{outline:3px solid #c77912;outline-offset:2px}
+#stats,.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+#stats{margin-top:12px}strong{font-size:25px;line-height:1.3}strong small{font-weight:400}
+.group{background:#ecf0ef;height:6px;margin:6px 0}.group i{display:block;background:#38606d;height:100%}
+#grid{display:grid;grid-template-columns:3em repeat(12,minmax(0,1fr));gap:6px;text-align:center;align-items:center;margin:10px 0}
+#grid span{color:#55777b;font-size:12px}
+#grid button{position:relative;border:0;height:38px;padding:0;font-size:12px;background:#d8ebe7;font-weight:600}
+#grid .slow{background:#f7ce93}#grid .over{background:#be4b38;color:white}
+#grid button[aria-pressed=true],#grid button:hover{outline:2px solid #143438;outline-offset:2px}
+#grid .active:after{content:"";height:4px;position:absolute;bottom:3px;left:15%;width:70%;background:#16373c;border-radius:4px}
+.legend{justify-content:flex-start;font-size:13px;gap:6px 16px}.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+#bar{display:flex;position:relative;height:26px;margin:22px 0 8px;border-radius:4px;background:#ecf0ef}
+#mark{position:absolute;width:2px;top:-6px;height:38px;background:#a5311e}
+#mark:after{content:"50";color:#a5311e;position:absolute;font-size:11px;top:-14px;right:-6px}
+#rug{position:relative;height:18px;margin:10px 0 5px;background:#eef3f0;border:1px solid #d4dcd7}
+#rug i,#rug b{position:absolute;height:100%;width:1px;background:#146661}
+#rug b{background:#f3c581}
+.before{background:#456478}.during{background:#198675}.after{background:#c0d7d4}
+.three{margin:12px 0}.three small,.three b,#stats strong{display:block}.three b{font-size:19px}
+#details{padding-top:10px;border-top:1px solid #dce5e5}.tools{gap:6px}
+@media(max-width:620px){
+main{padding:14px 10px}section{padding:12px}button,select{padding:6px;font-size:13px}
+#stats,.three{gap:6px}strong{font-size:20px}strong small{display:block}
+p,small{font-size:13px}.three b{font-size:16px}
+#grid{grid-template-columns:1.5em repeat(12,minmax(0,1fr));gap:4px}
+#grid button{font-size:10px}#grid span{font-size:10px}.legend{font-size:12px}
+}
+</style>
+<main>
+<header>
+<div><div class="tag">CHRONON　/　31　·　独立服务端</div>
+<h1>慢刻发生在哪一段？</h1><p>元数据调用指向 level.dat 临时文件写入。每批保存 40 个区块。</p></div>
+<div class="tools"><label for="round">实验</label><select id="round"><option value="0">全部六轮</option></select></div>
+</header>
+<section>
+<div class="flex"><h2>跨过 50 ms 的时刻</h2><small id="total"></small></div>
+<div id="stats"></div>
+<p id="rate"></p>
+</section>
+<section>
+<div class="flex"><h2>查看同一进程的四个窗口</h2><div class="tools"><select id="proc" aria-label="进程"></select><button id="peak">本组最慢刻</button></div></div>
+<p style="margin-top:8px">每行连续 12 刻。格内数字为元数据调用毫秒数，取整显示。选择一格查看完整刻。</p>
+<div id="grid"></div>
+<div class="legend"><span><i style="background:#d8ebe7"></i>其余</span><span><i style="background:#f7ce93"></i>调用 ≥10 ms</span><span><i style="background:#be4b38"></i>完整刻 &gt;50 ms，优先标红</span><span><i style="background:#16373c;height:4px"></i>入口正在写区域文件</span></div>
+</section>
+<section aria-live="polite">
+<div class="flex"><h2 id="title"></h2><small id="config"></small></div>
+<div id="bar"><div class="before"></div><div class="during"></div><div class="after"></div><span id="mark"></span></div>
+<div class="legend"><span><i class="before"></i>从刻开始到调用</span><span><i class="during"></i>写压缩文件</span><span><i class="after"></i>返回后</span></div>
+<div class="three" id="parts"></div><p id="details"></p><p id="extra"></p>
+<div id="rug" aria-hidden="true"></div>
+<p id="progress"></p>
+</section>
+<p>上方比例按所选实验的原始刻数计算。入口状态只看目标区域写入方法，不能识别设备是否忙碌。时间条按当前刻缩放，红线标出 50 ms。<a href="README.md">报告</a> · <a href="method.md">口径与计算</a> · <a href="ticks.csv">逐刻记录</a></p>
+</main>
+<script>
+const $=id=>document.getElementById(id),cols=__COLUMNS__;
+const data=__DATA__.map(values=>Object.fromEntries(cols.map((k,i)=>[k,values[i]])));
+const id=t=>t.experiment+' / '+t.fork;
+const ms=n=>(n/1e6).toFixed(2);
+const names={before:'进入调用前',during:'调用期间',after:'返回后',within:'未超预算'};
+const types={base:'基础计时',stream:'流计时',span:'区块逐笔计时',jfr:'JFR'};
+let visible,current;
+for(const n of new Set(data.map(t=>t.experiment)))$('round').add(new Option(n,n));
+function filter(){
+ const n=+$('round').value;
+ visible=data.filter(t=>!n||t.experiment===n);
+ const delayed=visible.filter(t=>t.wall>5e7);
+ $('total').textContent=visible.length+' 个保存刻中有 '+delayed.length+' 个超时';
+ $('stats').innerHTML=['before','during','after'].map(k=>{
+  const count=delayed.filter(t=>t.crossing===k).length;
+  return '<div><small>'+names[k]+'</small><strong>'+count+' <small>/ '+delayed.length+'</small></strong><div class="group"><i style="width:'+100*count/delayed.length+'%"></i></div></div>';
+ }).join('');
+ $('rate').textContent='元数据调用达到 10 ms 的比例，'+[1,0].map(a=>{
+   const group=visible.filter(t=>t.active===a),slow=group.filter(t=>t.compress>=1e7).length;
+   return (a?'入口正在写区域文件时 ':'入口空闲时 ')+slow+'/'+group.length+'（'+(100*slow/group.length).toFixed(1)+'%）';
+ }).join('，')+'。';
+ $('proc').replaceChildren();
+ for(const k of new Set(visible.map(id)))$('proc').add(new Option('实验 / 进程　'+k,k));
+ peak();
+}
+function peak(){draw(visible.reduce((a,b)=>b.wall>a.wall?b:a))}
+function draw(chosen){
+ $('proc').value=id(chosen);
+ $('grid').replaceChildren();
+ function label(s){const el=document.createElement('span');el.textContent=s;$('grid').append(el)}
+ label('批');for(let i=1;i<=12;i++)label(i);
+ for(const t of visible.filter(t=>id(t)===id(chosen))){
+  if(t.row===0)label('W'+(t.phase+1));
+  const b=document.createElement('button');
+  b.className=(t.wall>5e7?'over':t.compress>=1e7?'slow':'')+(t.active?' active':'');
+  const cost=Math.round(t.compress/1e6);
+  b.textContent=cost>=100&&matchMedia('(max-width:620px)').matches?'99+':cost;
+  b.title='第 '+t.tick+' 刻，调用 '+ms(t.compress)+' ms，整刻 '+ms(t.wall)+' ms，'+(t.active?'入口正在写':'入口空闲');
+  b.setAttribute('aria-label',b.title);
+  b.dataset.tick=t.tick;
+  b.addEventListener('click',()=>pick(t));
+  $('grid').append(b);
+ }
+ pick(chosen);
+}
+function pick(t){
+ current=t;
+ for(const b of $('grid').querySelectorAll('button'))b.setAttribute('aria-pressed',+b.dataset.tick===t.tick);
+ $('title').textContent='第 '+t.tick+' 刻　'+ms(t.wall)+' ms · '+names[t.crossing]+(t.wall>5e7?'超时':'');
+ $('config').textContent=types[t.probe]+' · '+t.threads+' 条预压缩线程 · 复用'+(t.reuse?'开':'关');
+ const parts=[t.prefix,t.compress,t.wall-t.prefix-t.compress],max=Math.max(5.3e7,t.wall);
+ $('mark').style.left=100*5e7/max+'%';
+ $('parts').innerHTML=parts.map((n,i)=>{
+  $('bar').children[i].style.width=100*n/max+'%';
+  return '<div><small>'+['调用前','调用期间','返回后'][i]+'</small><b>'+ms(n)+' ms</b></div>';
+ }).join('');
+ $('details').textContent=(t.active?'入口正在写第 '+(t.source+1)+' 批的区域文件，已持续 '+ms(t.age)+' ms。':'入口没有目标区域写入。')+
+   '本刻到入口为止，单笔区域写入最长占 '+ms(t.prefix_max)+' ms。调用期间与区域写入合计重叠 '+ms(t.level_overlap)+' ms。';
+ $('extra').textContent='区块序列化 '+ms(t.serialize)+' ms · 元数据全程 '+ms(t.metadata)+' ms · 本刻 GC 计数增加 '+t.gc_ms+' ms · 批前在途 '+t.prior+' 笔';
+ const ratio=n=>100*n/t.compress+'%';
+ const gap='<b style="left:'+ratio(t.gap_offset)+';width:'+ratio(t.max_gap)+'"></b>';
+ $('rug').innerHTML=gap+(t.markers?t.markers.split(' ').map(n=>'<i style="left:'+ratio(+n)+'"></i>').join(''):'');
+ $('progress').textContent='单独展开这 '+ms(t.compress)+' ms。竖线标记区域写入的进出时刻，共 '+t.events+' 处。橙色为最长空档 '+ms(t.max_gap)+' ms，占 '+(100*t.max_gap/t.compress).toFixed(1)+'%。空档也可能在工作，不能当成实测暂停。';
+}
+$('round').addEventListener('change',filter);
+$('proc').addEventListener('change',()=>draw(visible.find(t=>id(t)===$('proc').value)));
+$('peak').addEventListener('click',peak);
+filter();
+</script>
+</html>
