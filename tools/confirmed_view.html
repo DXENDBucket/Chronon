@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chronon 42 · 重复实体记录值得复用吗</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f2f5f4;color:#143937;font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1030px;margin:24px auto;padding:0 18px}
+h1,h2,p{margin:0}h1{font-size:clamp(24px,4vw,36px);letter-spacing:-.04em}h2{font-size:18px}
+p,small,.legend{font-size:14px;color:#426560}a{color:#086556}b{font-weight:650}
+.top,.controls,.legend{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.controls,.legend{justify-content:flex-start;gap:8px}
+.legend{margin:8px 0 12px;gap:5px 20px}
+section{background:#fff;border:1px solid #d8e3e0;border-radius:12px;padding:16px 20px;margin:16px 0}
+button,select{font:inherit;color:inherit;border:1px solid #adbfbb;border-radius:6px;background:white;padding:5px 10px;cursor:pointer}
+:is(button,select):hover{border-color:#0b796a}button:focus-visible,select:focus-visible{outline:3px solid #a25919}
+table{border-collapse:collapse;width:100%;font-size:14px;text-align:right}
+td,th{padding:6px 4px;border-bottom:1px solid #e5ebe9}
+td:first-child,th:first-child{text-align:left}th{font-weight:500;color:#446660}
+.tag{font-weight:700;font-size:12px;color:#13695c;letter-spacing:.14em}
+.fg{background:#08766b}.bg{background:#bd7024}.legend i{display:inline-block;width:12px;height:12px;vertical-align:-1px;border-radius:2px;margin-right:5px}
+#note{margin-top:10px}
+
+body{background:#f4f4ee;color:#163934}
+h1{margin:8px 0;font-size:clamp(23px,4vw,34px);line-height:1.3}
+main{max-width:960px}.tag{font:600 13px monospace;letter-spacing:.1em}
+label{display:flex;align-items:center;gap:7px}
+.controls{margin:15px 0}
+#summary{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+#summary div{background:#eef4f1;border-radius:6px;padding:10px 12px}
+#summary b{display:block;font-size:22px}
+.line{display:grid;grid-template-columns:120px 1fr 85px;gap:12px;align-items:center;margin:12px 0}
+.line b{text-align:right}.track{display:flex;overflow:hidden;height:26px;background:#f1f3f2;border-radius:4px}
+.track span{display:block}.data{background:#287990}.head{background:#cc7126}.force{background:#775894}.other{background:#519978}
+h2{margin-bottom:8px}#extra{padding:10px 12px;background:#f4f6f3;border-left:3px solid #287990;margin-top:16px}
+#note{margin:8px 0 4px}#numbers{font-size:14px}
+@media(max-width:620px){
+ main{margin:12px auto;padding:0 8px}section{padding:11px}
+ #summary{gap:5px}#summary div{padding:6px}#summary b{font-size:16px}
+ small,label,select,.legend,td,th{font-size:12px}
+ td,th{padding:6px 2px}
+ .line{grid-template-columns:78px 1fr 63px;gap:4px;font-size:12px}
+ .controls{gap:8px}select{padding:4px}
+}
+</style>
+<main>
+<div class="top"><div class="tag">CHRONON · 42 / REGIONFILE</div><a href="README.md">实验报告 ↗</a></div>
+<h1>重复写入实体区块，时间花在哪里？</h1>
+<p>每批 20 个区块，重放真实的实体保存顺序。每个结果含 12 个 JVM 的 144 批，计时覆盖 NBT 编码到区域写回，排除限速等待。</p>
+<section>
+<div class="controls">
+<label>保存<select id="sync"><option value="3">每批刷新</option><option value="0">末尾统一刷新</option></select></label>
+<label>每批变化<select id="change"><option value="0">0 个区块</option><option value="1" selected>1 个区块</option><option value="2">20 个区块</option></select></label>
+</div>
+<h2>按时间戳写头与原路径相比</h2>
+<div id="summary"></div>
+<div class="legend"><span><i class="data"></i>写数据</span><span><i class="head"></i>写文件头</span><span><i class="force"></i>强制同步</span><span><i class="other"></i>编码、比较及其他</span></div>
+<div id="chart"></div>
+<p id="note"></p>
+</section>
+<section>
+<h2>每批耗时与写入</h2>
+<table id="numbers"><thead><tr><th>路径</th><th>P50 ms</th><th>P95 ms</th><th>P99 ms</th><th>写入 kB</th></tr></thead><tbody id="values"></tbody></table>
+<p id="extra"></p>
+</section>
+<section>
+<h2>四条路径的区别</h2>
+<p>原路径使用宿主压缩和区域写入。复用压缩要求完整字节相同，命中仍分配新位置。保留位置只重写文件头。按时间戳写头在此基础上跳过同一秒内未变的文件头。所有路径对已变记录完整写入，并执行相同的刷新计划。</p>
+<p style="margin-top:9px">保留位置会改变文件布局。跳过写头还可能影响文件修改时间和错误暴露。这里没有运行完整服务端。</p>
+</section>
+<a href="summary.csv">全部统计</a> · <a href="effects.csv">配对差值</a> · <a href="method.md">计时边界</a>
+</main>
+<script>
+const data=__DATA__;
+const $=id=>document.getElementById(id);
+const names=['原路径','复用压缩','保留位置','按时间戳写头'];
+const cols=['data','head','force','other'];
+function draw(){
+ const m=+$('sync').value+ +$('change').value;
+ const rows=data.summary.filter(r=>r.mode===m);
+ const effect=data.effects.find(r=>r.mode===m&&r.base===0&&r.arm===3);
+ const max=Math.max(...rows.map(r=>r.mean_ms));
+ const stats=[['每批均值差',Math.abs(effect.saved_ms).toFixed(2)+' ms'],[effect.saved_pct>=0?'平均省时':'平均增加',Math.abs(effect.saved_pct).toFixed(1)+'%'],['更快的进程',effect.wins+' / 12']];
+ $('summary').innerHTML=stats.map(([title,val])=>'<div><small>'+title+'</small><b>'+val+'</b></div>').join('');
+ $('chart').innerHTML=rows.map((r,k)=>'<div class="line"><div>'+names[k]+'</div><div class="track">'+cols.map(c=>'<span class="'+c+'" style="width:'+100*r[c+'_ms']/max+'%" title="'+r[c+'_ms'].toFixed(3)+' ms"></span>').join('')+'</div><b>'+r.mean_ms.toFixed(2)+' ms</b></div>').join('');
+ $('values').innerHTML=rows.map((r,k)=>'<tr><td>'+names[k]+'</td>'+[r.p50_ms,r.p95_ms,r.p99_ms,r.written_B/1000].map(v=>'<td>'+v.toFixed(2)+'</td>').join('')+'</tr>').join('');
+ $('note').textContent=m>=3?'各路径每批都调用强制同步，计入图中耗时。':'每窗末尾统一同步，图中只计批内工作。包含收尾的窗口成本见配对差值。';
+ let a=data.seconds.filter(r=>r.mode===m);
+ $('extra').textContent=a.length===2?'按时间戳写头时，重复记录无需更新文件头的 '+a[0].n+' 批平均 '+a[0].mean_ms.toFixed(2)+' ms。需要写头的 '+a[1].n+' 批平均 '+a[1].mean_ms.toFixed(2)+' ms。':
+ '全部记录都变化，候选均未命中。复用压缩路径最慢一批耗时 '+rows[1].maximum_ms.toFixed(2)+' ms，已保留在统计中。';
+}
+for(const s of document.querySelectorAll('select'))s.addEventListener('change',draw);
+draw();
+</script>
+</html>

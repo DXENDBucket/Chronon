@@ -10,6 +10,8 @@
 
 **给模组作者**　[Chronon 0.1.0-alpha.5 库](dist/chronon-neoforge-1.21.1-0.1.0-alpha.5.jar) · [压机迁移与调度 API](docs/scheduler.md) · [批量查询接入](docs/library.md)
 
+[实验 42　相同的实体记录还要写回吗](experiments/42/README.md) · [切换写回策略](experiments/42/confirmed.html) · [配对效果](experiments/42/effects.csv) · [方法与复现](experiments/42/method.md)
+
 [实验 41　同样的实体数据会再写一次吗](experiments/41/README.md) · [逐区块查看](experiments/41/entities.html) · [文件调用与字节](experiments/41/flow.csv) · [方法与复现](experiments/41/method.md)
 
 [实验 40　同一区块连改 12 次，实际写了几次](experiments/40/README.md) · [逐桶查看保存版本](experiments/40/cadence.html) · [提交与区域写入](experiments/40/flow.csv) · [方法与复现](experiments/40/method.md)
