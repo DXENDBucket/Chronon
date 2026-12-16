@@ -4,6 +4,8 @@
 
 **接续研究**　[当前证据与下一问](docs/current.md) · [长期目标与验证方法](docs/research.md) · [实验模板](experiments/TEMPLATE.md) · [代理工作约定](AGENTS.md)
 
+**研究助手**　[独立审查、调度反例与跨领域选题](docs/assist.md) · `python -S -X utf8 tools/assist.py --demo` 可离线查看三个样例。仅显式指定 `--send` 时调用 API。
+
 在仓库根目录运行 `python tools/continuity.py` 可查看交接。只检查入口时加 `--check`。它只读本地文件，检查编号报告、交接栏目、发布库引用和入口链接。数据可信度、行为与性能由各轮的专用验证程序和人工复核判断。
 
 **给玩家**　[Chronon Meter 独立查询模组](dist/chronon-meter-neoforge-1.21.1-0.1.0-alpha.1.jar) · [用 `/chronon` 查看最近的服务端 Tick 耗时](docs/meter.md)

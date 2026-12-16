@@ -1,0 +1,30 @@
+{
+  "directions": [
+    {
+      "hypothesis": "当传感器更新成簇时，按设备组切换维护策略可能降低告警延迟。",
+      "method": "按设备组统计更新密度，计入切换成本。",
+      "baseline": "每批扫描全部设备。",
+      "invariant": "告警内容和顺序相同。",
+      "experiment": "保持每批事件总数，改变受影响的组数。",
+      "metric": "P99 告警延迟和每批处理时间。",
+      "falsifier": "计入索引维护后，延迟和吞吐均未改善。",
+      "search_terms": [
+        "incremental view maintenance",
+        "adaptive stream processing"
+      ]
+    },
+    {
+      "hypothesis": "交通仿真中按活跃路口数调整事件队列可能减少空查。",
+      "method": "比较逐路口扫描与到期事件队列。",
+      "baseline": "始终使用事件队列。",
+      "invariant": "车辆到达时间和同刻事件顺序一致。",
+      "experiment": "固定路网和车流总量，只改变到达时刻的聚集程度。",
+      "metric": "每个模拟秒的 CPU 时间与峰值队列长度。",
+      "falsifier": "任何负载出现等时事件乱序或额外积压。",
+      "search_terms": [
+        "discrete event simulation",
+        "calendar queue"
+      ]
+    }
+  ]
+}
