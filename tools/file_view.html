@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chronon 26 · 世界元数据的两次写入</title>
+<style>
+* {box-sizing:border-box}
+:root {--navy:#192f47;--slate:#4d6074;--muted:#e8edf2;--blue:#194b80}
+body {font:15px/1.55 system-ui,sans-serif;font-variant-numeric:tabular-nums;margin:auto;padding:20px;max-width:1100px;color:var(--navy);background:#f2f4f7}
+a {color:#174f86}
+header,footer,.row,.key,.legend,.controls {display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+header,.row {justify-content:space-between}
+header b {font:700 14px monospace;letter-spacing:2px;color:var(--blue)}
+h1 {font-size:2em;margin:15px 0 3px}
+h2 {font-size:1.2em;margin:0}
+p {margin:6px 0 14px}
+small,.legend,footer {font-size:13px;color:var(--slate)}
+small {display:block}
+section {background:white;border-radius:14px;margin:14px 0;padding:18px}
+button,select {background:white;color:var(--navy);padding:5px 9px;font:inherit;border:1px solid #b7c4cf;border-radius:6px;cursor:pointer;max-width:100%}
+button:hover,button:focus-visible,select:focus-visible {outline:2px solid var(--blue)}
+.cards {display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:14px 0}
+article {border-radius:8px;background:#eff4f9;padding:10px 12px}
+article strong {font-size:1.45em}
+.tracks {margin:8px 0}
+.track {display:grid;grid-template-columns:90px auto 68px;align-items:center;gap:12px;margin-top:6px;font-size:13px}
+.track b {text-align:right}
+.rail {height:27px;position:relative;background:#f2f4f7;border-radius:4px}
+.rail span,.key i {background:var(--c)}
+.rail span {position:absolute;height:100%;left:var(--x);width:var(--w)}
+.key {margin:12px 0;gap:8px 15px;font-size:13px}
+.key i {display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px}
+.info {padding:10px 12px;background:#eef5f5;margin:10px 0;border-radius:6px}
+.scroll {overflow:auto}
+table {border-spacing:3px;table-layout:fixed;width:100%;min-width:830px;margin:6px 0;font-size:13px}
+th {font-weight:500;color:#3e5874}
+th:first-child {width:164px;text-align:left;padding-left:5px;position:sticky;left:0;background:white;z-index:1}
+td {text-align:center;padding:0}
+td button {width:100%;padding:4px 0;border:0;border-radius:4px}
+td button[aria-pressed=true] {outline:2px solid #172840;outline-offset:1px;font-weight:bold}
+.legend span {width:116px;height:10px;border-radius:3px;background:linear-gradient(to right,#fff6ec,#a32a0b)}
+footer {margin:10px 0}
+@media(max-width:740px){
+body {padding:10px;font-size:14px}
+h1 {font-size:1.6em}
+section {padding:12px}
+.cards {grid-template-columns:repeat(2,1fr);gap:7px}
+article strong {font-size:1.22em}
+.track {grid-template-columns:68px auto 56px;gap:5px}
+.controls {gap:7px}
+th:first-child {width:128px}
+table {font-size:12px;min-width:725px}
+.key {gap:5px 10px}
+}
+</style>
+<header><b>CHRONON / 26</b><a href="README.md">实验报告</a></header>
+<h1>保存 level.dat，时间花在哪里？</h1>
+<p>每刻主动保存 40 个区块，四组配对启动。每组按相同顺序跑四条路径，各保存 12 刻。图中时间均为 ms。</p>
+<p id="warning" class="info"></p>
+<section>
+<div class="row"><h2 id="selected"></h2><div class="controls"><button id="replay">上轮慢刻的输入</button><button id="slow">本轮最慢元数据保存</button></div></div>
+<div id="cards" class="cards"></div>
+<div id="track" class="tracks"></div>
+<div class="key" id="key"></div>
+<small>两行使用同一时间尺度。上行按真实时间排列。下行只比较各段长度，虚线框含打开、压缩、写入和关闭。浅灰蓝表示其余时间。</small>
+<div id="note" class="info" aria-live="polite"></div>
+<small>文件写入事件计的是调用经过时间。安全点、GC 与文件操作可能重合，区域写入也可并行，不能直接相加。两次启动的差异还包含环境波动。</small>
+</section>
+<section>
+<div class="row"><h2>逐刻对照</h2><div class="controls">
+<label>路径 <select id="path"><option value="-1">全部组合</option><option value="0">都关闭</option><option value="1">只开复用</option><option value="2">只开预压缩</option><option value="3">两项都开</option></select></label>
+<label>指标 <select id="metric"><option value="metadata">元数据总耗时</option><option value="write1">首次写入 · 10 字节</option>
+<option value="write2">第二次写入</option><option value="create">创建临时文件</option><option value="opening">打开输出流</option>
+<option value="replace">替换文件</option><option value="unclassified">未解释时间</option><option value="wall">完整保存刻</option><option value="base_wall">原探针完整刻</option><option value="base_metadata">原探针元数据</option><option value="write_overlap">与区域写入重叠</option><option value="safe_tick">整刻安全点重叠</option></select></label>
+</div></div>
+<div class="legend">0 <span></span> <b id="maximum"></b> 点击数字查看上方分段，横向滑动查看全部 12 批。</div>
+<div class="scroll"><table><thead><tr id="head"></tr></thead><tbody id="grid"></tbody></table></div>
+<small>每行是一个连续保存窗口。对照时保持布局、批次、库存与标签一致。表格使用当前所选指标和路径的最大值定标。</small>
+</section>
+<footer><a href="method.md">实验方法</a><a href="details.csv">文件事件分段</a><a href="coverage.csv">时钟与覆盖</a><a href="pairs.csv">观测扰动</a><a href="summary.csv">完整分布</a><a href="windows.csv">各窗口</a><a href="ticks.csv">各刻</a><a href="batches.csv">各批</a></footer>
+<script>
+const {rows,pairs}=__DATA__,$=id=>document.getElementById(id);
+const paths=['都关闭','只开复用','只开预压缩','两项都开'];
+const parts=['create','opening','write1','write2','replace'];
+const names=['创建临时文件','打开输出流','首次写入','第二次写入','替换文件'];
+const colors=['#4874aa','#008a72','#ce4e11','#a37415','#795398'];
+const fmt=n=>(n/1e6).toFixed(2),ms=n=>fmt(n)+' ms';
+const delta=rows.reduce((n,r)=>n+r.wall-r.base_wall,0)/rows.length;
+$('warning').textContent='详细追踪组的完整保存刻平均比原探针组'+(delta>=0?'多用 ':'少用 ')+ms(Math.abs(delta))+
+ '。下面的分段仅用于定位该组内的停顿。';
+let current=0;
+function show(i){
+ current=i;
+ const r=rows[i],limit=Math.max(r.metadata,r.base_metadata);
+ const group=pairs.find(p=>p.pair===r.pair&&p.path===-1);
+ $('selected').textContent='第 '+(r.pair+1)+' 组 · '+paths[r.path]+' · 第 '+r.tick+' 刻';
+ $('cards').innerHTML=[['完整保存刻',r.wall],['元数据保存',r.metadata],['首次写入 · '+r.bytes1+' 字节',r.write1],['第二次写入 · '+r.bytes2+' 字节',r.write2]]
+   .map(([name,n])=>'<article><small>'+name+'</small><strong>'+ms(n)+'</strong></article>').join('');
+ function band(name,offset,n,c,border=''){
+   return '<span title="'+name+' '+ms(n)+'" style="--x:'+100*offset/limit+'%;--w:'+100*n/limit+'%;--c:'+c+';'+border+'"></span>';
+ }
+ function bar(name,n,items){
+   return '<div class="track"><span>'+name+'</span><div class="rail">'+band('元数据其余区间',0,n,'#d1deec')+items+'</div><b>'+fmt(n)+'</b></div>';
+ }
+ $('track').innerHTML=bar('详细追踪',r.metadata,parts.map((k,j)=>band(names[j],r[k+'_offset'],r[k],colors[j])).join(''))+
+   bar('原探针',r.base_metadata,band('写压缩文件',0,r.base_compress,'#f5e8d9','outline:1px dashed #904621;outline-offset:-2px')+
+       band('替换文件',r.base_compress,r.base_replace,colors[4]));
+ $('key').innerHTML=parts.map((k,j)=>'<span><i style="--c:'+colors[j]+'"></i>'+names[j]+' '+fmt(r[k])+'</span>').join('')+
+    '<span>其余 '+fmt(r.remainder)+'</span>';
+ $('note').textContent='两次写入合计 '+ms(r.write1+r.write2)+'，其中 '+ms(r.write_overlap)+' 与同名区域文件写入重合。整刻与安全点重合 '+ms(r.safe_tick)+'，与 GC 暂停重合 '+ms(r.gc_tick)+'。原探针下同输入整刻 '+ms(r.base_wall)+'。本组全部 48 个保存刻，详细追踪比原探针平均'+(group.mean>=0?'多用 ':'少用 ')+ms(Math.abs(group.mean))+'。';
+ $('note').textContent+=' 本批开始时还有 '+r.prior+' 笔旧请求，本批有 '+r.slot_full+' 笔槽满回退。';
+ for (const button of $('grid').querySelectorAll('button')) button.setAttribute('aria-pressed',i===+button.value);
+}
+function draw(slowest=false){
+ const visible=rows.filter(r=>+$('path').value===-1||r.path===+$('path').value);
+ const key=$('metric').value,max=Math.max(...visible.map(r=>r[key]));
+ $('maximum').textContent=ms(max);
+ let html='';
+ for(let off=0;off<visible.length;off+=12){
+   const windowRows=visible.slice(off,off+12);
+   const r=windowRows[0],name='第 '+(r.pair+1)+' 组 · '+paths[r.path];
+   html+='<tr><th scope="row">'+name+'</th>';
+   for(const t of windowRows){
+     const f=Math.sqrt(t[key]/(max||1)),rgb=[255,246,236].map((v,j)=>Math.round(v+f*([163,42,11][j]-v)));
+     html+='<td><button value="'+rows.indexOf(t)+'" title="'+name+' · 第 '+t.tick+' 刻" style="background:rgb('+rgb+');color:'+(f>.65?'white':'#2f2220')+'">'+fmt(t[key])+'</button></td>';
+   }
+   html+='</tr>';
+ }
+ $('grid').innerHTML=html;
+ for (const button of $('grid').querySelectorAll('button')) button.onclick=()=>show(+button.value);
+ const chosen=slowest||!visible.includes(rows[current])?visible.reduce((a,b)=>a[key]>=b[key]?a:b):rows[current];
+ show(rows.indexOf(chosen));
+}
+function worst(){
+ $('path').value='-1';$('metric').value='metadata';draw(true);
+}
+$('head').innerHTML='<th>组别 · 路径</th>'+Array.from({length:12},(_,j)=>'<th>'+(j+1)+'</th>').join('');
+$('path').onchange=()=>draw(true);
+$('metric').onchange=()=>draw(true);
+$('slow').onclick=worst;
+$('replay').onclick=()=>{
+ $('path').value='-1';$('metric').value='metadata';
+ current=rows.findIndex(r=>r.pair===0&&r.tick===516&&r.path===0);
+ draw();
+};
+worst();
+</script></html>

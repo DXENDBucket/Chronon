@@ -1,0 +1,1 @@
+pending read, overwrite, delete, scan, copy, duplicate, cancel, flush, write error, flush error, recovery, 300 KiB, reopen OK
