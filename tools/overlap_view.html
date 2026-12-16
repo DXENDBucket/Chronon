@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chronon 29 · 序列化与后台压缩</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#112f45;--muted:#435e75;--grid:#d1e0e8;--faster:#04685e;--slower:#ab4317;--c0:#667e91;--c1:#20639d;--c2:#6743a3}
+body{padding:24px;background:#f1f5f7;margin:auto;max-width:1160px;color:var(--ink);font:15px/1.55 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header,footer,.controls,.legend,.line{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+header,.line{justify-content:space-between}header strong{font:700 14px monospace;letter-spacing:2px}
+a{color:#1c5686}h1{font-size:clamp(24px,3.6vw,32px);margin:18px 0 6px;line-height:1.24}
+p,h2,h3{margin:0}h2{font-size:18px}h3{font-size:16px}
+section,article{border-radius:12px;padding:18px;background:white}section{margin:14px 0}
+button,select{background:#fff;color:var(--ink);border:1px solid #adbfcc;padding:6px 10px;font:inherit;border-radius:7px;cursor:pointer}
+button:focus-visible,select:focus-visible{outline:3px solid var(--c1);outline-offset:1px}
+button:hover{background:#eef6fa}button[aria-pressed=true]{color:white;border-color:var(--ink);background:var(--ink)}
+small,footer,.legend{font-size:13px;color:var(--muted)}small{display:block}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:13px}
+article{border-top:4px solid var(--color);padding:14px 18px}
+article .value{display:block;margin:5px 0;font-size:23px;line-height:1.3;font-weight:700}
+.positive{color:var(--slower)}.negative{color:var(--faster)}
+.controls{margin-top:16px;gap:9px}
+#summary{margin-top:9px}
+#grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:5px;margin:12px 0 8px}
+#grid button{font-size:13px;padding:5px 2px;border-color:var(--grid);color:var(--ink)}
+#grid b{display:block}#grid button[aria-pressed=true]{color:white;background:var(--ink)}
+#grid button[aria-pressed=true] span{color:white}
+#grid .split{border-left:3px solid var(--c1)}
+#time{margin:16px 0 8px}
+.overflow{overflow-x:auto;overscroll-behavior-x:contain}
+#plot{min-width:730px}
+svg{width:100%;height:auto;display:block}
+svg text{font:13px system-ui,sans-serif;fill:var(--muted)}
+svg .chunk{cursor:pointer}
+svg .chunk:hover{stroke:#000;stroke-width:1.6}
+.legend span:before{content:'';display:inline-block;background:var(--color);width:10px;height:10px;border-radius:2px;margin-right:5px}
+aside{margin-top:15px;display:grid;gap:22px;grid-template-columns:1.2fr 1fr;background:#f2f6f8;border-radius:10px;padding:15px}
+#selector{width:100%;margin:10px 0 6px;accent-color:var(--ink);cursor:pointer}
+#chunk p{font-size:14px;margin-top:6px}
+#bar{display:flex;height:16px;overflow:hidden;border-radius:4px;margin:8px 0}
+#detail{font-size:14px}
+table{width:100%;text-align:right;border-collapse:collapse;font-size:14px;white-space:nowrap}
+td,th{padding:7px;border-bottom:1px solid var(--grid)}th:first-child,td:first-child{text-align:left}
+.note{padding-top:10px}#slideTitle{font-weight:600}
+@media(max-width:800px){body{padding:14px}#grid{grid-template-columns:repeat(6,1fr)}aside{grid-template-columns:1fr;gap:12px}.cards{gap:6px}article{padding:12px}article .value{font-size:18px}}
+@media(max-width:560px){body{font-size:14px;padding:10px}section,aside{padding:12px}h2{font-size:16px}.cards{grid-template-columns:1fr}
+article{display:grid;grid-template-columns:1fr 1fr;align-items:center;border-top:0;border-left:4px solid var(--color);gap:3px;padding:10px}
+article .value{margin:0;font-size:17px;text-align:right}article small:last-child{text-align:right}
+table{font-size:12px}td,th{padding:6px 3px}h1{text-wrap:balance}
+#grid{gap:3px}#grid button{font-size:12px}small,.legend{font-size:12px}.controls{gap:6px}button,select{padding:6px}
+}
+</style>
+<header><strong>CHRONON / 29</strong><a href="README.md">实验报告</a></header>
+<h1>主线程序列化区块时，后台在做什么？</h1>
+<p>每刻主动保存 40 个区块。按序列化开始时正在执行的压缩任务数分组，比较同一区块启用和关闭双线程预压缩时的耗时。</p>
+<div class="controls">
+ <label>进程组 <select id="group"><option value="-1">全部</option><option value="0">第 1 组</option><option value="1">第 2 组</option><option value="2">第 3 组</option><option value="3">第 4 组</option></select></label>
+ <button id="peak">定位序列化增幅最大的刻</button>
+</div>
+<div class="cards" id="cards"></div>
+<small id="summary"></small>
+<section>
+ <div class="line"><h2>逐刻配对</h2><small>每格为刻号和主线程序列化总差（ms）</small></div>
+ <div id="grid"></div>
+ <div class="legend"><span style="--color:var(--slower)">开预压缩更慢</span><span style="--color:var(--faster)">开预压缩更快</span>点击一个保存刻，查看双线程侧的时序。</div>
+ <div class="line" id="time"><h3 id="subtitle"></h3><small id="cost"></small></div>
+ <div class="overflow"><div id="plot"></div></div>
+ <small>上图从本刻首个区块开始计时，横轴为 ms。主线程按入口活动数着色，灰、蓝、紫分别代表 0、1、2 个压缩任务。A、B 两行标出各自的压缩区间。下图按提交次序显示单笔差值，单位 μs。点选区块或拖动滑块，窄屏可左右滚动。</small>
+ <aside>
+  <div><label id="slideTitle" for="selector"></label><input id="selector" type="range" min="0" max="39" value="0"><div id="chunk"></div></div>
+  <div id="detail"></div>
+ </aside>
+</section>
+<section>
+ <h2>各进程组的序列化差值</h2>
+ <div class="overflow"><table id="groups"></table></div>
+ <small class="note">单位为 ms / 刻。每组有 24 对保存刻。各列为该组所有对应区块的耗时差之和除以 24。两条压缩线程同时运行时，重叠的墙钟时间只算一次。时间重合本身无法证明竞争。</small>
+</section>
+<footer><a href="method.md">测量方法</a><a href="matched.csv">逐区块</a><a href="groups.csv">分组贡献</a><a href="repeats.csv">反转顺序复核</a><a href="summary.csv">完整刻与后台</a></footer>
+<script>
+"use strict";
+const {data,jobs}=__DATA__;
+const $=id=>document.getElementById(id),ms=t=>(t/1e6).toFixed(2),us=t=>(t/1e3).toFixed(1);
+const signed=(n,k=2)=>(n>0?'+':'')+n.toFixed(k);
+const mark=n=>n>0?'positive':n<0?'negative':'';
+const font=(n,k=2)=>'<span class="'+mark(n)+'">'+signed(n,k)+'</span>';
+const sum=(g,k)=>g.reduce((n,r)=>n+r[k],0);
+const cols=['#667e91','#20639d','#6743a3'];
+const ticks=Array.from({length:96},(_,j)=>{
+ const rows=data.slice(j*40,j*40+40),r=rows[0];
+ return {rows,pair:r.pair,tick:r.tick,fork:r.fork,phase:r.phase,delta:sum(rows,'delta_elapsed'),j};
+});
+let current,selected=0,visible=ticks;
+function showGroup(){
+ const i=+$('group').value;
+ visible=ticks.filter(t=>i<0||t.pair===i);
+ const rows=visible.flatMap(t=>t.rows);
+ $('cards').innerHTML=cols.map((color,k)=>{
+  const g=rows.filter(r=>r.active===k),d=sum(g,'delta_elapsed');
+  return '<article style="--color:'+color+'"><b>'+k+' 个压缩任务</b><span class="value">'+font(d/visible.length/1e6,3)+' ms / 刻</span>'+
+    '<small>'+g.length.toLocaleString('en-US')+' 笔 · '+(g.length/rows.length*100).toFixed(1)+'%</small><small>单笔 '+(g.length?signed(d/g.length/1e3,1)+' μs':'—')+'</small></article>';
+ }).join('');
+ $('summary').innerHTML='三项相加为每刻序列化差值 '+font(sum(rows,'delta_elapsed')/visible.length/1e6,3)+' ms。选中范围内，双线程侧序列化时间的 '+(100*sum(rows,'shared')/sum(rows,'elapsed')).toFixed(1)+'% 与后台压缩重合。';
+ $('grid').replaceChildren();
+ for(const t of visible){
+  const b=document.createElement('button');
+  b.dataset.j=t.j;b.className=t.j%24===0?'split':'';
+  b.innerHTML='<b>'+(t.pair+1)+' · '+t.tick+'</b>'+font(t.delta/1e6);
+  b.title='第 '+(t.pair+1)+' 组，第 '+t.tick+' 刻';
+  b.onclick=()=>showTick(t);$('grid').append(b);
+ }
+ showTick(visible[0]);
+}
+function showTick(t){
+ current=t;
+ for(const b of $('grid').children)b.setAttribute('aria-pressed',+b.dataset.j===t.j);
+ $('subtitle').textContent='第 '+(t.pair+1)+' 组 · 第 '+t.tick+' 刻 · 进程 '+t.fork;
+ $('cost').textContent='序列化累计 '+ms(sum(t.rows,'base_elapsed'))+' → '+ms(sum(t.rows,'elapsed'))+' ms';
+ selectChunk(t.rows.reduce((a,b)=>Math.abs(a.delta_elapsed)>Math.abs(b.delta_elapsed)?a:b).ordinal);
+}
+function draw(){
+ const rows=current.rows,r=rows[selected],a=rows[0].begin,b=rows.at(-1).end;
+ const pos=t=>94+(t-a)*884/(b-a);
+ const text=(x,y,label,anchor='end')=>'<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'">'+label+'</text>';
+ const rect=(x,y,w,h,c,more='')=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+c+'" '+more+'/>';
+ const chunk=(k)=>'data-k="'+k+'" class="chunk"';
+ let svg='<svg viewBox="0 0 1000 285" role="img" aria-label="主线程和两个压缩线程的时间线，下方为逐区块耗时差">';
+ for(let i=0;i<=5;i++){
+   const x=94+884*i/5;
+   svg+=rect(x,25,1,94,'#d6e0e7')+text(x,16,ms((b-a)*i/5),'middle');
+ }
+ for(let j=0;j<3;j++){
+   svg+=text(82,45+j*32,['主线程','压缩 A','压缩 B'][j])+rect(94,28+j*32,884,23,'#eef2f6');
+ }
+ const jobsHere=jobs[current.fork];
+ for(const [start,end,lane] of jobsHere){
+   if(start>=b||end<=a)continue;
+   const x=pos(Math.max(a,start));
+   svg+=rect(x,60+lane*32,pos(Math.min(b,end))-x,23,cols[lane+1],'stroke="white" stroke-width=".4"');
+ }
+ for(const t of rows)svg+=rect(pos(t.begin),28,pos(t.end)-pos(t.begin),23,cols[t.active],chunk(t.ordinal)+' stroke="white" stroke-width=".5"');
+ svg+=rect(pos(r.begin),24,pos(r.end)-pos(r.begin),95,'#112f4514','stroke="#112f45" stroke-width="1.8" pointer-events="none"');
+ const top=Math.max(1000,...rows.map(t=>Math.abs(t.delta_elapsed)));
+ for(let j=-1;j<=1;j++)svg+=text(82,205-j*52,signed(top*j/1e3,1))+rect(94,200-j*52,884,1,j?'#d6e0e7':'#8b9daa');
+ for(const t of rows){
+   const x=94+t.ordinal*884/40,h=Math.abs(t.delta_elapsed)*52/top;
+   if(t.ordinal===selected)svg+=rect(x,140,21.5,124,'#d9e4ec');
+   svg+=rect(x+2,200-(t.delta_elapsed>0?h:0),17.7,Math.max(.7,h),t.delta_elapsed>0?'#b94a1a':'#00685e');
+   svg+=rect(x,137,22.1,130,'transparent',chunk(t.ordinal));
+   if(!t.ordinal||(t.ordinal+1)%5===0)svg+=text(x+11,280,t.ordinal+1,'middle');
+ }
+ $('plot').innerHTML=svg+'</svg>';
+}
+function selectChunk(n){
+ selected=n;$('selector').value=n;
+ const r=current.rows[n];
+ $('slideTitle').textContent='第 '+(n+1)+' 个区块 · ('+r.x+', '+r.z+')';
+ $('chunk').innerHTML='<b>序列化差值 '+font(r.delta_elapsed/1000,1)+' μs</b>'+
+  '<p>关闭预压缩 '+us(r.base_elapsed)+' μs，开启后 '+us(r.elapsed)+' μs。主线程分配量分别为 '+Math.round(r.base_alloc/1024)+' 和 '+Math.round(r.alloc/1024)+' KiB。</p>'+
+  '<p>本批开始前有 '+r.prior+' 笔旧请求。'+(r.slot_full?'本区块因槽满回退。':'本区块使用了预压缩结果。')+'</p>';
+ const parts=[r.idle,r.one,r.two];
+ $('detail').innerHTML='<b>开始时有 '+r.active+' 个后台压缩任务</b><div id="bar">'+
+  parts.map((v,k)=>'<div style="width:'+v*100/r.elapsed+'%;background:'+cols[k]+'"></div>').join('')+'</div>'+
+  '<div class="legend">'+parts.map((v,k)=>'<span style="--color:'+cols[k]+'">'+k+' 个 · '+us(v)+' μs</span>').join('')+'</div>'+
+  '<small class="note">双线程侧本刻 GC 累计时间增加 '+r.gc_ms+' ms，对照增加 '+r.base_gc_ms+' ms。计数只精确到整刻，无法定位到单个区块。</small>';
+ draw();
+}
+function table(){
+ let html='<tr><th>进程组</th><th>0 个任务</th><th>1 个任务</th><th>2 个任务</th><th>合计</th></tr>';
+ for(let i=0;i<4;i++){
+  const g=data.filter(r=>r.pair===i);
+  html+='<tr><td>第 '+(i+1)+' 组</td>'+[0,1,2,-1].map(k=>'<td>'+font(sum(g.filter(r=>k<0||r.active===k),'delta_elapsed')/24e6,3)+'</td>').join('')+'</tr>';
+ }
+ $('groups').innerHTML=html;
+}
+$('plot').onclick=e=>{const k=e.target.dataset.k;if(k!=null)selectChunk(+k)};
+$('group').onchange=showGroup;
+$('selector').oninput=e=>{
+ selectChunk(+e.target.value);
+ const pane=$('plot').parentElement;
+ pane.scrollLeft=(94+(selected+.5)*884/40)*$('plot').clientWidth/1000-pane.clientWidth/2;
+};
+$('peak').onclick=()=>showTick(visible.reduce((a,b)=>a.delta>b.delta?a:b));
+table();showGroup();
+</script>
