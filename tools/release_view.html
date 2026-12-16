@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chronon 34 · 50 ms 花在哪里？</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f2f5f4;color:#143937;font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1030px;margin:24px auto;padding:0 18px}
+h1,h2,p{margin:0}h1{font-size:clamp(24px,4vw,36px);letter-spacing:-.04em}h2{font-size:18px}
+p,small,.legend{font-size:14px;color:#426560}a{color:#086556}b{font-weight:650}
+.top,.controls,.legend{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.controls,.legend{justify-content:flex-start;gap:8px}
+.legend{margin:8px 0 12px;gap:5px 20px}
+section{background:#fff;border:1px solid #d8e3e0;border-radius:12px;padding:16px 20px;margin:16px 0}
+button,select{font:inherit;color:inherit;border:1px solid #adbfbb;border-radius:6px;background:white;padding:5px 10px;cursor:pointer}
+:is(button,select):hover{border-color:#0b796a}button:focus-visible,select:focus-visible{outline:3px solid #a25919}
+table{border-collapse:collapse;width:100%;font-size:14px;text-align:right}
+td,th{padding:6px 4px;border-bottom:1px solid #e5ebe9}
+td:first-child,th:first-child{text-align:left}th{font-weight:500;color:#446660}
+.tag{font-weight:700;font-size:12px;color:#13695c;letter-spacing:.14em}
+.fg{background:#08766b}.bg{background:#bd7024}.legend i{display:inline-block;width:12px;height:12px;vertical-align:-1px;border-radius:2px;margin-right:5px}
+#note{margin-top:10px}
+.grid{display:grid;grid-template-columns:34px minmax(0,1fr) 63px 68px 64px;gap:9px;text-align:right;align-items:center}
+.head{font-size:13px;color:#476660}
+button.grid{width:100%;margin:0;padding:4px 0;border-radius:2px;border:1px solid transparent;border-bottom-color:#ebf0ef;font-size:14px}
+.grid span:first-child{text-align:center}
+button.grid[aria-pressed=true],button.grid:hover{border-color:#57a596;background:#eaf7f3}
+.axis{display:flex;justify-content:space-between;position:relative}
+.track{position:relative;display:flex;height:17px;background:#edf2ef;border-radius:2px}
+.track i{display:block}
+.line{display:block;position:absolute;border-left:2px dashed #213f49;top:-3px;bottom:-3px}
+.alert{color:#ab352a;font-weight:700}
+#info{margin-top:12px}
+input{width:100%;accent-color:#08766b;display:block;margin:12px 0}
+#cut{font-size:19px;color:#086557;font-weight:700}
+#miss{font-size:18px;font-weight:700}
+@media(max-width:620px){
+main{padding:0 10px;margin:14px auto}section{padding:12px 9px}
+table,button,select,small,p,.legend{font-size:13px}
+.grid{grid-template-columns:20px minmax(0,1fr) 44px 44px 33px;gap:4px}
+button.grid,.head{font-size:12px}select,button{padding:4px}
+.legend,.controls{gap:5px 10px}.axis{font-size:11px}
+}
+</style>
+<main>
+<header><div class="tag">CHRONON　/　34　·　有序区块写入</div>
+<h1>50 ms 花在哪里？</h1>
+<p>每批 40 个区块，连续 12 批。上半页是独立回放实测，下半页按固定耗时推算。</p></header>
+<section>
+<div class="top"><h2>八个进程的均值</h2><div class="controls">
+<select id="schedule" aria-label="到达方式"><option value="2">逐笔到达</option><option value="0">整批到达</option></select>
+<select id="encode" aria-label="区块输入"><option value="4">现场编码</option><option value="0">已压缩</option></select></div></div>
+<table><thead><tr><th>每条路径 192 批</th><th>元数据</th><th>区域工作量</th><th>区域完成</th><th>超期批数</th></tr></thead><tbody id="means"></tbody></table>
+<p>时间为 ms。区域工作量只加实际执行区间。区域完成从该批计划时刻算起，超过 50 ms 即超期。</p>
+</section>
+<section>
+<div class="top"><h2>积压怎样传到下一批</h2><div class="controls">
+<select id="meta" aria-label="元数据写入"><option value="0">两笔</option><option value="1">一笔</option></select>
+<select id="group" aria-label="进程与组"></select>
+<button id="peak">定位最晚完成</button></div></div>
+<div class="legend"><span><i class="fg"></i>准备与编码</span><span><i class="bg"></i>区域写入</span><span>虚线为 50 ms 预算</span></div>
+<div class="grid head"><span>批</span><span class="axis"><span>0</span><span>区域工作量</span><span id="limit"></span></span><span>工作量</span><span>完成</span><span>在途</span></div>
+<div id="chart"></div>
+<p id="info" aria-live="polite"></p>
+</section>
+<section>
+<div class="top"><h2>只缩短一段工作，能赶上多少批？</h2><div class="controls">
+<select id="scenario" aria-label="模型轨迹">
+<option value="-1">宿主 26 · 串行</option><option value="6">逐笔 · 两笔</option><option value="7">逐笔 · 一笔</option>
+<option value="4">整批 · 两笔</option><option value="5">整批 · 一笔</option></select>
+<select id="part" aria-label="要缩短的阶段"><option value="1">区域写入前</option><option value="2">区域写入</option></select></div></div>
+<p>固定其他工作和每笔释放时刻。单线程严格按序，空闲且下一笔已到就立即开工。只看区域侧的 50 ms 期限。</p>
+<input type="range" min="0" max="100" value="20" step="1" aria-label="耗时削减百分比" id="scale">
+<div class="top" aria-live="polite"><span id="cut"></span><span id="miss"></span></div>
+<p id="floor"></p>
+</section>
+<p>元数据为 level.dat 临时文件。两条路径均保留 SYNC 和区域 DSYNC。模型不预测真实硬件加速或整刻表现。<a href="README.md">报告</a> · <a href="method.md">推导与复现</a> · <a href="trials.csv">逐批数据</a> · <a href="budget.csv">模型阈值</a></p>
+</main>
+<script>
+const cols=__COLS__, data=__ROWS__.map(a=>Object.fromEntries(cols.map((k,i)=>[k,a[i]])));
+const cuts=__CUTS__, $=id=>document.getElementById(id);
+const ms=x=>(x/1e6).toFixed(2),mean=(ts,k)=>ms(ts.reduce((s,t)=>s+t[k],0)/ts.length);
+const gid=t=>t.fork*2+t.group;
+for(let j=0;j<16;j++)$('group').add(new Option('进程 '+Math.floor(j/2)+' · 第 '+(j%2+1)+' 组',j));
+let visible,selected,items;
+function detail(i){
+  selected=i;
+  [...$('chart').children].forEach((b,j)=>b.setAttribute('aria-pressed',j===i));
+  const t=items[i];
+  $('info').textContent='窗口 '+t.window+'，批 '+i+'。到点时有 '+t.prior+' 个前批区块未完成。本批请求在 '+
+    ms(t.first_release)+(t.first_release===t.last_release?'':'–'+ms(t.last_release))+' ms 到达。准备与编码 '+ms(t.pack)+
+    ' ms，区域写入 '+ms(t.io)+' ms。即使每笔都按最早时刻开工，整批仍需 '+ms(t.floor)+
+    ' ms 才能完成。元数据创建到关闭 '+ms(t.wall)+' ms。在途为本批期限时仍未完成的区块数。';
+}
+function plot(i){
+  items=visible.filter(t=>gid(t)===+$('group').value);
+  const limit=Math.max(60,Math.ceil(Math.max(...items.map(t=>t.work))/1e7)*10);
+  $('limit').textContent=limit;
+  $('chart').innerHTML=items.map(t=>'<button class="grid" aria-label="批 '+t.tick+'"><span>'+t.tick+'</span>'+
+    '<span class="track"><i class="fg" style="width:'+t.pack/(limit*1e4)+'%"></i>'+
+    '<i class="bg" style="width:'+t.io/(limit*1e4)+'%"></i><i class="line" style="left:'+5000/limit+'%"></i></span>'+
+    '<span>'+ms(t.work)+'</span><span class="'+(t.region_response>5e7?'alert':'')+'">'+ms(t.region_response)+
+    '</span><span>'+t.unfinished+'</span></button>').join('');
+  [...$('chart').children].forEach((b,j)=>b.onclick=()=>detail(j));
+  detail(i);
+}
+function peak(){
+  const row=visible.reduce((a,b)=>a.region_response>b.region_response?a:b);
+  $('group').value=gid(row);
+  plot(row.tick);
+}
+function redraw(initial=false){
+  const arm=+$('encode').value + +$('schedule').value;
+  const modes=[0,1].map(i=>data.filter(t=>t.arm===arm+i));
+  $('means').innerHTML=modes.map((g,i)=>'<tr><td>'+(i?'一笔':'两笔')+'</td>'+
+    ['wall','work','region_response'].map(k=>'<td>'+mean(g,k)+'</td>').join('')+
+    '<td>'+g.filter(t=>t.region_response>5e7).length+'</td></tr>').join('');
+  visible=modes[+$('meta').value];
+  if(initial){$('group').value=13;plot(10)}else plot(selected);
+}
+function model(){
+  const k=+$('part').value, arm=+$('scenario').value;
+  const g=cuts.filter(t=>(t[0]??-1)===arm);
+  const remaining=x=>g.filter(t=>t[k]>x*10000).length;
+  $('cut').textContent='阶段耗时减少 '+$('scale').value+'%';
+  $('miss').textContent=remaining(+$('scale').value)+' / '+g.length+' 批超期';
+  $('floor').textContent='不削减时有 '+remaining(0)+' 批超期。若该阶段耗时归零，仍有 '+remaining(100)+
+    ' 批超期。'+(arm===-1?'宿主的写入前区间包含查找、序列化、压缩及可能的停顿。':'回放的写入前区间为现场 NBT 编码、压缩与缓冲准备。');
+}
+for(const id of ['meta','schedule','encode'])$(id).onchange=()=>redraw();
+$('group').onchange=()=>plot(selected);
+$('peak').onclick=peak;
+$('part').onchange=$('scenario').onchange=$('scale').oninput=model;
+redraw(true);model();
+</script>
+</html>

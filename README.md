@@ -10,6 +10,8 @@
 
 **给模组作者**　[Chronon 0.1.0-alpha.5 库](dist/chronon-neoforge-1.21.1-0.1.0-alpha.5.jar) · [压机迁移与调度 API](docs/scheduler.md) · [批量查询接入](docs/library.md)
 
+[实验 34　提前到达能消除跨批积压吗](experiments/34/README.md) · [逐批图与期限计算器](experiments/34/release.html) · [串行工作量](experiments/34/serial.csv) · [推导与复现](experiments/34/method.md)
+
 [实验 33　同时写 40 个区块，合并 level.dat 还能省多少](experiments/33/README.md) · [逐批交互图](experiments/33/duet.html) · [回放与宿主](experiments/33/stages.csv) · [复现](experiments/33/method.md)
 
 [实验 32　level.dat 的两次同步写入值得合并吗](experiments/32/README.md) · [逐次交互图](experiments/32/sync.html) · [分割点与计时](experiments/32/method.md) · [配对差值](experiments/32/effects.csv)
