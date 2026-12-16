@@ -10,6 +10,8 @@
 
 **给模组作者**　[Chronon 0.1.0-alpha.5 库](dist/chronon-neoforge-1.21.1-0.1.0-alpha.5.jar) · [压机迁移与调度 API](docs/scheduler.md) · [批量查询接入](docs/library.md)
 
+[实验 44　少做测量，重复存档的收益还在吗](experiments/44/README.md) · [切换观测强度](experiments/44/observer.html) · [逐刻文件与 GC](experiments/44/events.csv) · [方法与复现](experiments/44/method.md)
+
 [实验 43　少写实体记录，完整 Tick 能省多少](experiments/43/README.md) · [切换负载与路径](experiments/43/host.html) · [配对效果](experiments/43/effects.csv) · [方法与复现](experiments/43/method.md)
 
 [实验 42　相同的实体记录还要写回吗](experiments/42/README.md) · [切换写回策略](experiments/42/confirmed.html) · [配对效果](experiments/42/effects.csv) · [方法与复现](experiments/42/method.md)

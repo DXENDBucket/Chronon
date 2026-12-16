@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chronon 44 · 存档观测对照</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#202f47;--muted:#526079;--line:#d9dfe6;--up:#096957;--down:#ad4a1f}
+body{margin:0;background:#f4f6f8;color:var(--ink);font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:970px;margin:30px auto;padding:0 18px}
+nav,form,.legend,.value{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+nav,.value{justify-content:space-between}
+nav span{font:600 13px monospace;letter-spacing:.11em}
+h1{font-size:clamp(24px,4.3vw,36px);margin:15px 0 6px;line-height:1.25}
+h2{font-size:18px;margin:0 0 5px}
+p{margin:0 0 10px}
+p,small{color:var(--muted);font-size:14px}
+a{color:#115e78}
+form{margin:16px 0}
+label{display:flex;gap:8px;align-items:center}
+select{font:inherit;background:#fff;color:var(--ink);border:1px solid #9cabb9;border-radius:6px;padding:5px;cursor:pointer}
+:focus-visible{outline:3px solid #7d5ab1}
+article{background:white;border:1px solid var(--line);border-radius:12px;padding:18px 22px;margin:14px 0}
+table{border-collapse:collapse;width:100%;text-align:right;margin:10px 0}
+th,td{padding:7px;border-bottom:1px solid var(--line)}
+th{font-size:14px;font-weight:500;color:var(--muted)}
+th:first-child,td:first-child{text-align:left}
+.gain{color:var(--up)}.loss{color:var(--down)}
+#explain{padding:12px 15px;color:#233a51;background:#edf5fa;border-radius:6px;margin:10px 0 0}
+.key{display:grid;grid-template-columns:90px 1fr 94px;align-items:center;gap:8px;margin:6px 0}
+.key b{text-align:right}
+.axis,.track{display:flex;position:relative;justify-content:space-between}
+.axis{color:var(--muted);font-size:13px}
+.axis i{position:absolute;left:50%;transform:translateX(-50%);font-style:normal}
+.track{height:16px;background:#f1f3f7;border-radius:3px}
+.track:after{position:absolute;left:50%;height:100%;content:"";background:#334966;width:1px}
+.track span{position:absolute;top:2px;bottom:2px;background:var(--up);border-radius:2px}
+.track span.negative{background:var(--down)}
+.group{border-top:1px solid var(--line);margin:10px 0;padding-top:6px}
+.group strong{font-size:14px}
+.legend{gap:6px 18px}
+.legend b{font-size:14px}
+.value{margin:12px 0 5px}
+.value b{font-size:20px}
+.cover{display:flex;overflow:hidden;height:12px;border-radius:4px;background:#e4e7eb;margin-bottom:8px}
+.cover span{background:#406a9d}
+@media(max-width:610px){
+main{padding:0 9px;margin:14px auto}
+body,select{font-size:13px}
+p,small,th,td,.axis{font-size:12px}
+article{padding:12px}
+th,td{padding:7px 2px}
+.key{grid-template-columns:56px 1fr 77px;gap:4px}
+form{gap:6px}
+label{gap:5px}
+nav span{letter-spacing:.04em;font-size:11px}
+}
+</style>
+<main>
+<nav><span>CHRONON / 44　NEOFORGE 1.21.1</span><a href="README.md">实验报告 ↗</a></nav>
+<h1>少做测量，存档还能快多少？</h1>
+<p>同一组 20 个非空实体区块。每个窗口连续保存 12 刻。完整 Tick 含真实等待，排除主动限速。</p>
+<form>
+<label>保存<select id="sync"><option value="3">强制刷新</option><option value="0">不等刷新</option></select></label>
+<label>每刻改动<select id="change"><option value="0">0 个区块</option><option value="1" selected>1 个区块</option><option value="2">20 个区块</option></select></label>
+<label>复用方案<select id="arm"><option value="2">按时间戳写头</option><option value="1">始终写头</option></select></label>
+</form>
+<article>
+<h2>平均每刻用时</h2>
+<p>单位 ms。对照窗跑原路径。只测整刻时，比较窗也跑原路径，用来查看同一份代码在两个位置相差多少。</p>
+<table><thead><tr><th>观测方式</th><th>对照窗</th><th>比较窗</th><th>省时</th><th>更快</th></tr></thead><tbody id="rows"></tbody></table>
+<small>更快一列按进程计。轻量组保留完成计数和同步边界。JFR 组额外记录文件调用和 GC 暂停。</small>
+<p id="explain" aria-live="polite"></p>
+</article>
+<article>
+<h2>同一进程内的差值</h2>
+<div class="legend"><b class="loss">← 比较窗更慢</b><b class="gain">比较窗更快 →</b></div>
+<div id="bars"></div>
+<small>编号相同表示输入和窗口位置匹配，每种观测方式都在独立进程中运行。只测整刻与轻量组覆盖 0、3、4 号，JFR 组覆盖全部六种排列。</small>
+</article>
+<article>
+<h2>慢刻与文件调用</h2>
+<p>仅看 JFR 组。每格 72 刻，P99 等于样本最大值，超时按超过 50 ms 的刻数统计。</p>
+<table><thead><tr><th>路径</th><th>P50</th><th>P95</th><th>P99</th><th>超时</th></tr></thead><tbody id="tail"></tbody></table>
+<div id="slow"></div>
+<small>蓝色表示 JFR 区间内至少有一次文件写入、强制同步或 GC 暂停。并发区间只算一次。与主线程同时发生的后台工作不一定阻塞主线程。</small>
+</article>
+<a href="sensitivity.csv">配对差值</a> · <a href="events.csv">文件与 GC</a> · <a href="method.md">方法与复现</a>
+</main>
+<script>
+const data=__DATA__, $=id=>document.getElementById(id);
+const obs=['bare','light','jfr'], names=['只测整刻','轻量','轻量 + JFR'];
+const fmt=v=>v.toFixed(2), signed=v=>(v>0?'+':'')+fmt(v), mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
+function draw(){
+ const m=+$('sync').value+ +$('change').value,a=+$('arm').value;
+ const rows=data.rows.filter(r=>r.mode===m);
+ const pairs=data.pairs.filter(p=>p.mode===m&&p.arm===a);
+ const max=Math.max(1,Math.ceil(Math.max(...pairs.map(p=>Math.abs(p.mean_ms)))));
+ const axis='<div class="key"><span></span><div class="axis"><span>−'+max+'</span><i>0</i><span>+'+max+'</span></div><b>ms</b></div>';
+ let bars=axis,table='';
+ for(const [i,key] of obs.entries()){
+  const ps=pairs.filter(p=>p.observer===key);
+  const [x,y]=[0,a].map(v=>rows.find(r=>r.observer===key&&r.arm===v));
+  const d=x.mean_ms-y.mean_ms;
+  table+='<tr><td>'+names[i]+'</td><td>'+fmt(x.mean_ms)+'</td><td>'+fmt(y.mean_ms)+'</td><td class="'+(d>=0?'gain':'loss')+'">'+signed(d)+'</td><td>'+ps.filter(p=>p.mean_ms>0).length+'/'+ps.length+'</td></tr>';
+  bars+='<div class="group"><strong>'+names[i]+'</strong>';
+  for(const p of ps){
+   const v=p.mean_ms,w=50*Math.abs(v)/max;
+   bars+='<div class="key"><span>进程 '+p.fork+'</span><div class="track"><span class="'+(v<0?'negative':'')+'" style="width:'+w+'%;left:'+(v<0?50-w:50)+'%"></span></div><b>'+signed(v)+' ms</b></div>';
+  }
+  bars+='</div>';
+ }
+ $('rows').innerHTML=table;
+ $('bars').innerHTML=bars;
+ const matched=data.sensitivity.filter(r=>r.mode===m&&r.arm===a);
+ const avg=k=>signed(mean(matched.map(r=>r[k])));
+ $('explain').textContent='只比较三组相同输入，轻量组平均省时 '+avg('light_ms')+' ms，JFR 组 '+avg('jfr_ms')+' ms。只测整刻的两个原路径窗口也相差 '+avg('placebo_ms')+' ms。负数表示变慢。';
+ const titles=['原路径','始终写头','按时间戳写头'];
+ let tail='',slow='';
+ for(const v of [0,a]){
+  const s=rows.find(x=>x.observer==='jfr'&&x.arm===v);
+  tail+='<tr><td>'+titles[v]+'</td><td>'+fmt(s.p50_ms)+'</td><td>'+fmt(s.p95_ms)+'</td><td>'+fmt(s.p99_ms)+'</td><td>'+s.over50+'</td></tr>';
+  const e=data.worst.find(x=>x.mode===m&&x.arm===v);
+  slow+='<div class="value"><strong>'+titles[v]+' · 进程 '+e.fork+' 第 '+e.tick+' 刻</strong><b>'+fmt(e.wall_ms)+' ms</b></div><div class="cover"><span style="width:'+100*e.union_ms/e.span_ms+'%"></span></div><p>文件或 GC 覆盖 '+fmt(e.union_ms)+' ms，剩余 '+fmt(e.remaining_ms)+' ms。'+(m>=3?'实体刷新用时 '+fmt(e.wait1_ms)+' ms。':'')+'</p>';
+ }
+ $('tail').innerHTML=tail;
+ $('slow').innerHTML=slow;
+}
+for(const s of document.querySelectorAll('select'))s.addEventListener('change',draw);
+draw();
+</script>
+</html>

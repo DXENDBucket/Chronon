@@ -1,0 +1,249 @@
+{
+  "seed": {
+    "java": "java version \"21.0.9\" 2025-10-21 LTS\nJava(TM) SE Runtime Environment (build 21.0.9+7-LTS-338)\nJava HotSpot(TM) 64-Bit Server VM (build 21.0.9+7-LTS-338, mixed mode, sharing)\n",
+    "classes": {
+      "research/deadlines/Barrels.class": "5501360d214708565fa705c9ca62703325de20dc7fd9393944013e90b7db0388",
+      "research/deadlines/mixin/Prepare.class": "21354f11bc3f0760a48f4fcd630756941bb254d794b9b9f952f40bd0915524e6"
+    },
+    "properties": "level-type=minecraft\\:normal\nlevel-seed=1002026\ngenerate-structures=false\nserver-ip=127.0.0.1\nserver-port=0\nenable-status=false\nenable-query=false\nenable-rcon=false\nwhite-list=true\nview-distance=6\nsimulation-distance=6\nspawn-animals=false\nspawn-monsters=false\nspawn-npcs=false\ndifficulty=peaceful\nmax-tick-time=-1\n",
+    "world": {
+      "data/neoforge_data_attachments.dat": "95486bd4cbd73d4d98f343e42a5792ef5315214015acca508842844d73247562",
+      "data/raids.dat": "63c1cd92c7a999d96358a761dbb9329962fc2ee147b025db43d19ff33ccb8606",
+      "DIM-1/data/neoforge_data_attachments.dat": "95486bd4cbd73d4d98f343e42a5792ef5315214015acca508842844d73247562",
+      "DIM-1/data/raids.dat": "63c1cd92c7a999d96358a761dbb9329962fc2ee147b025db43d19ff33ccb8606",
+      "DIM1/data/neoforge_data_attachments.dat": "95486bd4cbd73d4d98f343e42a5792ef5315214015acca508842844d73247562",
+      "DIM1/data/raids_end.dat": "63c1cd92c7a999d96358a761dbb9329962fc2ee147b025db43d19ff33ccb8606",
+      "entities/r.-1.0.mca": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "entities/r.-2.2.mca": "9e7c7826ce387995e36727c76bbcd42c39f6dbc5c513f91e7b47165819be88d5",
+      "entities/r.0.0.mca": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "entities/r.1.1.mca": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "entities/r.3.-3.mca": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "entities/r.6.6.mca": "b3f6505e6768836faefafdbd61f091953a3b5132645d86b8771ff44dca66554d",
+      "level.dat": "9f7bb6655d63b1bd702724af8d66031ff9164f4085224d99d6909efd0f2e8679",
+      "level.dat_old": "4563db07bca6efef10aa5fbfd3278242ac5772d431138b8a215c9f939503f02d",
+      "poi/r.-1.0.mca": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "poi/r.0.0.mca": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "poi/r.6.6.mca": "cf9def4d3bc15e685fb096278d682d3b568075fbb76fbac84d71ea4e7adcefaa",
+      "region/r.-1.-1.mca": "5a7a61e0cb35c13de3042bc76ca744985eca9074a0f2ec0c8b3081764cd43216",
+      "region/r.-1.0.mca": "7c9f71397f5414c0e89853bfa618492169cd15ee1473e49ffe294a85def53749",
+      "region/r.-2.1.mca": "20aaf5e2be2b4a7b48cfffea97e7dc6ff805fd6bcbda9d5e262ebb8e6fed3601",
+      "region/r.-2.2.mca": "94c496ce349a32c3a6fd9a354273e3599a36cce30770737d68e4e45f4ac3b31b",
+      "region/r.-3.1.mca": "df222fede1b62be86dd4b99cae445fa6ba6aba6bd5f90879f1116e1d3dd9c9bf",
+      "region/r.-3.2.mca": "6b4bf1610d6b7106f780875e0534c30a76a053d339a37fbc14017a6f25c46287",
+      "region/r.0.-1.mca": "e3a426353b2170c6bd31d94165c82161f5cf2ea5fe5839439dfdab4a8cd10f42",
+      "region/r.0.0.mca": "ba128c98d16a9ed4ef7ed809168a39a576ea8f9b22ef5d2b6af54be43942ae0e",
+      "region/r.0.1.mca": "871ca746d7cbb4988bede02ff8bfe00b548f8b89963c55a6a0496f0ae995f1a2",
+      "region/r.1.0.mca": "be17e8a59ddde428a39092f93a3f7f5c8990644a49e50429ce311b36a773692e",
+      "region/r.1.1.mca": "8c01582dfb870d38fb524611d2c6423f4b74d500e97db7156150e607a3f6e008",
+      "region/r.2.-3.mca": "64e04a0e4b50803e3674c413dc4099044bd3f329d1591158abeaabd9ef22bfa8",
+      "region/r.2.-4.mca": "e1ec2c44cb4f96356f821e5d10c97111946e719665ed8f02f765c21d37f185d8",
+      "region/r.3.-3.mca": "f8958602995f30ad7084cb898e2e4d3d7733c14f0a25767685d5f892b452ece7",
+      "region/r.3.-4.mca": "fde5c14024758cbdfeb67c54c5cc8d93af554886df7a154e5a032ec07a0380f0",
+      "region/r.5.5.mca": "20075939822f378cef040147db82bebb6904ba9ab8592b42401372504fc16ce8",
+      "region/r.5.6.mca": "805962aef885c90b99b6c19a4ca060c9d8317dff12832af3f358c32b7fd60253",
+      "region/r.5.7.mca": "0f11a9d273745565f316b604c4f4e0c31c46aa39803752980b76689bca7c30fe",
+      "region/r.6.5.mca": "d52679454b574afa059b446548d9cd2d6497d8aad81db716f2df2f909005ec28",
+      "region/r.6.6.mca": "b63038b93b30a7dbb3a773f3f09ee2e83e7f368da6a112f7162e0554a419b92c",
+      "region/r.6.7.mca": "0619b7c5d43985a3697badd3ee67c6ed152bdcd8f224bfb5781c0c78d3d127aa",
+      "region/r.7.5.mca": "16bc14b2bea9753034f28503525bc297be48d9950385a043c0bc2c46ce1f1823",
+      "region/r.7.6.mca": "5a86eb93e4f132912d1f061e8015830614feaeed8b689a45c1028e4897ada398",
+      "region/r.7.7.mca": "cd9deaf5bdf3d2b2a8611e3a3719d46f3ddf11a13d28aa79b92ae3966cd7f447",
+      "serverconfig/readme.txt": "b1022ab932f8f0ea0cf78d9f312e95b85a4f96f59ca430e63f9a435e512d1186",
+      "session.lock": "51643361c79ecaef25a8de802de24f570ba25d9c2df1d22d94fade11b4f466cc"
+    },
+    "sources": {
+      "experiments/17/snapshot.zip": "90ae0b64a755c8846ee808210d477bcd167b31734b7a8b3e2fb4a2dbe9e4e9e5",
+      "experiments/19/Barrels.java": "776c03f182fc12a2417bb591f763e6158927ac08d3bdd9d56e303c056d1d920f",
+      "experiments/19/Prepare.java": "0e856c3ce512b64d3e5d22e7f79aae953174e544f71d0d73c08f25e77c00c7a3",
+      "tools/queue_world.py": "d3fda79917c1221473056a659a0c4716465aebce31391e983d0c6c00f4da908c"
+    }
+  },
+  "sources": {
+    "experiments/19/snapshot.zip": "f1c470a6d285537924c1e8563c62a21713b1c591c198eb1e95adee91fedfa083",
+    "experiments/43/Save15.java": "f8f8619ae13a8449dbb0f3b5f77d634293fad32187b7da4329f393340aaff6ac",
+    "experiments/43/Access43.java": "a8e21fe5dd3a17c3e2fbb9e1546e4a2b7322101e75c5a8c2cf54521e6776cf86",
+    "experiments/43/Cache43.java": "254f256f913c6c079120f9ff7164400572c5bd1b08c53848cf7bf84de8344a4f",
+    "experiments/43/Guard43.java": "b3a2c53d8c49bb5a8c4f3d279da6b7b43c0b3ff707931a92bad7b4cdae7a1764",
+    "experiments/43/Hooks43.java": "a6932b63efcca2002dfeef57f91bac384befaf3b602ef5fbc35ab722ec85f254",
+    "experiments/41/Trace41.java": "74a3e47b81fea78b8c6ea1cad62bbc4da7659109257be89207a3f18ed52a61bf",
+    "experiments/19/Barrels.java": "776c03f182fc12a2417bb591f763e6158927ac08d3bdd9d56e303c056d1d920f",
+    "experiments/18/Tick18.java": "e284bd4a2b07cd319643224aa2fc0a568b367e9d34a75592960990a463354236",
+    "experiments/19/Prepare.java": "0e856c3ce512b64d3e5d22e7f79aae953174e544f71d0d73c08f25e77c00c7a3",
+    "experiments/17/snapshot.zip": "90ae0b64a755c8846ee808210d477bcd167b31734b7a8b3e2fb4a2dbe9e4e9e5",
+    "tools/host43_runs.py": "f8eea764ee74dc7946947ee0ad5bd64317f171e4fa7386af6691a10bd38d85be",
+    "tools/factor_runs.py": "e7b27b1795667a5477722a00edc962b3c555e600cc6e4574f46bc78a64155d57",
+    "tools/queue_world.py": "d3fda79917c1221473056a659a0c4716465aebce31391e983d0c6c00f4da908c",
+    "tools/fixed_saves.py": "40a0c1dc11ec6a0b2a624288583f633650e98fce80c1c3fd966ff23785bb1343",
+    "tools/natural_saves.py": "3b5d1ff2ed559751bc9da75ea7d9bfe93743acf4aca4b64dfc11929d5daed51e",
+    "tools/terrain.py": "149510a071b64f4dc742ce6f1fac83db957f6ca0968d6e36b02c3da0e8147017",
+    "tools/deadlines.py": "f6cf8265b05867d65f10ccff21104c1c3c525650330d1877268982f561927f3a",
+    "tools/lab.py": "79c1734811a0f6aa64281a671e5ded08c4c177384b6b374c7005094939e5da65",
+    "experiments/13/results/manifest.json": "969b586e63aa1f2e76318c3333414308734e20ff3eb84588571cf65b3e88e9b5",
+    "experiments/44/Save15.java": "9598f8533c6c4344d6bdfd7873fc2df814f5a1912b53d06a7e6dc8002aeb77bf",
+    "experiments/43/Diagnostic43.java": "02e665cae2bfb25ec10e342ac5a2e59a219933b32a1d4791c8a2a840fc9951cb",
+    "tools/observer44_runs.py": "bdcf760c52087694703c331089cebc9022789ec5f7dd843f6112cc5a796d21a5"
+  },
+  "classes": {
+    "research/deadlines/Barrels.class": "5501360d214708565fa705c9ca62703325de20dc7fd9393944013e90b7db0388",
+    "research/deadlines/Cache43$Entry.class": "02b26e7e66cfd71fb309119498bd221c273ad7f2b85ed997ca7bb21bffc19ae1",
+    "research/deadlines/Cache43$Written.class": "739a860027eeb1d76c0f36e0b79a0931fddf5f11c43cc73a053d052b6a095449",
+    "research/deadlines/Cache43.class": "5fe27c463bc130ea3a5a31ea77149af04992fb9921a539fdfdb98d7431c37292",
+    "research/deadlines/Diagnostic43$Span.class": "36b221ca822f7b0b82a0b93146cc4b340ed180171f3cc7f18e5134b9f3e33869",
+    "research/deadlines/Diagnostic43.class": "add6c179f24a185ab44cc368b4858d80ca6784b3b7ed661badd5c7418c42ce76",
+    "research/deadlines/Guard43$Gate.class": "53acc62fc5ade27040cd8f37334834d108b13e0009a619bfb35b59e542aa6478",
+    "research/deadlines/Guard43$Worker.class": "35616284f2a1df7a892c4b13665dffab5309aa39f98551be30caa60a77aa75cc",
+    "research/deadlines/Guard43.class": "69863fb2e0c6ec24c43aba9f307a6a65b7d44cedfa61b775396266f6107e4ae9",
+    "research/deadlines/mixin/Access43.class": "4576252f9446d3b6c2e82a7f8c1e970d9e673435f0770a95a8d897ceb3093ad1",
+    "research/deadlines/mixin/Encode41.class": "6a55667ba65270695a5008006626c5adbde7b888471c77259dc881396a6e0ba0",
+    "research/deadlines/mixin/Entities41.class": "133f62e5f3f638d70e6dd3b9444de93cbbf61f51033e696ab2c8b4d9a96c93c3",
+    "research/deadlines/mixin/Files41.class": "e0b35659a2dccd6987b20a6dd583735adfb7e5bdab0a50c273cee5e2ae372163",
+    "research/deadlines/mixin/Invalidate43.class": "3fe1aae6a90c145f5e70ae6ecdc24546e249c3f3dd76e2ccdc73912d3198521f",
+    "research/deadlines/mixin/Route43.class": "f22e1076a609289069a890e02bf8df3263d4de1e27279b546c520dcea50b5c3d",
+    "research/deadlines/mixin/Submit41.class": "185c0c46c9fb611fdaf91551a952c1456652790bd5d930e8989e3da7ff76cf67",
+    "research/deadlines/mixin/Tick18.class": "2c7f8020649d90ef26d46b2e7d5f3bf7cb10eafa94aa3d27813ff65a82e1ec82",
+    "research/deadlines/Save15$Image.class": "2f84c50bc7f2394f15b6623fcbfecd18165f666a23d55c3b8c99a45177a39c58",
+    "research/deadlines/Save15$Tick.class": "62b33ddc2b76232db8e409b259eac010a47f7054ff531e2e323d8752a43a8f16",
+    "research/deadlines/Save15$Write.class": "888ee7f3dc2c6dae9de6a905b81ad42134c2c745cb5a22382d781e755e853f43",
+    "research/deadlines/Save15.class": "5437af3dba14427d8159962c36788c09d8db84c807bffe6d1123083062f8d9f4"
+  },
+  "control": {
+    "research/deadlines/Barrels.class": "5501360d214708565fa705c9ca62703325de20dc7fd9393944013e90b7db0388",
+    "research/deadlines/Cache43$Entry.class": "02b26e7e66cfd71fb309119498bd221c273ad7f2b85ed997ca7bb21bffc19ae1",
+    "research/deadlines/Cache43$Written.class": "739a860027eeb1d76c0f36e0b79a0931fddf5f11c43cc73a053d052b6a095449",
+    "research/deadlines/Cache43.class": "5fe27c463bc130ea3a5a31ea77149af04992fb9921a539fdfdb98d7431c37292",
+    "research/deadlines/Diagnostic43$Span.class": "36b221ca822f7b0b82a0b93146cc4b340ed180171f3cc7f18e5134b9f3e33869",
+    "research/deadlines/Diagnostic43.class": "add6c179f24a185ab44cc368b4858d80ca6784b3b7ed661badd5c7418c42ce76",
+    "research/deadlines/Guard43$Gate.class": "53acc62fc5ade27040cd8f37334834d108b13e0009a619bfb35b59e542aa6478",
+    "research/deadlines/Guard43$Worker.class": "35616284f2a1df7a892c4b13665dffab5309aa39f98551be30caa60a77aa75cc",
+    "research/deadlines/Guard43.class": "69863fb2e0c6ec24c43aba9f307a6a65b7d44cedfa61b775396266f6107e4ae9",
+    "research/deadlines/mixin/Access43.class": "4576252f9446d3b6c2e82a7f8c1e970d9e673435f0770a95a8d897ceb3093ad1",
+    "research/deadlines/mixin/Encode41.class": "6a55667ba65270695a5008006626c5adbde7b888471c77259dc881396a6e0ba0",
+    "research/deadlines/mixin/Entities41.class": "133f62e5f3f638d70e6dd3b9444de93cbbf61f51033e696ab2c8b4d9a96c93c3",
+    "research/deadlines/mixin/Files41.class": "e0b35659a2dccd6987b20a6dd583735adfb7e5bdab0a50c273cee5e2ae372163",
+    "research/deadlines/mixin/Invalidate43.class": "3fe1aae6a90c145f5e70ae6ecdc24546e249c3f3dd76e2ccdc73912d3198521f",
+    "research/deadlines/mixin/Route43.class": "f22e1076a609289069a890e02bf8df3263d4de1e27279b546c520dcea50b5c3d",
+    "research/deadlines/mixin/Submit41.class": "185c0c46c9fb611fdaf91551a952c1456652790bd5d930e8989e3da7ff76cf67",
+    "research/deadlines/mixin/Tick18.class": "2c7f8020649d90ef26d46b2e7d5f3bf7cb10eafa94aa3d27813ff65a82e1ec82",
+    "research/deadlines/Save15$Image.class": "2f84c50bc7f2394f15b6623fcbfecd18165f666a23d55c3b8c99a45177a39c58",
+    "research/deadlines/Save15$Tick.class": "62b33ddc2b76232db8e409b259eac010a47f7054ff531e2e323d8752a43a8f16",
+    "research/deadlines/Save15$Write.class": "888ee7f3dc2c6dae9de6a905b81ad42134c2c745cb5a22382d781e755e853f43",
+    "research/deadlines/Save15.class": "5437af3dba14427d8159962c36788c09d8db84c807bffe6d1123083062f8d9f4"
+  },
+  "flags": [
+    "-Xms512m",
+    "-Xmx1536m",
+    "-XX:+UseG1GC",
+    "-Dfile.encoding=UTF-8"
+  ],
+  "logical": 16,
+  "base": "9c958d1b49980ca9cd140e5af20beff27d6ec1a2",
+  "orders": [
+    "012",
+    "021",
+    "102",
+    "120",
+    "201",
+    "210"
+  ],
+  "plan": [
+    [
+      0,
+      "bare"
+    ],
+    [
+      0,
+      "light"
+    ],
+    [
+      0,
+      "jfr"
+    ],
+    [
+      1,
+      "jfr"
+    ],
+    [
+      3,
+      "light"
+    ],
+    [
+      3,
+      "jfr"
+    ],
+    [
+      3,
+      "bare"
+    ],
+    [
+      2,
+      "jfr"
+    ],
+    [
+      4,
+      "jfr"
+    ],
+    [
+      4,
+      "bare"
+    ],
+    [
+      4,
+      "light"
+    ],
+    [
+      5,
+      "jfr"
+    ]
+  ],
+  "checked": {
+    "bare-0": "538",
+    "light-0": "538",
+    "jfr-0": "538",
+    "jfr-1": "538",
+    "light-3": "538",
+    "jfr-3": "538",
+    "bare-3": "538",
+    "jfr-2": "538",
+    "jfr-4": "538",
+    "bare-4": "538",
+    "light-4": "538",
+    "jfr-5": "538"
+  },
+  "hardware": [
+    "Intel(R) Core(TM) Ultra 7 255H",
+    "16193752",
+    "10.0.26300.0"
+  ],
+  "files": {
+    "bare-0/images.gz": "8083f37d82c3de08e4c6fdf7bea0630817006f3ea86764f70e70023e5672f08b",
+    "bare-0/ticks.csv": "06a8968d04e0a57c6eb395ba391accb4c5a9405f0e1afc8205b2794e778a0075",
+    "bare-3/images.gz": "7501cb899205a93246b40070734d547f1304baae47db99b9b1737824bda6c1b1",
+    "bare-3/ticks.csv": "4cc41865a7d6e8cea74a77a3b9ee7a1b5f820500f170f04f690b06735aca8440",
+    "bare-4/images.gz": "1747f4e39b8580533d57606765270aeadc520ffa48e874bfabdb76d36574bf58",
+    "bare-4/ticks.csv": "3796c2c78125adff048ec0f033f937d3e6b5cf38daaefa6b831af042f1e3e0e3",
+    "jfr-0/events.csv": "11477c16e750d400690283bf3793b7dbb4ff5366fbf1552e95a0763c059f642d",
+    "jfr-0/images.gz": "c727237e0fe4e28c1bf642b40bad4d0cc455d0a7f32e59e477ed75e46b4e32a3",
+    "jfr-0/ticks.csv": "1686111305fc08a5874c53ce6c2fcd58f83b3abd61a4f2fe0aae82b62faada1b",
+    "jfr-1/events.csv": "1683572443312a6e0dcdc9eacdc7c35122a67e29ab7fdea7383481e5e1d95505",
+    "jfr-1/images.gz": "cf5818efb44c689f3c99722a8108c0068013d3d575b8ffc9893e340093bf6254",
+    "jfr-1/ticks.csv": "d62f733404a07f17753a773dd156ea6cec2de9dc58263de877e6259e945ecaa2",
+    "jfr-2/events.csv": "4e164feb33c5642cf3a412faa94878186fb7073b6ead3da760017bfecc9dac35",
+    "jfr-2/images.gz": "7626a6a9ae3d4a912698579d842e0ad83bc18b21ac0c9589178bf7b8b425b606",
+    "jfr-2/ticks.csv": "182a49d444472512b9de7764135e2a9b5285849493f3277ded989135ce3cb1f4",
+    "jfr-3/events.csv": "59c8875b93f1bef56d93c32a192928adacb8ef4aff6c52facd9e9c5546bd614a",
+    "jfr-3/images.gz": "86e4f444441b27a886783b9854c8e08ec817a7b5cd689472ee835197b399e5c8",
+    "jfr-3/ticks.csv": "137a344c7760a5b03098346b08aa01ca427510d5caf0ca2a6099c8cedf784f28",
+    "jfr-4/events.csv": "582f931e869cd724217072407b3a2c49737b4ea2d6a5f8143ab4edb41c2f86ef",
+    "jfr-4/images.gz": "e8e19657962580e7474afedf93912c9396a199b40928b2dbf07d35582506f6f9",
+    "jfr-4/ticks.csv": "e90c3264297f7ddced96af0585f24f53c672a6b986ff3a53058c5fd31dc26041",
+    "jfr-5/events.csv": "ffe4c7c2d1cde071af5b82ece0538c3e049615294dcc6ff6900af2230d179d8a",
+    "jfr-5/images.gz": "e7583d5d24d1fab010aee9bdfcd832321000c217de49a7336898aed60423bbd3",
+    "jfr-5/ticks.csv": "c5ffbb99df840c2325eccb37d51087dbf3c030a377ec579764e9c405c6157efb",
+    "light-0/images.gz": "4c1798fa60473202ad29d5e349b356a5a2242460a49c0579c036d36d5062dce9",
+    "light-0/ticks.csv": "ad7db952125ff5a64586f8bb5ae4a76e1f008fffbcbff801dbd048a634e1ed55",
+    "light-3/images.gz": "1cfb1e2f818e9ac57a156e78a021c3d9b88d34656c6469eef462744017f092c9",
+    "light-3/ticks.csv": "ff2b3cc34d7b3a3e2980530795d379b1478fa4b659803e89cb12abbfff6aaad7",
+    "light-4/images.gz": "e0f2e583db2925d29ec24c77beec02cd41313825e740888ef3658b5f9b65883a",
+    "light-4/ticks.csv": "b849d29c88bf88e24acbc175f372dfc90b5a8c0b9666cd3dad28bb57502d3dbd"
+  }
+}
