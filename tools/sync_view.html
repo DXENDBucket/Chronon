@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chronon 32 · 一份 level.dat 要写几次？</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f3;color:#173535;font:15px/1.55 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1070px;margin:auto;padding:32px 24px}header,.line,.tools,.legend{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+h1,h2,p{margin:0}h1{font-size:clamp(25px,4vw,36px);letter-spacing:-.04em}h2{font-size:18px}
+p,small{font-size:14px;color:#496765}a{color:#095d55}.tag{color:#086559;font-weight:700;font-size:12px;letter-spacing:.13em}
+section{background:white;border-radius:12px;border:1px solid #d9e1db;margin:16px 0;padding:20px}
+select,button{font:inherit;color:inherit;border:1px solid #bfceca;background:white;border-radius:6px;padding:6px 10px;cursor:pointer}
+button:hover,select:hover{border-color:#087461}button:focus-visible,select:focus-visible{outline:3px solid #af561b;outline-offset:2px}
+.tools{gap:7px}.legend{justify-content:flex-start;gap:6px 18px;margin:12px 0;font-size:13px}
+.legend i{display:inline-block;width:12px;height:12px;margin-right:5px;vertical-align:-1px;border-radius:2px}
+.cost{display:grid;grid-template-columns:130px 1fr repeat(5,68px);align-items:center;text-align:right;gap:6px;margin-top:9px}
+.cost span:first-child{text-align:left}.cost.top{font-size:13px;color:#486563}
+.track{display:flex;background:#f2f4f2;height:18px;border-radius:4px;overflow:hidden}
+.track i{display:block}.create{background:#4b6584}.open{background:#7799b0}.first{background:#077765}.second{background:#e3a653}.close{background:#8c808b}.rest{background:#c2d7d2}
+#grid{margin-top:12px;display:grid;grid-template-columns:22px repeat(64,minmax(0,1fr));gap:3px;align-items:center;text-align:center;font-size:12px}
+#grid button{height:23px;padding:0;border:none;border-radius:2px}
+#grid button[aria-pressed=true],#grid button:hover{outline:2px solid #152e3c;outline-offset:1px}
+.c0{background:#c2e2db}.c1{background:#65b5a4}.c2{background:#e9ad53}.c3{background:#bd4a38}
+#note{margin-top:14px}#detail{margin-top:12px}
+.one{border-top:1px solid #dde5de;padding:9px 0}.one small{display:block;margin-top:4px;font-size:13px}
+.one .line{display:grid;grid-template-columns:175px 1fr 100px;gap:8px}.one strong{text-align:right}
+@media(max-width:760px){
+main{padding:16px 10px}section{padding:12px}.cost{grid-template-columns:1fr repeat(5,12%);gap:3px;font-size:12px}
+.cost .track{grid-row:2;grid-column:1/7;height:11px}.cost.top .track{display:none}
+#grid{grid-template-columns:17px repeat(32,minmax(0,1fr));gap:3px}
+#grid button{height:17px}.line,header{gap:6px}.one .line{grid-template-columns:1fr auto}
+.one .track{grid-row:2;grid-column:1/3;height:11px}
+.legend{font-size:12px;gap:5px 10px}p,small,select,button{font-size:13px}button,select{padding:6px}
+}
+@media(max-width:420px){.cost,.cost.top{font-size:10px}.cost{grid-template-columns:1fr repeat(5,12.5%)}}
+</style>
+<main>
+<header><div><div class="tag">CHRONON　/　32　·　独立文件实验</div>
+<h1>一份 level.dat 要写几次？</h1>
+<p>相同的 1,644 字节，保留 SYNC。计时从创建临时文件到关闭返回。</p></div>
+<div class="tools"><select id="suite" aria-label="实验"><option value="gzip">现场 GZIP</option><option value="fixed">预压缩字节</option><option value="cuts">移动分割点</option></select>
+<select id="rate" aria-label="节奏"><option value="1">每 50 ms 一次</option><option value="0">连续写入</option></select></div></header>
+<section>
+<div class="line"><h2>每条路径 512 次</h2><small>时间为 ms，慢首笔计 ≥10 ms 的次数</small></div>
+<div class="legend"><span><i class="create"></i>创建</span><span><i class="open"></i>打开</span><span><i class="rest"></i>其余含压缩</span><span><i class="first"></i>首笔</span><span><i class="second"></i>次笔</span><span><i class="close"></i>关闭</span></div>
+<div class="cost top"><span>分笔字节</span><div class="track"></div><span>均值</span><span>P50</span><span>P95</span><span>P99</span><span>慢首笔</span></div>
+<div id="scores"></div><p id="note"></p>
+</section>
+<section>
+<div class="line"><h2>八个进程的时间顺序</h2><button id="peak">定位最慢样本</button></div>
+<p>每格对应一组四次相邻试验，颜色按所选路径中最长的整段耗时。点击查看分段。</p>
+<div id="grid"></div>
+<div class="legend"><span><i class="c0"></i>低于 5 ms</span><span><i class="c1"></i>5 至不足 10 ms</span><span><i class="c2"></i>10 至 50 ms</span><span><i class="c3"></i>超过 50 ms</span></div>
+</section>
+<section aria-live="polite">
+<div class="line"><h2 id="heading"></h2><div class="tools"><button id="prev">上一组</button><button id="next">下一组</button></div></div>
+<div id="detail"></div>
+<p>按实际顺序显示，序号从 0 起。每 50 ms 调度时，迟启计计划时刻到实际开始的时间，整段不含这段等待。每组的时间条共用刻度。</p>
+</section>
+<p>本页只测本地文件，未包含区块写入、替换正式存档或服务端模拟。<a href="README.md">报告</a> · <a href="method.md">方法</a> · <a href="trials.csv">逐次数据</a></p>
+</main>
+<script>
+const cols=__COLS__, data=__ROWS__.map(values=>Object.fromEntries(cols.map((k,i)=>[k,values[i]])));
+const $=id=>document.getElementById(id), ms=x=>(x/1e6).toFixed(2);
+const stages=['create','open','before','first','between','second','after','close'];
+const labels=['创建','打开','写前','首笔','笔间','次笔','写后','关闭'];
+const mobile=matchMedia('(max-width:760px)');
+let groups,peak,selected,names;
+function bar(row,limit){
+  return '<div class="track">'+stages.map((k,i)=>{
+    const color=[2,4,6].includes(i)?'rest':k;
+    return '<i class="'+color+'" title="'+labels[i]+' '+ms(row[k])+' ms" style="width:'+100*row[k]/limit+'%"></i>';
+  }).join('')+'</div>';
+}
+function show(n){
+  selected=n;
+  const items=groups[n], limit=Math.max(...items.map(t=>t.wall));
+  const active=$('grid').querySelector('[aria-pressed=true]');
+  if(active)active.setAttribute('aria-pressed','false');
+  $('g'+n).setAttribute('aria-pressed','true');
+  $('prev').disabled=n===0;
+  $('next').disabled=n===groups.length-1;
+  $('heading').textContent='进程 '+items[0].fork+' · 第 '+(n%64+1)+' 组';
+  $('detail').innerHTML=items.map(t=>{
+    const timing=t.lag===null?'':'　迟启 '+ms(t.lag)+' ms　到点时前序未完成 '+t.prior+' 笔'+(t.late?'　<b>错过期限</b>':'');
+    return '<div class="one"><div class="line"><span>#'+t.index+'　'+names[t.mode]+' B</span>'+
+      bar(t,limit)+'<strong>'+ms(t.wall)+' ms</strong></div><small>'+
+      stages.map((k,i)=>labels[i]+' '+ms(t[k])).join('　')+'</small><small>线程分配 '+t.alloc+' B'+timing+'</small></div>';
+  }).join('');
+}
+function render(keep=false){
+  const suite=$('suite').value, cuts=suite==='cuts', gzip=suite==='gzip';
+  names=cuts?['10 + 1634','822 + 822','1634 + 10','1644']:['10 + 1634','1644','10 + 1634','1644'];
+  const visible=data.filter(t=>t.cadence===+$('rate').value && (cuts?t.suite==='cuts':
+    t.suite==='runs' && (t.mode>=2)===gzip));
+  const modes=cuts?[0,1,2,3]:gzip?[2,3]:[0,1];
+  const stats=modes.map(mode=>{
+    const a=visible.filter(t=>t.mode===mode).sort((x,y)=>x.wall-y.wall);
+    const mean=k=>a.reduce((sum,t)=>sum+t[k],0)/a.length;
+    const quantile=q=>a[Math.ceil(q*a.length)-1].wall;
+    const costs=Object.fromEntries(stages.map(k=>[k,mean(k)]));
+    return {mode,costs,wall:mean('wall'),tail:[50,95,99].map(q=>quantile(q/100)),slow:a.filter(t=>t.first>=1e7).length};
+  });
+  const limit=Math.max(...stats.map(x=>x.wall));
+  $('scores').innerHTML=stats.map(a=>'<div class="cost"><span>'+names[a.mode]+'</span>'+bar(a.costs,limit)+
+    [a.wall,...a.tail].map(x=>'<span>'+ms(x)+'</span>').join('')+'<span>'+a.slow+'</span></div>').join('');
+  const diff=stats[0].wall-stats.at(-1).wall;
+  $('note').textContent='相对 10 + 1634，一笔写完整段平均'+(diff>0?'节省 ':'多用 ')+ms(Math.abs(diff))+' ms。'+
+    (cuts?'保持两笔并对半写，平均'+(stats[0].wall>stats[1].wall?'节省 ':'多用 ')+ms(Math.abs(stats[0].wall-stats[1].wall))+' ms。':
+     gzip?'包含压缩与缓冲，不含 NBT 序列化。':'使用快照里已经压缩好的字节。')+
+    '　整段超过 50 ms 共 '+visible.filter(t=>t.wall>5e7).length+' 次'+
+    (+$('rate').value?'，错过计划期限共 '+visible.filter(t=>t.late).length+' 次。':'。');
+  groups=Array.from({length:512},()=>[]);
+  for(const t of visible)groups[64*t.fork+Math.floor(t.index/4)].push(t);
+  const maxima=groups.map(g=>Math.max(...g.map(t=>t.wall)));
+  peak=maxima.indexOf(Math.max(...maxima));
+  const columns=mobile.matches?32:64;
+  $('grid').innerHTML=maxima.map((x,i)=>{
+    const f=Math.floor(i/64), title='进程 '+f+' 第 '+(i%64+1)+' 组，最长 '+ms(x)+' ms';
+    return (i%columns===0?'<span>'+f+'</span>':'')+'<button id="g'+i+'" class="c'+(x>5e7?3:x>=1e7?2:x>=5e6?1:0)+
+      '" title="'+title+'" aria-label="'+title+'" aria-pressed="false"></button>';
+  }).join('');
+  groups.forEach((g,i)=>$('g'+i).onclick=()=>show(i));
+  show(keep?selected:peak);
+}
+$('suite').onchange=$('rate').onchange=()=>render();
+$('prev').onclick=()=>show(selected-1);
+$('next').onclick=()=>show(selected+1);
+$('peak').onclick=()=>show(peak);
+mobile.addEventListener('change',()=>render(true));
+render();
+</script>
+</html>

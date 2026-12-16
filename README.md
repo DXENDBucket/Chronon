@@ -10,6 +10,8 @@
 
 **给模组作者**　[Chronon 0.1.0-alpha.5 库](dist/chronon-neoforge-1.21.1-0.1.0-alpha.5.jar) · [压机迁移与调度 API](docs/scheduler.md) · [批量查询接入](docs/library.md)
 
+[实验 32　level.dat 的两次同步写入值得合并吗](experiments/32/README.md) · [逐次交互图](experiments/32/sync.html) · [分割点与计时](experiments/32/method.md) · [配对差值](experiments/32/effects.csv)
+
 [实验 31　元数据慢写与区域写入](experiments/31/README.md) · [跨轮逐刻图](experiments/31/entry.html) · [连续停顿上界](experiments/31/method.md) · [整刻预算](experiments/31/budgets.csv)
 
 [实验 30　单线程预压缩能赶上下一批保存吗](experiments/30/README.md) · [逐批交接图](experiments/30/lanes.html) · [顺序写入下界](experiments/30/method.md) · [配对差值](experiments/30/effects.csv)
