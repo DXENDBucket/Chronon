@@ -13,17 +13,23 @@ python -S -X utf8 tools/assist.py
 # 离线跑通手写样例和本地核验
 python -S -X utf8 tools/assist.py --demo
 
-# 真实调用，弹出本机掩码输入框，只在当次进程使用密钥
-python -S -X utf8 tools/assist.py all --send --dialog
+# Windows 可选的一次性设置，掩码窗口中确认加密保存
+python -S -X utf8 tools/assist.py key-save
+python -S -X utf8 tools/assist.py key-status
+
+# 真实调用，默认 Sol 读表和选题，Astra 构造反例
+python -S -X utf8 tools/assist.py all --send
 
 # 只查当前项目可见的模型 ID，不发起推理
-python -S -X utf8 tools/assist.py models --send --dialog
+python -S -X utf8 tools/assist.py models --send
 
 # 两个模型分别读同一份数据，不提供对方答卷
-python -S -X utf8 tools/assist.py review --profile pair --send --dialog
+python -S -X utf8 tools/assist.py review --profile pair --send --catalog
 ```
 
-只有 `--send` 允许联网。加 `--dialog` 时使用 Tk 窗口，取消或 4 分钟超时就停止。不加时，优先读取当前环境的 `OPENAI_API_KEY`，没有就尝试在交互终端隐藏输入。不要在命令行参数、仓库或聊天中粘贴密钥。已公开的密钥应[撤销并更换](https://help.openai.com/en/articles/5112595-best-practices-for-api-key-safety)。
+只有 `--send` 允许联网。默认按当前环境的 `OPENAI_API_KEY`、本机加密副本、交互终端隐藏输入的顺序取值。显式加 `--dialog` 会跳过前两项，使用一次性 Tk 窗口，取消或 4 分钟超时就停止。不要在命令行参数、仓库或聊天中粘贴密钥。已公开的密钥应[撤销并更换](https://help.openai.com/en/articles/5112595-best-practices-for-api-key-safety)。
+
+Windows 上 `key-save` 在点“加密保存”后使用[当前用户的 DPAPI](https://learn.microsoft.com/en-us/windows/win32/api/dpapi/nf-dpapi-cryptprotectdata) 写入 `%LOCALAPPDATA%\Chronon\openai.dpapi`，再次运行会更换密钥。当前用户运行的其他程序也能解密。仅在可信用户和代码环境中启用，各工作副本共享该密钥。`key-status` 只检查文件是否存在及环境变量优先级，不解密。用 `python -S -X utf8 tools/assist.py key-delete` 删除本机副本，平台密钥及环境变量仍需单独处理。这三个命令都不联网。
 
 模型清单取自 [GET /v1/models](https://developers.openai.com/api/reference/resources/models/methods/list)，只在本机存储时间、模型 ID 与可用的停用日期。清单中可见不保证每种接口都能调用，也无法确认额度抵扣。模型查询不发送研究材料。
 
@@ -62,7 +68,7 @@ python -S -X utf8 tools/assist.py challenge --check examples/assist/challenge.js
 - 反例中一条只有 128 S、256 D。另两条依次复现 periodic 和 block，成本比分别为 1.12045344 和 1.00858610，均低于已知界。随后加入逐条校验和归档比对，使用首次答卷离线回验。
 - 跨领域选题提出交通与仓储仿真的密度突变、制造产线的热点迁移。尚未核查文献或实测。
 
-之后调整了盲审配对和反例数量提示，尚未重复付费测量。手写[盲审](../examples/assist/review.json)、[反例](../examples/assist/challenge.json)和[选题](../examples/assist/scout.json)用于离线检查，与上述真实答卷分开。
+之后调整了盲审配对和反例数量提示。2026-12-17 用新提示对 sync-1 运行一次 `review --profile pair --send --catalog`，清单中含两个 ID，Sol 和 Astra 分别独立交回答卷，三组胜数都与本地复算的 1/3、3/3、5/6 一致。按下表合计估算 0.072455 美元。提示、模型和推理配置都变过，无法单独归因。手写[盲审](../examples/assist/review.json)、[反例](../examples/assist/challenge.json)和[选题](../examples/assist/scout.json)用于离线检查，与真实答卷分开。
 
 ## 结果、预算与局限
 
@@ -76,17 +82,17 @@ python -S -X utf8 tools/assist.py challenge --check examples/assist/challenge.js
 | checks.json | 本地复核结果 |
 | report.txt | 分开呈现建议与核验的纯文本摘要 |
 
-使用[Responses API](https://developers.openai.com/api/docs/quickstart) 和[结构化输出](https://developers.openai.com/api/docs/guides/structured-outputs)。使用标准处理，`store=false`，不发送历史消息。不自动重试。HTTP 错误、超时、拒答、输出截断会停止后续调用。已解析但不符合任务约束的答卷单独标记失败，不影响其他角色的本地验算。
+使用[Responses API](https://developers.openai.com/api/docs/quickstart) 和[结构化输出](https://developers.openai.com/api/docs/guides/structured-outputs)。标准处理，`store=false`，不发送历史消息。加 `--catalog` 会先查一次清单，仅打印所选模型的可见性。推理请求遇到 403 或 404，跳过同批中该模型的其余任务，继续其他已选模型，最终以失败退出。其余 HTTP 错误、超时、拒答和截断会停止后续调用。不自动重试或降级。已解析但不符合任务约束的答卷单独标记失败，不影响其他角色的本地验算。
 
-每次最多 24,000 字节请求体。估算忽略缓存折扣，调整模型和计价规则时复核[价目表](https://developers.openai.com/api/docs/pricing)。
+每次最多 24,000 字节请求体。使用 `auto` 时 review 和 scout 选 Sol，challenge 选 Astra。也可手选下表配置。估算忽略缓存折扣，Sol、Astra 的标准输入价分别为每百万 token 2 和 8 美元，本地保守地按全部输入计[默认 30 分钟缓存写入价](https://developers.openai.com/api/docs/guides/prompt-caching)。两者只核算 32,000 以内的输入 token，保留单次预留余量。调整时复核[价目表](https://developers.openai.com/api/docs/pricing)。
 
 | --profile | 快照与推理强度 | 输出 token 上限 | 每百万输入和输出 token 的美元估价 |
 |---|---|---:|---:|
-| mini，默认 | [GPT-5.4 mini](https://developers.openai.com/api/docs/models/gpt-5.4-mini) 2026-03-17，none | 8,192 | 0.75 / 4.50 |
+| sol | [GPT-6.2 Sol](https://developers.openai.com/api/docs/models/gpt-6.2-sol)，medium | 16,384 | 2.50 / 10.00 |
+| astra | [GPT-6.3 Astra](https://developers.openai.com/api/docs/models/gpt-6.3-astra)，medium | 16,384 | 10.00 / 40.00 |
+| pair | Sol 和 Astra 独立接收相同材料 | 分别限制 | 分别计费 |
+| mini | [GPT-5.4 mini](https://developers.openai.com/api/docs/models/gpt-5.4-mini) 2026-03-17，none | 8,192 | 0.75 / 4.50 |
 | full | [GPT-5.4](https://developers.openai.com/api/docs/models/gpt-5.4) 2026-03-05，medium | 16,384 | 2.50 / 15.00 |
-| pair | 前两项各一份，独立发送和存档 | 分别限制 | 分别计费 |
-
-首次联调只验证了 mini 的真实请求。full 与 pair 已通过模拟接口测试。对照时模型与推理强度同时变化，结果无法单独归因给其中一个变量。
 
 `.local/assist/budget.sqlite` 按 UTC 自然月累计本地估算。默认月预算 180 美元，单次命令可用 `--monthly-usd 20` 等参数选择 1–200 美元。每次推理前先在事务中预留 1 美元，收到匹配模型、处理层级和有效用量后改记估算值。失败且无可靠用量时保留预留金额。不同工作副本不会共享这个账本。
 

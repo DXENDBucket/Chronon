@@ -2,6 +2,7 @@ import contextlib
 from fractions import Fraction
 import io
 import json
+import os
 from pathlib import Path
 import sqlite3
 import tempfile
@@ -10,6 +11,7 @@ from unittest.mock import patch
 
 import adversary
 import assist as client
+import assist_key
 import assistant_tasks as tasks
 
 
@@ -18,7 +20,7 @@ def example(role):
 
 
 def reply(answer):
-    return dict(status="completed", model=client.MODEL, service_tier="default",
+    return dict(status="completed", model=client.ASTRA, service_tier="default",
                 usage=dict(input_tokens=200, output_tokens=100),
                 output=[dict(type="reasoning"),
                         dict(type="message", role="assistant",
@@ -129,6 +131,8 @@ class ClientTests(unittest.TestCase):
             self.run_args("review", "--check", str(tasks.ROOT/"examples/assist/review.json"))
         self.http.assert_not_called()
         self.assertEqual(len(list(self.home.glob("preview-*/*/request.json"))), 3)
+        requests = {p.parent.name: client.read_answer(p)["model"] for p in self.home.glob("preview-*/*/request.json")}
+        self.assertEqual(requests, dict(review=client.SOL, challenge=client.ASTRA, scout=client.SOL))
         self.assertEqual(len(list(self.home.glob("example-*/*/checks.json"))), 3)
         reports = list(self.home.glob("example-*/*/report.txt"))
         self.assertEqual(len(reports), 3)
@@ -167,7 +171,7 @@ class ClientTests(unittest.TestCase):
         response.read.return_value = client.encode(reply(example("challenge")))
         with patch.object(client, "prompt_window", return_value=self.key):
             self.run_args("challenge", "--send", "--dialog")
-        self.http.assert_called_once_with("api.openai.com", timeout=90)
+        self.http.assert_called_once_with("api.openai.com", timeout=180)
         method, url, data, headers = request.request.call_args.args
         self.assertEqual((method, url), ("POST", "/v1/responses"))
         self.assertEqual(headers["Authorization"], "Bearer " + self.key)
@@ -175,22 +179,22 @@ class ClientTests(unittest.TestCase):
         self.assertNotIn(self.key.encode(), b"".join(p.read_bytes() for p in self.home.rglob("*") if p.is_file()))
         self.assertTrue(list(self.home.glob("api-*/challenge/checks.json")))
         with contextlib.closing(sqlite3.connect(self.home/"budget.sqlite")) as db:
-            self.assertEqual(db.execute("select micro_usd from calls").fetchall(), [(600,)])
+            self.assertEqual(db.execute("select micro_usd from calls").fetchall(), [(6000,)])
 
     def test_independent_pair(self):
         response = self.http.return_value.getresponse.return_value
         response.status = 200
         response.read.side_effect = [client.encode(dict(reply(example("scout")), model=model))
-                                     for model in (client.MODEL, client.FULL)]
+                                     for model in (client.SOL, client.ASTRA + "-2026-12-01")]
         with patch.object(client, "prompt_window", return_value=self.key):
             self.run_args("scout", "--profile", "pair", "--send", "--dialog")
         packets = [json.loads(c.args[2]) for c in self.http.return_value.request.call_args_list]
-        self.assertEqual([p["model"] for p in packets], [client.MODEL, client.FULL])
+        self.assertEqual([p["model"] for p in packets], [client.SOL, client.ASTRA])
         self.assertEqual(packets[0]["input"], packets[1]["input"])
         self.assertTrue(all("previous_response_id" not in p for p in packets))
         self.assertEqual(len(list(self.home.glob("api-*/scout-*/report.txt"))), 2)
         with contextlib.closing(sqlite3.connect(self.home/"budget.sqlite")) as db:
-            self.assertEqual(db.execute("select sum(micro_usd) from calls").fetchone()[0], 2600)
+            self.assertEqual(db.execute("select sum(micro_usd) from calls").fetchone()[0], 7500)
         self.assertLess(client.price(dict(input_tokens=272000, output_tokens=16384), client.FULL), client.RESERVE)
         with self.assertRaises(ValueError):
             client.price(dict(input_tokens=272001, output_tokens=1), client.FULL)
@@ -214,6 +218,49 @@ class ClientTests(unittest.TestCase):
             client.extract(data)
         with self.assertRaisesRegex(ValueError, "输出达到上限"):
             client.extract(dict(status="incomplete", incomplete_details={"reason":"max_output_tokens"}))
-        self.assertLess(client.price(dict(input_tokens=400_000, output_tokens=client.MAX_OUTPUT)), client.RESERVE)
+        for model, (_, i, o, _, _) in client.RATES.items():
+            self.assertLess(client.price(dict(input_tokens=i, output_tokens=o), model), client.RESERVE)
+            with self.assertRaises(ValueError):
+                client.price(dict(input_tokens=i+1, output_tokens=0), model)
         with self.assertRaises(ValueError):
-            client.price({})
+            client.price({}, client.MINI)
+
+    def test_catalog_and_partial_access(self):
+        with patch.object(client, "key_for_session", return_value=self.key) as lookup, patch.object(
+                client, "api", side_effect=[dict(object="list", data=[dict(id=client.ASTRA)]),
+                                             client.ModelUnavailable("HTTP 403"), reply(example("review"))]) as api:
+            with self.assertRaisesRegex(ValueError, "review-sol.*403"):
+                self.run_args("review", "--send", "--catalog", "--profile", "pair")
+        lookup.assert_called_once()
+        self.assertEqual(api.call_count, 3)
+        self.assertTrue(list(self.home.glob("api-*/review-astra/report.txt")))
+        self.assertFalse(list(self.home.glob("api-*/review-sol/report.txt")))
+        with self.assertRaises(ValueError):
+            self.run_args("review", "--catalog")
+
+    def test_key_precedence(self):
+        with patch.dict(os.environ, OPENAI_API_KEY=self.key), patch.object(
+                assist_key, "load", side_effect=AssertionError("unexpected read")), patch.object(
+                client, "prompt_window", return_value=self.key+"z"):
+            self.assertEqual(client.key_for_session(("review",), False), self.key)
+            self.assertEqual(client.key_for_session(("review",), True), self.key+"z")
+            self.run_args("--demo")
+
+    @unittest.skipUnless(os.name == "nt", "Windows DPAPI")
+    def test_dpapi_roundtrip(self):
+        with patch.dict(os.environ, LOCALAPPDATA=str(self.home), OPENAI_API_KEY=""), patch.object(
+                client, "prompt_window", side_effect=[self.key, self.key+"a"]):
+            self.assertIsNone(assist_key.load())
+            self.run_args("key-save")
+            self.run_args("key-status")
+            self.assertNotIn(self.key.encode(), assist_key.location().read_bytes())
+            self.assertEqual(client.key_for_session(("review",), False), self.key)
+            self.run_args("key-save")
+            self.assertEqual(assist_key.load(), self.key+"a")
+            with self.assertRaises(ValueError):
+                self.run_args("key-delete", "--send")
+            self.assertEqual(assist_key.load(), self.key+"a")
+            self.run_args("key-delete")
+            self.assertIsNone(assist_key.load())
+            self.assertNotIn(self.key, self.out.getvalue())
+            self.http.assert_not_called()
