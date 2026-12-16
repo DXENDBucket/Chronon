@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chronon 43 · 实体刷新与整刻耗时</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f4ee;color:#163934;font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:960px;margin:24px auto;padding:0 18px}
+h2,p{margin:0}h1{margin:8px 0;font-size:clamp(23px,4vw,34px);line-height:1.3;letter-spacing:-.04em}h2{font-size:18px}
+p,small,.legend{font-size:14px;color:#426560}a{color:#086556}b{font-weight:650}
+.top,.controls,.legend{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.controls,.legend{justify-content:flex-start}
+.legend{margin:8px 0 12px;gap:5px 20px}
+section{background:#fff;border:1px solid #d8e3e0;border-radius:12px;padding:16px 20px;margin:16px 0}
+button,select{font:inherit;color:inherit;border:1px solid #adbfbb;border-radius:6px;background:white;padding:5px 10px;cursor:pointer}
+:is(button,select):hover{border-color:#0b796a}button:focus-visible,select:focus-visible{outline:3px solid #a25919}
+table{border-collapse:collapse;width:100%;font-size:14px;text-align:right}
+td,th{padding:6px 4px;border-bottom:1px solid #e5ebe9}
+td:first-child,th:first-child{text-align:left}th{font-weight:500;color:#446660}
+.tag{font:600 13px monospace;color:#13695c;letter-spacing:.1em}
+.legend i{display:inline-block;width:12px;height:12px;vertical-align:-1px;border-radius:2px;margin-right:5px}
+#note{margin-top:10px}
+label{display:flex;align-items:center;gap:7px}
+.controls{margin:14px 0;gap:12px}
+.track{display:flex;overflow:hidden;height:25px;background:#eff3f2;border-radius:3px}
+.track span{display:block}
+.wait{background:#ba5f2c}.rest{background:#30776f}.after{background:#80649a}
+#bars{margin:15px 0}
+.line{display:grid;grid-template-columns:126px 1fr 78px;align-items:center;gap:12px;margin:14px 0}
+.line b{text-align:right}
+#result{padding:11px 14px;background:#eef5f2;border-left:4px solid #28796f;margin-top:12px}
+#diff{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:12px 0}
+.cell{text-align:center;background:#ecf5f1;border-radius:6px;padding:6px}
+.cell b{display:block}.cell.loss{background:#fbeee5;color:#8a3c1a}
+h2{margin-bottom:8px}
+small{display:block}
+@media(max-width:660px){
+main{margin:15px auto;padding:0 9px}section{padding:12px}
+small,label,select,.legend,td,th{font-size:12px}
+td,th{padding:6px 2px}
+.line{grid-template-columns:85px 1fr 56px;gap:4px;font-size:12px}
+.controls{gap:7px}select{padding:4px}
+#diff{grid-template-columns:repeat(3,1fr)}
+}
+</style>
+<main>
+<div class="top"><div class="tag">CHRONON · 43 / NEOFORGE 1.21.1</div><a href="README.md">实验报告 ↗</a></div>
+<h1>省下的写入时间，能缩短一刻吗？</h1>
+<p>同一组 20 个非空实体区块，连续保存 12 刻。每条路径在 6 个独立服务端进程中各跑一次，共 72 刻。</p>
+<section>
+<div class="controls">
+<label>保存<select id="sync"><option value="3">每刻刷新</option><option value="0">不等刷新</option></select></label>
+<label>每刻改变<select id="edit"><option value="0">0 个区块</option><option value="1" selected>1 个区块</option><option value="2">20 个区块</option></select></label>
+</div>
+<h2>完整 Tick 与后台收尾</h2>
+<div class="legend"><span><i class="rest"></i>刻内其他时间</span><span><i class="wait"></i>实体刷新调用</span><span><i class="after"></i>刻后回调</span></div>
+<div id="bars"></div>
+<small>右侧为整刻均值，单位 ms。紫色是刻末到该刻目标请求全部完成的额外时间，单独显示。每种颜色的提示可查看具体数值。</small>
+<div id="result" aria-live="polite"></div>
+<p id="outlier" hidden>全改时两种候选都没有命中。进程 4 始终写头路径出现 3.72 秒慢刻，均值包含这次停顿。<a href="diagnostic.csv">单独复跑</a>未复现。</p>
+</section>
+<section>
+<div class="top"><h2>逐进程节省时间</h2><label>与原路径相比<select id="arm"><option value="2">按时间戳写头</option><option value="1">始终写头</option></select></label></div>
+<div id="diff"></div>
+<p id="note"></p>
+</section>
+<section>
+<h2>慢刻与积压</h2>
+<table><thead><tr><th>路径</th><th>P50</th><th>P95</th><th>P99</th><th>超时</th><th>在途</th></tr></thead><tbody id="rows"></tbody></table>
+<p style="margin-top:10px">分位数单位 ms。每格只有 72 刻，P99 等于样本最大值。超时为超过 50 ms 的刻数，在途为刻末尚未完成的目标请求数峰值。</p>
+</section>
+<section>
+<h2>哪些工作被保留了</h2>
+<p>原路径重新压缩并分配位置。另两条路径都完整序列化，只有上一次写入已确认且内容逐字节相同才保留原位置。始终写头会逐次更新文件头，按时间戳写头只省去同一秒内内容不变的文件头写入。每刻刷新时三条路径都执行强制同步。</p>
+</section>
+<a href="summary.csv">整刻分布</a> · <a href="effects.csv">配对结果</a> · <a href="method.md">方法与复现</a>
+</main>
+<script>
+const data=__DATA__;
+const $=id=>document.getElementById(id);
+const names=['原路径','始终写头','按时间戳写头'];
+function draw(){
+ const mode=+$('sync').value+ +$('edit').value,arm=+$('arm').value;
+ $('outlier').hidden=mode!==5;
+ const rows=data.summary.filter(s=>s.mode===mode);
+ const max=Math.max(...rows.map(s=>s.completed_ms));
+ const effect=data.effects.find(s=>s.mode===mode&&s.base===0&&s.arm===arm);
+ const pairs=data.pairs.filter(s=>s.mode===mode&&s.base===0&&s.arm===arm);
+ const spans=[['rest','outside_ms'],['wait','wait1_ms'],['after','after_ms']];
+ $('bars').innerHTML=rows.map((r,i)=>'<div class="line"><span>'+names[i]+'</span><div class="track">'+
+   spans.map(([name,k])=>'<span class="'+name+'" title="'+r[k].toFixed(3)+' ms" style="width:'+100*r[k]/max+'%"></span>').join('')+'</div><b>'+r.mean_ms.toFixed(2)+'</b></div>').join('');
+ $('diff').innerHTML=pairs.map(s=>'<div class="cell '+(s.mean_ms<0?'loss':'')+'"><small>进程 '+s.fork+'</small><b>'+(s.mean_ms>=0?'+':'')+s.mean_ms.toFixed(2)+' ms</b></div>').join('');
+ const r=rows[arm],b=rows[0];
+ $('result').textContent=names[arm]+'平均每刻'+(effect.mean_ms>=0?'省下 ':'增加 ')+Math.abs(effect.mean_ms).toFixed(2)+' ms。'+
+    (mode>=3?'实体刷新调用从 '+b.wait1_ms.toFixed(2)+' 到 '+r.wait1_ms.toFixed(2)+' ms。':'额外收尾从 '+b.after_ms.toFixed(2)+' 到 '+r.after_ms.toFixed(2)+' ms。');
+ $('note').textContent=effect.wins+' / 6 个进程的整刻均值更低。去掉任一进程，平均节省 '+effect.leave_min_ms.toFixed(2)+' 至 '+effect.leave_max_ms.toFixed(2)+' ms。负数表示变慢。';
+ $('rows').innerHTML=rows.map((r,i)=>'<tr><td>'+names[i]+'</td>'+[r.p50_ms,r.p95_ms,r.p99_ms].map(v=>'<td>'+v.toFixed(2)+'</td>').join('')+'<td>'+r.over50+'</td><td>'+r.peak_qout+'</td></tr>').join('');
+}
+for(const s of document.querySelectorAll('select'))s.addEventListener('change',draw);
+draw();
+</script>
+</html>
