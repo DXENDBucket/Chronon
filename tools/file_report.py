@@ -23,10 +23,10 @@ def plan(i,p):
     return 0,path&1,path&2
 
 
-def provenance(root):
+def provenance(root,runner=q,extra=("events.csv","stages.csv")):
     meta=json.loads((root/"manifest.json").read_text())
-    require(tuple(meta["trace"])==OBS==q.TRACE and tuple(meta["forks"])==q.FORKS==(6,6,0,0,4,4,2,2),"schedule")
-    require(meta["sources"]==q.sources() and meta["flags"]==q.lab.FLAGS,"source or runtime drift")
+    require(tuple(meta["trace"])==OBS==runner.TRACE and tuple(meta["forks"])==runner.FORKS==(6,6,0,0,4,4,2,2),"schedule")
+    require(meta["sources"]==runner.sources() and meta["flags"]==q.lab.FLAGS,"source or runtime drift")
     seed=meta["seed"]
     require(seed["properties"]==q.t.PROPS and seed["java"]==json.loads(q.t.PREV.read_text())["java"],"runtime")
     require(all(meta["sources"][k]==v for k,v in seed["sources"].items()),"generator drift")
@@ -38,7 +38,7 @@ def provenance(root):
     require(meta["checked"]==[f"1022,{f}" for f in q.FORKS],"restart")
     names=["prep.csv","contracts.txt","preflight.csv","other.csv",
            *(f"{k}{p}.csv" for p in range(4) for k in ("ticks","writes"))]
-    files={f"{i}/{n}" for i,d in enumerate(OBS) for n in (names+["events.csv","stages.csv"] if d else names)}
+    files={f"{i}/{n}" for i,d in enumerate(OBS) for n in (names+list(extra) if d else names)}
     require(set(meta["files"])==files and all(q.lab.digest(root/k)==v for k,v in meta["files"].items()),"raw files")
     for i in range(8):
         q.check_inputs(root,i)
@@ -54,6 +54,7 @@ def provenance(root):
         require(len(prior)==len(replay)==480 and all(a[k]==b[k] for a,b in zip(prior,replay) for k in fields),
                 "different from experiment 25 stalled input")
     prev.balance(tuple(o for o in ORDERS for _ in range(2)))
+    return meta
 
 
 def measure(root,i):

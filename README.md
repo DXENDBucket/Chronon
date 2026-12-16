@@ -10,6 +10,8 @@
 
 **给模组作者**　[Chronon 0.1.0-alpha.5 库](dist/chronon-neoforge-1.21.1-0.1.0-alpha.5.jar) · [压机迁移与调度 API](docs/scheduler.md) · [批量查询接入](docs/library.md)
 
+[实验 27　关闭 JFR 后的首笔写入与队列反例](experiments/27/README.md) · [逐刻交互图](experiments/27/stream.html) · [阈值上下界](experiments/27/thresholds.csv) · [跨轮队列复核](experiments/27/pressure.csv)
+
 [实验 26　世界元数据的两次文件写入](experiments/26/README.md) · [逐刻交互图](experiments/26/files.html) · [观测扰动](experiments/26/pairs.csv) · [文件事件分段](experiments/26/details.csv)
 
 [实验 25　调色板复用和预压缩该一起开吗](experiments/25/README.md) · [四路交互图](experiments/25/factor.html) · [配对汇总](experiments/25/effects.csv) · [慢刻对照](experiments/25/peers.csv)
