@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chronon 40 · 哪些版本进入了区块文件</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f2f5f4;color:#143937;font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1030px;margin:24px auto;padding:0 18px}
+h1,h2,p{margin:0}h1{font-size:clamp(24px,4vw,36px);letter-spacing:-.04em}h2{font-size:18px}
+p,small,.legend{font-size:14px;color:#426560}a{color:#086556}b{font-weight:650}
+.top,.controls,.legend{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.controls,.legend{justify-content:flex-start;gap:8px}
+.legend{margin:8px 0 12px;gap:5px 20px}
+section{background:#fff;border:1px solid #d8e3e0;border-radius:12px;padding:16px 20px;margin:16px 0}
+button,select{font:inherit;color:inherit;border:1px solid #adbfbb;border-radius:6px;background:white;padding:5px 10px;cursor:pointer}
+:is(button,select):hover{border-color:#0b796a}button:focus-visible,select:focus-visible{outline:3px solid #a25919}
+table{border-collapse:collapse;width:100%;font-size:14px;text-align:right}
+td,th{padding:6px 4px;border-bottom:1px solid #e5ebe9}
+td:first-child,th:first-child{text-align:left}th{font-weight:500;color:#446660}
+.tag{font-weight:700;font-size:12px;color:#13695c;letter-spacing:.14em}
+.fg{background:#08766b}.bg{background:#bd7024}.legend i{display:inline-block;width:12px;height:12px;vertical-align:-1px;border-radius:2px;margin-right:5px}
+#note{margin-top:10px}
+
+body{background:#f4f4ee;color:#163934}
+h1{margin:8px 0;font-size:clamp(23px,4vw,34px);line-height:1.3}
+main{max-width:960px}.tag{font:600 13px monospace;letter-spacing:.1em}
+#chart{margin:18px 0}
+.line{display:grid;grid-template-columns:106px 1fr 86px;align-items:center;gap:12px;margin:12px 0}
+.line b{text-align:right}.rail{background:#e7eeec;height:26px;border-radius:4px;display:flex;overflow:hidden}
+.rail span{display:block}
+.controls{margin:14px 0}label{display:flex;gap:6px;align-items:center}
+#versions,#samples{display:grid;grid-template-columns:repeat(12,1fr);gap:6px;margin:14px 0}
+#samples{grid-template-columns:repeat(3,1fr)}
+.tile{background:#edf1ef;color:#506561;text-align:center;padding:8px 0;border-radius:5px}
+.tile b,.tile span{display:block}.tile span{font-size:12px}
+.tile.wrote{background:#08766b;color:white}
+.snap{background:#f2f5f4;border-left:3px solid #08766b;padding:8px 12px}.snap.stale{border-color:#bd7024}
+.snap b{display:block;font-size:20px}
+#where{margin:5px 0}footer{margin-bottom:20px}
+@media(max-width:720px){
+ main{padding:0 10px;margin:14px auto}
+ section{padding:12px}.line{grid-template-columns:65px 1fr 76px;gap:6px;font-size:13px}
+ #versions{grid-template-columns:repeat(6,1fr)}
+ .legend,table,small{font-size:12px}.snap{padding:5px}.snap b{font-size:16px}
+ .top{gap:6px}td,th{padding:6px 2px}select{padding:5px}
+}
+</style>
+<main>
+<div class="top"><div class="tag">CHRONON · 40 / NEOFORGE 1.21.1</div><a href="README.md">实验报告 ↗</a></div>
+<h1>改了 480 次，哪些版本写进了文件？</h1>
+<p>连续 12 刻，每刻改 20 个固定桶和 20 个轮换桶。每桶独占一个区块。选一个带追踪的进程，再查看其中任意一个桶。</p>
+<section>
+<div class="top"><h2>140 个桶的区域写入次数</h2>
+<label>进程<select id="fork"><option>0</option><option>3</option><option>4</option></select></label></div>
+<div id="chart"></div>
+<div class="legend"><span><i class="fg"></i>修改期间发出</span><span><i class="bg"></i>之后发出</span><span>灰色为距 480 次的差额</span></div>
+<p id="note"></p>
+</section>
+<section>
+<h2>追踪一个桶</h2>
+<div class="controls">
+<label>保存方式<select id="mode"><option value="0">普通运行</option><option value="1">每刻请求</option><option value="2">每刻刷新</option></select></label>
+<label>桶<select id="slot"></select></label>
+</div>
+<p id="where"></p>
+<div id="versions"></div>
+<div class="legend"><span><i class="fg"></i>版本进入区域文件</span><span><i style="background:#edf1ef"></i>未单独写入</span></div>
+<h2>从区域文件读回的铜锭数</h2>
+<div id="samples"></div>
+<p>橙色标出尚未包含全部修改的读数。最终检查在第 800 刻统一刷新后、关服前进行。</p>
+</section>
+<section>
+<h2>这个桶的保存请求</h2>
+<table><thead><tr><th>请求刻</th><th>版本</th><th>记录字节</th><th>回调 ms</th></tr></thead><tbody id="list"></tbody></table>
+<p style="margin-top:12px">从提交请求计至完成回调，包含排队时间。区域写入计到文件接口返回，无法据此确认断电后可恢复。</p>
+</section>
+<footer><a href="flow.csv">请求与写入</a> · <a href="visibility.csv">读回结果</a> · <a href="method.md">实验方法</a></footer>
+</main>
+<script>
+const data=__DATA__;
+const $=id=>document.getElementById(id);
+const modes=['普通运行','每刻请求','每刻刷新'];
+for(let j=0;j<140;j++) $('slot').add(new Option((j<20?'连续 ':'轮换 ')+(j<20?j+1:j-19),j));
+function draw(){
+ const f=+$('fork').value,p=+$('mode').value;
+ const runs=modes.map((_,k)=>data.filter(d=>d.f===f&&d.p===k));
+ const chart=runs.map((run,k)=>{
+   const written=run.flatMap(d=>d.saves.filter(w=>w[2]>0));
+   const early=written.filter(w=>w[0]<260+k*250+12).length;
+   const rest=written.length-early;
+   return '<div class="line"><div>'+modes[k]+'</div><div class="rail"><span class="fg" style="width:'+early/4.8+'%"></span><span class="bg" style="width:'+rest/4.8+'%"></span></div><b>'+early+' + '+rest+'</b></div>';
+ });
+ $('chart').innerHTML=chart.join('');
+ const counts=runs.map(run=>run.filter(d=>d.disk[0][1]===d.edits.length).length);
+ $('note').textContent='各阶段第 32 刻读到最新库存的桶依次有 '+counts.join('、')+' 个。每刻请求允许后台继续写，每刻刷新会等待写入完成。';
+ const d=runs[p][+$('slot').value],initial=1+d.i%32;
+ $('where').textContent='区块 ('+(192+d.i%32)+', '+(200+Math.floor(d.i/32))+') · 编号 '+d.i+' · 铜锭从 '+initial+' 增至 '+(initial+d.edits.length)+' 个';
+ $('versions').innerHTML=d.edits.map(([t,was,tail],j)=>{
+   const seen=d.saves.some(w=>w[1]===j+1&&w[2]>0);
+   return '<div class="tile '+(seen?'wrote':'')+'" title="修改前'+(was?'已':'未')+'标脏，刻末'+(tail?'仍脏':'已清除')+'"><b>v'+(j+1)+'</b><span>'+t+' 刻</span></div>';
+ }).join('');
+ $('samples').innerHTML=d.disk.map(([t,v])=>'<div class="snap '+(v===d.edits.length?'':'stale')+'"><small>'+t+' 刻</small><b>'+(v+initial)+' 个</b></div>').join('');
+ $('list').innerHTML=d.saves.map(([t,v,n,dt])=>'<tr><td>'+t+'</td><td>v'+v+'</td><td>'+(n||'被覆盖')+'</td><td>'+dt.toFixed(2)+'</td></tr>').join('');
+}
+for(const el of document.querySelectorAll('select')) el.addEventListener('change',draw);
+draw();
+</script>
+</html>

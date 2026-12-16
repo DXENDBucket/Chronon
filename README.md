@@ -10,6 +10,8 @@
 
 **给模组作者**　[Chronon 0.1.0-alpha.5 库](dist/chronon-neoforge-1.21.1-0.1.0-alpha.5.jar) · [压机迁移与调度 API](docs/scheduler.md) · [批量查询接入](docs/library.md)
 
+[实验 40　同一区块连改 12 次，实际写了几次](experiments/40/README.md) · [逐桶查看保存版本](experiments/40/cadence.html) · [提交与区域写入](experiments/40/flow.csv) · [方法与复现](experiments/40/method.md)
+
 [实验 39　提前压缩会白做多少次](experiments/39/README.md) · [四种更新顺序与压缩策略](experiments/39/schedule.html) · [配对差值](experiments/39/effects.csv) · [方法与复现](experiments/39/method.md)
 
 [实验 38　同一区块改几次，合并写回才划算](experiments/38/README.md) · [切换负载和读档时机](experiments/38/fold.html) · [进程差值](experiments/38/effects.csv) · [方法与复现](experiments/38/method.md)
