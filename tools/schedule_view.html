@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chronon 39 · 提前压缩的代价</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f2f5f4;color:#143937;font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1030px;margin:24px auto;padding:0 18px}
+h1,h2,p{margin:0}h1{font-size:clamp(24px,4vw,36px);letter-spacing:-.04em}h2{font-size:18px}
+p,small,.legend{font-size:14px;color:#426560}a{color:#086556}b{font-weight:650}
+.top,.controls,.legend{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.controls,.legend{justify-content:flex-start;gap:8px}
+.legend{margin:8px 0 12px;gap:5px 20px}
+section{background:#fff;border:1px solid #d8e3e0;border-radius:12px;padding:16px 20px;margin:16px 0}
+button,select{font:inherit;color:inherit;border:1px solid #adbfbb;border-radius:6px;background:white;padding:5px 10px;cursor:pointer}
+:is(button,select):hover{border-color:#0b796a}button:focus-visible,select:focus-visible{outline:3px solid #a25919}
+table{border-collapse:collapse;width:100%;font-size:14px;text-align:right}
+td,th{padding:6px 4px;border-bottom:1px solid #e5ebe9}
+td:first-child,th:first-child{text-align:left}th{font-weight:500;color:#446660}
+.tag{font-weight:700;font-size:12px;color:#13695c;letter-spacing:.14em}
+.fg{background:#08766b}.bg{background:#bd7024}.legend i{display:inline-block;width:12px;height:12px;vertical-align:-1px;border-radius:2px;margin-right:5px}
+#note{margin-top:10px}
+
+body{background:#f4f4ee;color:#163934}
+h1{margin:8px 0;font-size:clamp(23px,4vw,34px);line-height:1.3}
+main{max-width:960px}.tag{font:600 13px monospace;letter-spacing:.1em}
+
+#cases{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}
+#cases button[aria-pressed=true]{background:#115b53;color:white;border-color:#115b53}
+#clock{padding:9px 0;margin-top:10px}
+.row{display:grid;grid-template-columns:100px 1fr 104px;align-items:center;gap:10px;margin:10px 0}
+.row b{text-align:right}.track{display:flex;height:22px;background:#eef2f0;border-radius:3px;overflow:hidden}
+.legend{font-size:13px}.legend i{margin-right:5px}
+#groups{display:flex;gap:3px;margin:10px 0}
+#groups span{flex:1;text-align:center;border-radius:2px;background:#e4f1ee;padding:4px 0;font-weight:bold}
+#caption{margin-top:10px}#compare{margin:8px 0 12px}
+#card{background:#f2f6f0;padding:10px 12px;border-left:4px solid #147467;margin-top:12px}
+#outcome{font-size:18px;font-weight:650}#compare td,#compare th{padding:6px 4px}
+@media(max-width:620px){
+ main{margin:12px auto;padding:0 10px}section{padding:12px}
+ #cases{grid-template-columns:repeat(2,1fr)}button,select{font-size:14px;padding:5px}
+ .row{grid-template-columns:1fr auto;gap:3px;font-size:14px}.track{grid-area:2/1/3/3}
+ #compare td,#compare th{font-size:12px;padding:5px 2px}
+ .legend{gap:6px 10px}#groups{font-size:13px}#outcome{font-size:16px}
+}
+</style>
+<main>
+<div class="top"><span class="tag">CHRONON / 39</span><small>独立 JVM　·　单线程后台压缩</small></div>
+<h1>现在压缩，下一批会白做吗？</h1>
+<p>每批 40 次修改，间隔 50 ms。四种策略都确认 12 次日志，最后导出同样的原版区块。切换更新顺序，比较文件可读时间和多做的压缩。</p>
+<section>
+<div class="top"><h2>同一字母代表同一组 40 个区块</h2><select id="fork" aria-label="进程"><option value="-1">全部 8 个 JVM</option></select></div>
+<div id="cases"></div><div id="groups"></div>
+<p id="caption"></p>
+<div id="card" role="status"><div id="outcome"></div><p id="sub"></p></div>
+</section>
+<section>
+<div class="top"><h2>从准备到原版文件关闭</h2>
+<select id="metric" aria-label="指标"><option value="elapsed">文件可用时间</option><option value="tail">末次确认后的收尾</option>
+<option value="cpu">两线程合计 CPU</option><option value="alloc">线程累计分配</option><option value="high_bytes">峰值缓存预算占用</option></select></div>
+<div class="legend" id="legend"></div><div id="chart"></div>
+<p id="note"></p>
+</section>
+<section>
+<h2>多少次压缩真正用于导出？</h2>
+<table id="compare">
+<thead><tr><th>策略</th><th>命中</th><th>过期</th><th>末尾补压</th><th>总压缩</th></tr></thead>
+<tbody id="table"></tbody>
+</table>
+<p>表内为每窗均值。总压缩等于最终写回区块数加上过期的压缩次数。任务在开始前被取消或拒绝时，未消耗压缩次数。</p>
+<p id="rejected"></p>
+</section>
+<p>仅回放已序列化的 NBT。工作线程在日志确认后压缩，最终仍从完整日志恢复，并校验版本及字节。<a href="README.md">报告</a> · <a href="windows.csv">原始窗口汇总</a> · <a href="method.md">复现</a></p>
+</main>
+<script>
+const data=__DATA__, $=k=>document.getElementById(k);
+const mean=(g,k)=>g.reduce((v,x)=>v+x[k],0)/g.length;
+const names=['末尾集中','立即压缩','等一批','按更新间隔'];
+const patterns=['ABCDEFABCDEF','AAAAAAAAAAAA','AABBCCDDEEFF','ABCDEFGHIJKL'];
+const colors=['#14776b','#7367a3','#ce802f','#92aaa4'];
+const labels=['240 轮换','40 连续','240 相邻','480 不重复'];
+const fmt=v=>(v/1e6).toFixed(2);
+let s=0;
+for(let i=0;i<8;i++)$('fork').add(new Option('JVM '+i,i));
+labels.forEach((title,i)=>{
+ const b=document.createElement('button');b.textContent=title;
+ b.onclick=()=>{s=i;render()};$('cases').append(b);
+});
+function render(){
+ const f=+$('fork').value,k=$('metric').value;
+ const groups=names.map((_,a)=>data.filter(x=>x.scenario===s&&x.arm===a&&(f<0||x.fork===f)));
+ const value=(i,key)=>mean(groups[i],key);
+ [...$('cases').children].forEach((btn,i)=>btn.setAttribute('aria-pressed',i===s));
+ $('groups').innerHTML=[...patterns[s]].map(v=>'<span>'+v+'</span>').join('');
+ $('caption').textContent=['同一组隔 6 批再次出现，间隔策略从第二次出现开始压缩。',
+   '每批都是同一组。等一批和间隔策略都很难得到稳定的旧版本。',
+   '同一组连改两次。等下一批过去再压缩可以省掉第一版的工作。',
+   '没有任何组再次出现，间隔策略无法从第二次更新中获取信息。'][s];
+ const diff=value(0,'elapsed')-value(3,'elapsed');
+ $('outcome').textContent='按更新间隔 vs 末尾集中　文件可用时间'+(diff>=0?'缩短 ':'增加 ')+fmt(Math.abs(diff))+' ms';
+ $('sub').textContent='间隔策略平均压缩 '+value(3,'compressions')+' 次，立即压缩策略平均压缩 '+value(1,'compressions')+' 次。';
+ const unit=['alloc','high_bytes'].includes(k)?'MB':'ms';
+ const segments=k==='elapsed'?['至末次确认（含限速）','恢复与筛选','等待排空','导出']:
+   k==='tail'?['恢复与筛选','等待排空','导出']:[$('metric').selectedOptions[0].textContent];
+ const start=k==='tail'?1:0;
+ $('legend').innerHTML=segments.map((name,i)=>'<span><i style="background:'+colors[i+start]+'"></i>'+name+'</span>').join('');
+ const limit=Math.max(1,...groups.map(g=>mean(g,k)));
+ $('chart').replaceChildren();
+ groups.forEach((g,i)=>{
+   const total=mean(g,k);
+   const tail=mean(g,'tail'),join=mean(g,'join'),end=mean(g,'export');
+   const parts=segments.length>1?[mean(g,'elapsed')-tail,tail-end-join,join,end].slice(start):[total];
+   const row=document.createElement('div');row.className='row';
+   row.innerHTML='<span>'+names[i]+'</span><div class="track"></div><b>'+fmt(total)+' '+unit+'</b>';
+   parts.forEach((v,j)=>{
+     const bar=document.createElement('span');bar.style.background=colors[j+start];
+     bar.style.width=v/limit*100+'%';bar.title=segments[j]+' '+fmt(v)+' '+unit;
+     row.querySelector('.track').append(bar);
+   });
+   $('chart').append(row);
+ });
+ $('table').innerHTML=groups.map((g,i)=>'<tr><td>'+names[i]+'</td>'+
+   ['hits','stale','fallback','compressions'].map(key=>'<td>'+mean(g,key).toFixed(1)+'</td>').join('')+'</tr>').join('');
+ $('note').textContent='每条路径 '+groups[0].length+' 个窗口。后台运行和日志提交可重叠。CPU 扣除主动限速，缓存预算只计任务输入及结果的预留空间。';
+ $('rejected').textContent='平均未接纳任务数　'+[1,2,3].map(i=>names[i]+' '+value(i,'refused').toFixed(1)).join('　');
+}
+$('fork').onchange=$('metric').onchange=render;
+render();
+</script>
+</html>
