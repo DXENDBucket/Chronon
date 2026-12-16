@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chronon 30 · 写入能赶上下一批吗？</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f5f0;color:#192c32;font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1060px;margin:auto;padding:32px 25px}header,.line,nav,.row{display:flex;align-items:center;flex-wrap:wrap;gap:10px}header,.line{justify-content:space-between}
+h1,h2,p{margin:0}h1{font-size:clamp(25px,4.5vw,36px);letter-spacing:-.04em}h2{font-size:19px}
+small,p{color:#4b6367;font-size:14px}a{color:#11655d}header{margin-bottom:16px}
+.eyebrow{font-size:12px;color:#11655d;letter-spacing:.16em;font-weight:bold}
+button,select{padding:7px 11px;background:white;color:inherit;border:1px solid #c9d0ce;font:inherit;cursor:pointer;border-radius:6px}
+button:hover,select:hover{border-color:#146c63}button:focus-visible,select:focus-visible{outline:3px solid #bf5917;outline-offset:2px}
+section{background:white;border:1px solid #dce0da;padding:20px;border-radius:12px;margin:14px 0}
+#score,#details{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+#score strong{display:block;font-size:31px;line-height:1.3}#score strong span{font-size:16px;font-weight:400}
+.track{background:#eaece9;height:6px;margin-top:6px}.track i{display:block;background:#244752;height:100%}
+#grid{display:grid;grid-template-columns:4em repeat(12,minmax(0,1fr));gap:5px;align-items:center;margin:12px 0;text-align:center}
+#grid span{font:12px/1.3 monospace;color:#4b6367}
+#grid button{padding:0;border:0;display:grid;gap:2px;background:#fff}
+#grid button i{display:block;height:8px;border-radius:2px}
+#grid button:hover,#grid button[aria-pressed=true]{outline:2px solid #192c32;outline-offset:1px}
+.ok{background:#88c8b5}.late{background:#de6a39}.na{background:#e3e6e5}
+.legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px;font-size:13px}.legend i{display:inline-block;width:15px;height:9px;border-radius:2px;margin-right:4px}
+#details{margin-top:14px}article{border-top:2px solid #315b61;padding-top:7px;min-width:0}
+article b{font-size:16px}article div{display:flex;justify-content:space-between;gap:4px}article div:nth-child(5){border-bottom:1px solid #dce0da;padding-bottom:5px;margin-bottom:6px}
+article em{font-style:normal;font-weight:bold;color:#08634f}article em.miss{color:#ae431a}
+.chart{display:block;margin:6px 2px 10px 0;position:relative;height:16px;background:#f0f3f1}.chart i,.chart u{position:absolute;height:100%;background:#315b61}
+.chart u{width:2px;top:-3px;height:22px;background:#d4612c}
+.note{margin-top:14px;font-size:13px}
+@media(max-width:700px){
+main{padding:16px 10px}section{padding:12px}nav,.line{gap:6px}#details{grid-template-columns:1fr;gap:13px}
+#grid{grid-template-columns:2em repeat(12,minmax(0,1fr));gap:4px}#grid button i{height:10px}
+#score{gap:7px}#score strong{font-size:22px}#score strong span{font-size:12px}button,select{font-size:13px;padding:6px}
+#score small{font-size:12px}#grid span{font-size:11px}}
+</style>
+<main>
+<header><div><div class="eyebrow">CHRONON　/　30　·　独立服务端</div>
+<h1>写入能赶上下一批吗？</h1>
+<p>相同输入，每刻 40 个区块，连续 12 刻。三种配置都复用单值调色板。</p></div>
+<nav><label for="limit">交接标准</label><select id="limit"><option value="next">下一批首笔请求</option><option value="fixed">首笔请求后 50 ms</option></select></nav></header>
+<section><div class="line"><h2>逾期批次</h2><small id="caption"></small></div>
+<div id="score"></div></section>
+<section>
+<div class="line"><h2>逐批对照</h2><button id="peak">定位单线程最晚的一批</button></div>
+<p>每格从上至下为原路径、单线程、双线程。A、B 各含三个进程，1–4 为窗口位置。点击查看同一批的三次测量。</p>
+<div id="grid"></div>
+<div class="legend"><span><i class="ok"></i>按时完成</span><span><i class="late"></i>仍有旧请求</span><span><i class="na"></i>无下一批</span></div>
+</section>
+<section aria-live="polite">
+<div class="line"><h2 id="heading"></h2><small>单位为 ms，时间条从该批首笔请求算起，橙线为期限</small></div>
+<div id="details"></div>
+<p class="note">“单线程下界”保留本次各笔的压缩和区域写入时长，允许在请求时立即提交压缩，忽略其他开销。“按入队时刻”再限制各任务最早开始时间。双线程列也模拟改用一条线程，可能比实测更晚。回退笔只计区域写入。模型不预测换线程后实际时长。</p>
+</section>
+<p>完整刻排除主动限速。完成时间取最后一个写入回调。切换交接标准不改变实际运行的批距。<a href="README.md">研究报告</a> · <a href="method.md">方法</a> · <a href="batches.csv">逐批数据</a></p>
+</main>
+<script>
+const data=__DATA__, $=id=>document.getElementById(id), names=['原路径','单线程','双线程'];
+const groups=Array.from({length:data.length/3},(_,i)=>data.slice(3*i,3*i+3));
+const id=i=>'AB'[Math.floor(i/48)]+(1+Math.floor(i/12)%4);
+const limit=b=>$('limit').value==='next'?b.next_request:5e7;
+const delta=b=>limit(b)===null?null:b.last_done-limit(b);
+const ms=n=>n===null?'—':(n/1e6).toFixed(2);
+const late=b=>delta(b)===null?'na':delta(b)>0?'late':'ok';
+const worst=()=>groups.reduce((best,g,i)=>(delta(g[1])??-Infinity)>(delta(groups[best][1])??-Infinity)?i:best,0);
+let selected=worst();
+function draw(){
+ const next=$('limit').value==='next';
+ $('caption').textContent=next?'每窗 11 次交接，末批单列收尾':'每窗全部 12 批，按各批实际请求时刻计时';
+ $('score').innerHTML=names.map((name,k)=>{
+  const a=groups.map(g=>g[k]).filter(b=>limit(b)!==null),n=a.filter(b=>delta(b)>0).length;
+  return '<div><small>'+name+'</small><strong>'+n+' <span>/ '+a.length+'</span></strong><div class="track"><i style="width:'+100*n/a.length+'%"></i></div></div>';
+ }).join('');
+ $('grid').replaceChildren();
+ const label=t=>{const n=document.createElement('span');n.textContent=t;$('grid').append(n)};
+ label('批');for(let j=1;j<=12;j++)label(j);
+ groups.forEach((group,i)=>{
+  if(i%12===0)label(id(i));
+  const btn=document.createElement('button');
+  btn.title=id(i)+' 第 '+(i%12+1)+' 批 · '+group.map((b,k)=>names[k]+' '+ms(b.last_done)+' ms').join('，');
+  btn.setAttribute('aria-label',btn.title);
+  btn.innerHTML=group.map(b=>'<i class="'+late(b)+'"></i>').join('');
+  btn.addEventListener('click',()=>pick(i));$('grid').append(btn);
+ });
+ pick(selected);
+}
+function pick(i){
+ selected=i;
+ $('grid').querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
+ const rows=groups[i],max=Math.max(...rows.flatMap(b=>[b.last_done,limit(b)??0]));
+ $('heading').textContent=id(i)+' · 第 '+(i%12+1)+' 批 · 第 '+rows[0].tick+' 刻';
+ const line=(k,v)=>'<div><span>'+k+'</span><span>'+v+'</span></div>';
+ $('details').innerHTML=rows.map((b,k)=>{
+  const d=delta(b);
+  const marker=d===null?'':'<u style="left:'+100*limit(b)/max+'%"></u>';
+  const diff=d===null?'无下一批':(d>0?'逾期 ':'余量 ')+ms(Math.abs(d));
+  return '<article><b>'+names[k]+'　<small>进程 '+b.fork+'</small></b>'+
+   '<div class="chart"><i style="width:'+100*b.last_done/max+'%"></i>'+marker+'</div>'+
+   line('写入完成',ms(b.last_done))+line('交接期限',ms(limit(b)))+
+   line('交接','<em class="'+(d>0?'miss':'')+'">'+diff+'</em>')+
+   line('完整刻',ms(b.wall))+line('区块序列化',ms(b.serialize))+line('世界元数据',ms(b.metadata))+
+   line('批前在途',b.prior+' 笔')+line('槽满回退',k?b.slot_full+' 笔':'—')+
+   line('存储入口压缩未完',k?b.unfinished+' 笔':'—')+
+   line('单线程下界',ms(b.single))+line('按入队时刻',ms(b.enqueued))+'</article>';
+ }).join('');
+}
+$('limit').addEventListener('change',draw);$('peak').addEventListener('click',()=>pick(worst()));draw();
+</script>
+</html>

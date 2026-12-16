@@ -10,6 +10,8 @@
 
 **给模组作者**　[Chronon 0.1.0-alpha.5 库](dist/chronon-neoforge-1.21.1-0.1.0-alpha.5.jar) · [压机迁移与调度 API](docs/scheduler.md) · [批量查询接入](docs/library.md)
 
+[实验 30　单线程预压缩能赶上下一批保存吗](experiments/30/README.md) · [逐批交接图](experiments/30/lanes.html) · [顺序写入下界](experiments/30/method.md) · [配对差值](experiments/30/effects.csv)
+
 [实验 29　主线程序列化与后台压缩的交集](experiments/29/README.md) · [双线程时间线](experiments/29/overlap.html) · [逐区块配对](experiments/29/matched.csv) · [重复输入复核](experiments/29/repeats.csv)
 
 [实验 28　同一进程内切换写入计时](experiments/28/README.md) · [逐刻配对与随机化检验](experiments/28/crossover.html) · [缺失首笔的检验范围](experiments/28/proof.md) · [观测差异](experiments/28/tests.csv)
