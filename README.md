@@ -10,6 +10,8 @@
 
 **给模组作者**　[Chronon 0.1.0-alpha.5 库](dist/chronon-neoforge-1.21.1-0.1.0-alpha.5.jar) · [压机迁移与调度 API](docs/scheduler.md) · [批量查询接入](docs/library.md)
 
+[实验 23　一个压缩线程够用吗](experiments/23/README.md) · [三路径对照](experiments/23/threads.html) · [单笔延迟分解](experiments/23/stages.csv) · [慢刻](experiments/23/spikes.csv)
+
 [实验 22　真实服务端的有界预压缩](experiments/22/README.md) · [整刻与收尾对照](experiments/22/mailbox.html) · [逐进程配对](experiments/22/pairs.csv)
 
 [实验 21　并行编码与顺序写入](experiments/21/README.md) · [配对回放与每刻 3,200 个区块的估算](experiments/21/pipeline.html) · [逐组敏感性分析](experiments/21/sensitivity.csv)

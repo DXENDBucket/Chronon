@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chronon 23 · 区块保存与压缩线程</title>
+<style>
+*{box-sizing:border-box}body{max-width:1060px;margin:auto;padding:24px;background:#f4f4ed;color:#17394a;font:16px/1.6 system-ui,sans-serif}
+header,.row,nav,.legend{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+a,header b{color:#006960}header b{letter-spacing:2px;font:bold 14px monospace}
+h1{font-size:2rem;margin:16px 0 5px}h2{font-size:1.2em;margin:0}p{margin:8px 0 16px}
+section{background:white;padding:22px;border-radius:14px;margin:16px 0}nav{gap:8px;justify-content:flex-start}
+button,select{font:inherit;cursor:pointer;border:1px solid #9caca9;color:inherit;background:white;padding:6px 12px;border-radius:7px}
+button[aria-pressed=true]{background:#006960;border-color:#006960;color:white}
+.legend{justify-content:flex-start;margin:12px 0;font-size:14px}.key{display:inline-block;width:11px;height:11px;border-radius:4px;margin-right:5px}
+small{color:#466172;display:block}.scroll{overflow:auto}svg,table{width:100%;min-width:640px}svg{display:block}svg text{font:14px system-ui;fill:#355368}
+#caption{background:#eef6f3;border-radius:8px;padding:10px;margin:10px 0}
+table{border-collapse:collapse;margin:10px 0;font-variant-numeric:tabular-nums}
+td,th{text-align:right;padding:8px 5px;border-bottom:1px solid #dee7e4}td:first-child,th:first-child{text-align:left}footer{font-size:14px}
+@media(max-width:690px){body{padding:12px;font-size:14px}section{padding:14px}h1{font-size:24px}button{padding:5px 8px}}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0}
+.kpis article{background:#fff;border-radius:12px;padding:14px 19px;font-size:14px}
+.kpis article{border-top:4px solid}.kpis b{display:block;font-size:1.45em;font-variant-numeric:tabular-nums}
+.kpis small{font-size:13px}svg text.val{font-size:12px}#bars svg{min-width:860px}
+#message{background:#eef6f3;border-radius:7px;padding:10px 14px;margin:10px 0}td{white-space:nowrap}
+
+@media(max-width:760px){body{padding:12px;font-size:14px}section{padding:14px}h1{font-size:24px}.kpis{grid-template-columns:1fr;gap:5px}.kpis b{float:right;font-size:1.1em}.kpis small{clear:both}}
+footer a{white-space:nowrap}.hint{display:none}
+@media(max-width:940px){.hint{display:block;margin-top:6px}}
+</style>
+<header><b>CHRONON / 23</b><a href="README.md">实验报告</a></header>
+<h1>一个压缩线程够用吗？</h1>
+<p>Minecraft 1.21.1 独立服 · 目标 20 TPS · 6 个进程。每个进程用三条路径分别连续保存 12 刻，再观察 60 刻。</p>
+<div class="row">
+<nav id="sizes" aria-label="每刻区块数"></nav>
+<div id="legend" class="legend"></div>
+</div>
+<div class="kpis" id="kpis"></div>
+<small id="outlier"></small>
+<small class="hint">左右滑动图表或表格，查看其余进程与批次。</small>
+<section>
+<div class="row"><h2 id="title"></h2><label>指标 <select id="metric">
+<option value="mean">完整保存刻均值</option><option value="elapsed">从首刻到全部完成</option>
+<option value="p95">完整保存刻 P95</option><option value="tail">末批刻后收尾</option>
+<option value="latency">请求到完成均值</option><option value="peak">在途峰值</option>
+<option value="serialize">区块序列化 / 批</option><option value="metadata">世界元数据 / 批</option>
+<option value="cpu">主线程 CPU / 保存刻</option><option value="mailbox_cpu">邮箱两段 CPU / 批</option>
+<option value="prep_cpu">压缩线程 CPU / 批</option><option value="prep_wait">邮箱等待压缩 / 批</option>
+<option value="region">区域文件写入 / 批</option>
+</select></label></div>
+<div class="scroll" id="bars"></div>
+<div id="message" aria-live="polite"></div>
+<small>整段时间从第一刻开始算到末批刻和目标写入全部完成，含中间的限速间隔。整刻耗时排除主动限速。后台和前台可以同时工作，不能直接相加。CPU 仅覆盖采样区间，按批折算的值取窗口总量除以 12。每个进程只有 12 次保存，图中 P95 等于该进程的最大值。</small>
+</section>
+<section>
+<div class="row"><h2>逐批在途写入（笔）</h2>
+<label>进程 <select id="fork"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label></div>
+<div id="lines" class="scroll"></div>
+<small id="explain"></small>
+<div class="scroll"><table><thead><tr><th>路径</th><th>批距 ms</th><th>保存刻均值 ms</th><th>跨批</th><th>在途峰值</th><th>收尾 ms</th><th>整段 ms</th><th>复用 / 请求</th><th>槽位峰值</th></tr></thead><tbody id="rows"></tbody></table></div>
+<small>批前统计首笔目标请求发出时仍未完成的旧请求，含正在写入的任务。交替档每两刻先写 40 个再写 8 个。每幅图纵轴随数据调整。</small></section>
+<footer><a href="stages.csv">单笔分解</a>　<a href="spikes.csv">超 50 ms</a>　<a href="sensitivity.csv">删组敏感性</a>　<a href="pairs.csv">配对差值</a>　<a href="windows.csv">窗口与成本</a>　<a href="batches.csv">逐批</a>　<a href="ticks.csv">逐刻</a>　<a href="summary.csv">分布</a>　<a href="other.csv">其他提交</a></footer>
+<script>
+const data=__DATA__, $=id=>document.getElementById(id);
+const names=['原路径','单线程','双线程'], colors=['#a54b0d','#006d62','#5355ac'], ms=n=>(n/1e6).toFixed(2);
+$('legend').innerHTML=names.map((s,i)=>'<b style="color:'+colors[i]+'">● '+s+'</b>').join('');
+let size=40;
+for(const [id,label] of [[40,'每刻 40'],[-24,'交替 40 / 8']]){
+ const b=document.createElement('button');b.textContent=label;b.dataset.size=id;
+ b.onclick=()=>{size=id;draw()};$('sizes').append(b);
+}
+function grid(high,label,count){
+ const ceiling=Math.max(4,Math.ceil(high/4)*4);
+ let html='<svg viewBox="0 0 920 270" role="img" aria-label="'+label+'">';
+ const y=n=>230-208*n/ceiling;
+ for(let j=0;j<=4;j++){
+  let v=j*ceiling/4;
+  html+='<path d="M55 '+y(v)+'h840" stroke="#dce6e4"/><text x="44" y="'+(y(v)+4)+'" text-anchor="end">'+v+'</text>';
+ }
+ const x=i=>55+(i+.5)*840/count;
+ for(let j=0;j<count;j++)html+='<text x="'+x(j)+'" y="255" text-anchor="middle">'+(count===6?'进程 '+j:j+1)+'</text>';
+ return {x,y,html};
+}
+function pair(f){
+ return data.windows.filter(s=>s.size===size&&s.fork===f).sort((a,b)=>a.threads-b.threads);
+}
+function lines(){
+ const f=Number($('fork').value), rows=pair(f);
+ const series=rows.map(r=>data.batches.filter(b=>b.fork===f&&b.phase===r.phase));
+ let {x,y,html}=grid(Math.max(...series.flat().map(b=>b.prior)),'十二批到达时的在途请求',12);
+ series.forEach((values,i)=>{
+  html+='<polyline stroke="'+colors[i]+'" fill="none" stroke-width="2.5" points="'+values.map((v,k)=>x(k)+','+y(v.prior)).join(' ')+'"/>';
+  values.forEach((v,k)=>html+='<circle cx="'+x(k)+'" cy="'+y(v.prior)+'" r="'+(6-1.8*i)+'" fill="'+colors[i]+'"><title>'+names[i]+' · 第 '+(k+1)+' 批 · '+v.prior+' 笔</title></circle>');
+ });
+ $('lines').innerHTML=html+'</svg>';
+ $('explain').textContent='本进程该档的运行顺序为 '+[...rows].sort((a,b)=>a.phase-b.phase).map(r=>names[r.threads]+'（窗口 '+(r.phase+1)+'）').join(' → ')+'。';
+ $('rows').innerHTML=rows.map((r,i)=>'<tr>'+[names[i],ms(r.gap),ms(r.mean),r.crossings+' / 11',r.peak,ms(r.tail),ms(r.elapsed),i?r.prep_used+' / '+r.writes:'—',i?r.prep_high+' / 48':'—'].map(a=>'<td>'+a+'</td>').join('')+'</tr>').join('');
+}
+function draw(){
+ for(const b of $('sizes').children)b.setAttribute('aria-pressed',Number(b.dataset.size)===size);
+ const groups=[0,1,2,3,4,5].map(pair);
+ const worst=groups.flat().reduce((a,b)=>a.max>b.max?a:b);
+ $('outlier').textContent='每条路径共 72 个保存刻。该档最慢一刻出现在进程 '+worst.fork+' 的'+names[worst.threads]+'，耗时 '+ms(worst.max)+' ms，已计入均值。';
+ const mean=(key,i)=>groups.reduce((total,row)=>total+row[i][key],0)/groups.length;
+ $('kpis').innerHTML=names.map((name,i)=>'<article style="border-color:'+colors[i]+'">'+name+' · 保存刻均值<b>'+ms(mean('mean',i))+' ms</b><small>平均收尾 '+ms(mean('tail',i))+' ms · 连续落后 '+groups.filter(g=>g[i].growing).length+' / 6</small></article>').join('');
+ const metric=$('metric').value,unit=metric==='peak'?'笔':'ms';
+ const batch=['serialize','metadata','mailbox_cpu','prep_cpu','prep_wait','region'].includes(metric);
+ const amount=v=>unit==='笔'?v:v/(batch?12e6:1e6);
+ $('title').textContent=$('metric').selectedOptions[0].textContent+' ('+unit+')';
+ let {x,y,html}=grid(Math.max(...groups.flat().map(r=>amount(r[metric]))),$('title').textContent,groups.length);
+ groups.forEach((g,f)=>g.forEach((r,i)=>{
+  const v=amount(r[metric]),u=unit==='笔'?v:v.toFixed(1);
+  const cx=x(f)+42*(i-1);
+  html+='<rect x="'+(cx-17)+'" y="'+y(v)+'" width="34" height="'+(230-y(v))+'" rx="3" fill="'+colors[i]+'"><title>'+names[i]+' · '+v.toFixed(2)+' '+unit+'</title></rect><text class="val" x="'+cx+'" y="'+(y(v)-6)+'" text-anchor="middle">'+u+'</text>';
+ }));
+ $('bars').innerHTML=html+'</svg>';
+ const wins=(a,b)=>groups.filter(g=>g[a][metric]<g[b][metric]).length;
+ $('message').textContent='与原路径相比，单线程有 '+wins(1,0)+' / 6 组更低，双线程有 '+wins(2,0)+' / 6 组更低。单线程与双线程直接比较，单线程有 '+wins(1,2)+' / 6 组更低。';
+ lines();
+}
+$('fork').onchange=lines;$('metric').onchange=draw;draw();
+</script></html>
