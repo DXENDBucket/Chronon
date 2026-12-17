@@ -12,6 +12,8 @@
 
 **给模组作者**　[Chronon 0.1.0-alpha.5 库](dist/chronon-neoforge-1.21.1-0.1.0-alpha.5.jar) · [压机迁移与调度 API](docs/scheduler.md) · [批量查询接入](docs/library.md)
 
+[实验 55　同进程交替检查原版空桶](experiments/55/README.md) · [判定](experiments/55/verdict.csv) · [配对](experiments/55/pairs.csv) · [方法](experiments/55/method.md)
+
 [实验 54　27 格的物品栈都没换，能否沿用空桶结论](experiments/54/README.md) · [策略汇总](experiments/54/summary.csv) · [真实抽取](experiments/54/runs/cache54-0.csv) · [复现](experiments/54/method.md)
 
 [实验 53　同一进程里换一组核心会差多少](experiments/53/README.md) · [配对差](experiments/53/pairs.csv) · [核心落点](experiments/53/cores.csv) · [复现](experiments/53/method.md)

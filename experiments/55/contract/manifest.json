@@ -1,0 +1,64 @@
+{
+  "base": "b8dbfb1c9efaa94a91c10fb49f10679bd785c34d",
+  "java": "java version \"21.0.9\" 2025-10-21 LTS\nJava(TM) SE Runtime Environment (build 21.0.9+7-LTS-338)\nJava HotSpot(TM) 64-Bit Server VM (build 21.0.9+7-LTS-338, mixed mode, sharing)\n",
+  "logical": 16,
+  "sources": {
+    "examples/line-mod/src/main/java/example/line/StonePress.java": "6bfbd6582033d5d8a4c2a9181fd75647522e71bf29c503e0013e33b7d91efb11",
+    "examples/line-mod/src/main/resources/assets/stone_line/blockstates/press.json": "0daa570867e59e24b837397508e6fad2ec1943c51fb15e0e98c032221c572196",
+    "examples/line-mod/src/main/resources/assets/stone_line/lang/en_us.json": "ec71e96f29eff02ba42e5b7eacc49a70a31c5eac8477daedcedebfeb0bedf7ac",
+    "examples/line-mod/src/main/resources/assets/stone_line/lang/zh_cn.json": "a140c6203eb38cd4d37d8a67a26c9f794b4c2228b60a024c8f980efa66b15a7e",
+    "examples/line-mod/src/main/resources/assets/stone_line/models/block/press.json": "5ad6d13095b7723b27c315c0f44c3e11121bc727bb308da71a5ab67a173617e1",
+    "examples/line-mod/src/main/resources/assets/stone_line/models/item/press.json": "a3a61543fd48796ab29e0c5c579703967e19237c039d5a49d8d89922b5bc1d38",
+    "examples/line-mod/src/main/resources/data/stone_line/loot_table/blocks/press.json": "9c0f1b276e2cac198e20660a9ec504b62a2db9be1cd9921072f6f25c406f981f",
+    "examples/line-mod/src/main/resources/META-INF/neoforge.mods.toml": "965f2b28653dc5b66c6f0ca5cec761b06677e11df4470113b6f85c48c628674b",
+    "experiments/01/results/capacity/environment.json": "bcc8fb573765b416b3f258de43b4309fe5f3cfa8ffb1db8a8a97beb24526b8c8",
+    "experiments/01/results/snapshot.zip": "46ad78b6afa25d285e5606181af6590e30431d07d1a71de624fc24366af6bbd7",
+    "experiments/48/actions.csv": "6397156f6250e1747aecb4ac0dda9e03f7f45a013db4ffc0198cfe029bd3173f",
+    "experiments/48/LineLab.java": "2b890c2c5103154fc961628527d5df15c3703b2205342902572ac3938abcd65a",
+    "tools/lab.py": "79c1734811a0f6aa64281a671e5ded08c4c177384b6b374c7005094939e5da65",
+    "tools/line48_runs.py": "01d2449c709ed2f15fa0bef8b79ccab1b77a5a8ca8fd723f3b6a5fd2cf01d1b2",
+    "tools/guard49_runs.py": "27b31aa11f698e199eb37d7602bde1bc3077157071e3527cfc03df5bc4e5500c",
+    "experiments/49/Bench49.java": "cd9d68404613caf989dd9ff7e25278a1702202d6f829153c5c0c357e0bdec04a",
+    "experiments/49/Hooks49.java": "c38d759bde259e4415f916c342ecaa7789f1f8393bd75ff5bba2a4b0cc977930",
+    "experiments/49/Observe49.java": "84983ac6f314b92cbcc837d2b9ae3a8f45708e3773d535701a3915eba8240f17",
+    "experiments/49/contract/manifest.json": "c211f393c0c83cfa8f95497b707f424fad6bd20786399234c6c9534bc7db1451",
+    "experiments/49/observe/manifest.json": "58d6f9eb6f34965c9fa14abde5307fb99b8b15e5c4232c2e76ac3ba4de7580fe",
+    "tools/guard49_contract.py": "7c5dfd785c5c777e25979e80288150e84e07b6028cfaa58c93111b8aca74609b",
+    "tools/guard49_observe.py": "9c2ba08fc8f238dbb010927af148886c562dd1470b4f8a14bda73b9334253cef",
+    "tools/history50_runs.py": "f69f8ca54af7dd16a576d8b3c3b102b475009d6828e2193c19b64ceb38355280",
+    "tools/guard49_report.py": "71f425215abd6d5cc4850dca436e16dc786e34c6628acfc1de7a39782f803dfa",
+    "experiments/49/runs/manifest.json": "9a42e8428705639e198c328fbe41ead59e2b8fc30d3eaa9eac04e3565d871391",
+    "experiments/54/Cache54.java": "f4c070d2b7c1f2416c2f73f8cdce79be78819fd38d38956bfc3a01d65c4e974c",
+    "tools/cache54.py": "63c7c84130411a6cef11a5c86c6f58b458f57ae439ef1a9edab8d85fab1ec13a",
+    "experiments/54/runs/manifest.json": "f6e26a4914c42f413d04a17805fb5b89532a45205c49a7843ebf0e780f3b7982",
+    "experiments/55/Gate55.java": "1535b3bf54503056617aa3e71a4786077c16a995a59af3193d959557523be7c6",
+    "experiments/55/Guard55.java": "a8a5ce3d2071014f2c08b87553e173c19412b84739c8163a9b1c0ad27fe29f22",
+    "tools/scan55_contract.py": "1eedfa32a582dc38fb113ec7e5b11cca3c764563fedb63b054b8cb42bd898e04"
+  },
+  "jobs": [
+    "scan55",
+    "count55"
+  ],
+  "flags": [
+    "-Xms1G",
+    "-Xmx3G",
+    "-XX:+UseG1GC",
+    "-Dfile.encoding=UTF-8"
+  ],
+  "properties": "level-type=minecraft\\:flat\nlevel-seed=1002026\ngenerate-structures=false\nserver-ip=127.0.0.1\nserver-port=0\nenable-status=false\nenable-query=false\nenable-rcon=false\nwhite-list=true\nview-distance=6\nsimulation-distance=6\nspawn-animals=false\nspawn-monsters=false\nspawn-npcs=false\ndifficulty=peaceful\n",
+  "hardware": [
+    "Intel(R) Core(TM) Ultra 7 255H",
+    "16193752",
+    "10.0.26300.0"
+  ],
+  "jars": {
+    "A": "e01fa26227d03844e12987376472278c99270c10107169ce43611753787c1161",
+    "scan55": "9647479ef6a80a0a2222541a06d526ee4bd87dde5f47babe548c37e316842d79",
+    "count55": "bf3e14993fccca39e5340fff89d024cd5a6e4b140b51b3e31b5810b3189b6df6"
+  },
+  "files": {
+    "count55.csv": "f6ccb80ae1485eb9a0017e62edfcfb747841250db3271b8f85cb31c4a283321f",
+    "counts.txt": "5554bbe702e8815280bb4ab59e0f486106155ff318c607c14f8c60e1506ce8cd",
+    "scan55.csv": "f6ccb80ae1485eb9a0017e62edfcfb747841250db3271b8f85cb31c4a283321f"
+  }
+}
