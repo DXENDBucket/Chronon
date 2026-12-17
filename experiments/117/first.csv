@@ -1,0 +1,16 @@
+left,right,step,kind,station,a_press,a_pipe,a_before,a_entering,a_leaving,a_input,a_progress,a_out,a_cool,b_press,b_pipe,b_before,b_entering,b_leaving,b_input,b_progress,b_out,b_cool
+live,host,14,state,0,1,2,0,0,0,1,6,0,2,1244,1279,0,0,0,1,5,0,3
+live,host,14,order,0,1,2,0,0,0,1,6,0,2,1244,1279,0,0,0,1,5,0,3
+live,host,16,ranks,0,1,2,1,1,0,1,0,1,8,1244,1279,0,0,0,1,7,0,1
+live,host,16,contents,0,1,2,1,1,0,1,0,1,8,1244,1279,0,0,0,1,7,0,1
+live,host,16,commit,0,1,2,1,1,0,1,0,1,8,1244,1279,0,0,0,1,7,0,1
+live,direct,14,state,0,1,2,0,0,0,1,6,0,2,1244,1279,0,0,0,1,5,0,3
+live,direct,14,order,0,1,2,0,0,0,1,6,0,2,1244,1279,0,0,0,1,5,0,3
+live,direct,16,ranks,0,1,2,1,1,0,1,0,1,8,1244,1279,0,0,0,1,7,0,1
+live,direct,16,contents,0,1,2,1,1,0,1,0,1,8,1244,1279,0,0,0,1,7,0,1
+live,direct,16,commit,0,1,2,1,1,0,1,0,1,8,1244,1279,0,0,0,1,7,0,1
+host,direct,14,order,24,2032,1939,0,0,0,1,5,0,3,1904,1811,0,0,0,1,5,0,3
+host,direct,17,ranks,24,2032,1939,2025,2,1,1,0,1,8,1904,1811,1897,2,1,1,0,1,8
+host,direct,-1,commit,-1,,,,,,,,,,,,,,,,,,
+host,direct,-1,contents,-1,,,,,,,,,,,,,,,,,,
+host,direct,-1,state,-1,,,,,,,,,,,,,,,,,,
