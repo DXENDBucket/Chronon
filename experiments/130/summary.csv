@@ -1,0 +1,3 @@
+mode,variant,ticks,mean_us,p50_us,p95_us,p99_us,max_us,over50,over50_pct,blocks_us,other_us,cpu_us,alloc_B,heap_peak_MiB,saves,qmax,done,made,added,pending_max,peak_count,direct_calls
+aligned,all,1080,4699.783,311.5,31509.5,47213.9,67855.5,8,0.7407,3571.974,1127.809,4021.991,3692582.47,874.53,0,0,0,8294400,0,3072000,61440,16588800
+aligned,local,1080,4294.267,324.7,28891.9,50560.5,71665.0,11,1.0185,3187.821,1106.446,3833.912,3626999.08,873.71,0,0,0,8294400,0,3072000,61440,16588800
