@@ -14,6 +14,8 @@
 
 **给模组作者**　[Chronon 0.1.0-alpha.5 库](dist/chronon-neoforge-1.21.1-0.1.0-alpha.5.jar) · [压机迁移与调度 API](docs/scheduler.md) · [批量查询接入](docs/library.md)
 
+[实验 98　同刻两次清脏，哪里会漏写](experiments/98/README.md) · [汇总](experiments/98/summary.csv) · [方法](experiments/98/method.md)
+
 [实验 97　把区块查找移出反复标脏的路径](experiments/97/README.md) · [汇总](experiments/97/summary.csv) · [方法](experiments/97/method.md)
 
 [实验 96　回调修改下一台机器，已经执行的前缀怎么办](experiments/96/README.md) · [汇总](experiments/96/summary.csv) · [方法](experiments/96/method.md)
