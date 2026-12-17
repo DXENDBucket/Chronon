@@ -14,6 +14,8 @@
 
 **给模组作者**　[Chronon 0.1.0-alpha.5 库](dist/chronon-neoforge-1.21.1-0.1.0-alpha.5.jar) · [压机迁移与调度 API](docs/scheduler.md) · [批量查询接入](docs/library.md)
 
+[实验 95　用已核对的真实顺序直接执行机器和漏斗](experiments/95/README.md) · [汇总](experiments/95/summary.csv) · [方法](experiments/95/method.md)
+
 [实验 94　轮换抽样能把交付成本分准吗](experiments/94/README.md) · [抽样分段](experiments/94/parts.csv) · [方法](experiments/94/method.md)
 
 [实验 93　同一刻里要同时省下哪些工作](experiments/93/README.md) · [汇总](experiments/93/summary.csv) · [方法](experiments/93/method.md)
