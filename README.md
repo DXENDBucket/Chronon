@@ -18,6 +18,8 @@
 
 **给模组作者**　[Chronon 0.1.0-alpha.5 库](dist/chronon-neoforge-1.21.1-0.1.0-alpha.5.jar) · [压机迁移与调度 API](docs/scheduler.md) · [批量查询接入](docs/library.md)
 
+[实验 131　两个独立模组能否在同一刻互相改变生产结果](experiments/131/README.md)
+
 [实验 130　交付前还原全部进度，还是轮到哪组才还原](experiments/130/README.md)
 
 [实验 129　世界需要记住每台机器的进度吗](experiments/129/README.md)

@@ -1,0 +1,49 @@
+CHRONON module=control.Traffic
+CHRONON module=line.Press
+CHRONON modules=2
+CHRONON tickHook=1
+CHRONON installed=2
+BARRIER_freeze
+LINE armed=0 latch=0
+BARRIER_arm
+LINE tick=1 time=54 work=286331153 canceled=0 made=0 reads=16 probes=0 batches=0
+LINE tick=2 time=55 work=572662306 canceled=0 made=0 reads=16 probes=0 batches=0
+LINE tick=3 time=56 work=858993459 canceled=0 made=0 reads=16 probes=0 batches=0
+LINE tick=4 time=57 work=1145324612 canceled=0 made=0 reads=16 probes=0 batches=0
+LINE tick=5 time=58 work=1431655765 canceled=0 made=0 reads=16 probes=0 batches=0
+LINE tick=6 time=59 work=1717986918 canceled=0 made=0 reads=16 probes=0 batches=0
+BARRIER_after_6
+BARRIER_off
+LINE tick=7 time=60 work=2004318055 canceled=0 made=0 reads=16 probes=0 batches=0
+BARRIER_after_7
+BARRIER_on
+EV B0 8/1/0 6/1/0 7/1/0 7/1/0 7/1/0 7/1/0 7/1/0 7/1/0
+EV X0 8/1/0 0/0/0 7/1/0 7/1/0 7/1/0 7/1/0 7/1/0 7/2/0
+EV B2 8/1/0 0/0/0 8/1/0 7/1/0 7/1/0 7/1/0 7/1/0 7/2/0
+EV R2 8/1/0 0/1/0 0/0/0 7/1/0 7/1/0 7/1/0 7/1/0 7/2/0
+EV F3 8/1/0 0/1/0 0/0/0 0/0/1 7/1/0 7/1/0 7/1/0 7/2/0
+EV A3 8/1/0 0/1/0 0/1/0 0/0/1 7/1/64 7/1/0 7/1/0 7/1/0
+EV F5 8/1/0 0/1/0 0/1/0 0/0/1 8/1/64 0/0/1 7/1/0 7/1/0
+EV A5 8/1/0 0/1/0 0/1/0 0/0/1 8/1/0 0/0/1 7/1/0 7/1/0
+EV B7 8/1/0 0/1/0 0/1/0 0/0/1 8/1/0 0/0/1 0/0/1 8/1/0
+EV R7 8/1/0 0/1/0 0/1/0 0/0/1 8/1/0 0/0/1 0/0/1 8/1/0
+EV F7 8/1/0 0/1/0 0/1/0 0/0/1 8/1/0 0/0/1 0/0/1 0/0/1
+EV A7 8/1/0 0/1/0 0/1/0 0/0/1 8/1/0 0/0/1 0/0/1 0/0/1
+LINE tick=8 time=61 work=524296 canceled=1 made=232 reads=31 probes=6 batches=0
+BARRIER_after_8
+EV B0 8/1/0 0/1/0 0/1/0 0/0/1 8/1/0 0/0/1 0/0/1 0/0/1
+EV R0 8/1/0 0/1/0 0/1/0 0/0/1 8/1/0 0/0/1 0/0/1 0/0/1
+EV B4 0/0/1 1/1/0 1/1/0 0/0/1 8/1/0 0/0/1 0/0/1 0/0/1
+EV R4 0/0/1 1/1/0 1/1/0 0/0/1 8/1/0 0/0/1 0/0/1 0/0/1
+LINE tick=9 time=62 work=272 canceled=0 made=17 reads=18 probes=2 batches=0
+LINE tick=10 time=63 work=544 canceled=0 made=0 reads=16 probes=0 batches=0
+LINE tick=11 time=64 work=816 canceled=0 made=0 reads=16 probes=0 batches=0
+LINE tick=12 time=65 work=1088 canceled=0 made=0 reads=16 probes=0 batches=0
+LINE tick=13 time=66 work=1360 canceled=0 made=0 reads=16 probes=0 batches=0
+LINE tick=14 time=67 work=1632 canceled=0 made=0 reads=16 probes=0 batches=0
+LINE tick=15 time=68 work=1904 canceled=0 made=0 reads=16 probes=0 batches=0
+EV B2 0/0/1 0/0/1 8/1/0 0/0/1 0/0/1 0/0/1 0/0/1 0/0/1
+EV R2 0/0/1 0/0/1 8/1/0 0/0/1 0/0/1 0/0/1 0/0/1 0/0/1
+LINE tick=16 time=69 work=0 canceled=0 made=6 reads=18 probes=2 batches=0
+BARRIER_after_16
+BARRIER_saved

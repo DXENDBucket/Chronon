@@ -1,0 +1,9 @@
+job,ticks,events,made,reads,probes,batches,disk
+seed,0,0,0,0,0,0,0
+Pwhole,16,9,8,275,10,0,8
+Cwhole,16,9,8,138,8,23,8
+Pcut,8,6,4,143,6,0,4
+Ccut,8,6,4,74,5,12,4
+Cresume,8,3,4,64,3,11,8
+Presume,8,3,4,132,4,0,8
+inspect,0,0,0,0,0,0,8

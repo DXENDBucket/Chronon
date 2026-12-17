@@ -1,0 +1,24 @@
+CHRONON module=control.Traffic
+CHRONON module=line.Press
+CHRONON modules=2
+CHRONON tickHook=1
+CHRONON installed=2
+BARRIER_freeze
+LINE armed=524296 latch=1
+BARRIER_arm
+EV B0 8/1/0 0/1/0 0/1/0 0/0/1 8/1/0 0/0/1 0/0/1 0/0/1
+EV R0 8/1/0 0/1/0 0/1/0 0/0/1 8/1/0 0/0/1 0/0/1 0/0/1
+EV B4 0/0/1 1/1/0 1/1/0 0/0/1 8/1/0 0/0/1 0/0/1 0/0/1
+EV R4 0/0/1 1/1/0 1/1/0 0/0/1 8/1/0 0/0/1 0/0/1 0/0/1
+LINE tick=1 time=67 work=272 canceled=0 made=17 reads=8 probes=2 batches=3
+LINE tick=2 time=68 work=544 canceled=0 made=0 reads=8 probes=0 batches=1
+LINE tick=3 time=69 work=816 canceled=0 made=0 reads=8 probes=0 batches=1
+LINE tick=4 time=70 work=1088 canceled=0 made=0 reads=8 probes=0 batches=1
+LINE tick=5 time=71 work=1360 canceled=0 made=0 reads=8 probes=0 batches=1
+LINE tick=6 time=72 work=1632 canceled=0 made=0 reads=8 probes=0 batches=1
+LINE tick=7 time=73 work=1904 canceled=0 made=0 reads=8 probes=0 batches=1
+EV B2 0/0/1 0/0/1 8/1/0 0/0/1 0/0/1 0/0/1 0/0/1 0/0/1
+EV R2 0/0/1 0/0/1 8/1/0 0/0/1 0/0/1 0/0/1 0/0/1 0/0/1
+LINE tick=8 time=74 work=0 canceled=0 made=6 reads=8 probes=1 batches=2
+BARRIER_after_8
+BARRIER_saved
