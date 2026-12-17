@@ -1,0 +1,32 @@
+{
+  "sources": {
+    "tools/columns134_runs.py": "696291e0233363117b98dd47a70f3ce40518dc366c622775f51ad929fbdcf7d0",
+    "experiments/134/Columns134.java": "d51fa063a5c6ed0d21996a9c2db28807f3441b82c4db78e475657ff3d26e600d",
+    "experiments/134/Counterexample.java": "4f91b926dbb6b609bf0c458b3b4822eb75e21ed476c8c7b5d82801047480948d",
+    "experiments/131/host/Gate.java": "1c66a083a80ad6426b90c99a7ddaa9e87208b610f019634d89b14568088d5d1a",
+    "experiments/131/host/Ports.java": "5995e678c8bb33892c80b5c550116e6d28264fb4e81721850aa0efdbb24a66e4",
+    "experiments/131/mod/Engine.java": "bb5b9987ac85940508e86c01ad3a2ec0194430e4456d314d9eb7fd526fb3d9b1",
+    "experiments/127/host/TickModule.java": "58b3a3d43b86191b57ec33f6068de140b4418affe00d164aa0504c581c2beeba"
+  },
+  "flags": [
+    "-Xms512m",
+    "-Xmx512m",
+    "-XX:+UseG1GC",
+    "-Dfile.encoding=UTF-8"
+  ],
+  "os": "Windows-11-10.0.26300-SP0",
+  "runs": 4,
+  "base": "6e358688c74205b554f076991fc6de319e512b58",
+  "java": "java version \"21.0.9\" 2025-10-21 LTS\nJava(TM) SE Runtime Environment (build 21.0.9+7-LTS-338)\nJava HotSpot(TM) 64-Bit Server VM (build 21.0.9+7-LTS-338, mixed mode, sharing)\n",
+  "files": {
+    "0.csv.gz": "36dc6d389022ca893d8b705a21f4d8baeb3c24ec2519d781515091906e5b68d6",
+    "0.txt": "de5616aa8972c3d01fe2ebe4b43d450bf81d6b6e1f3612873fa499673fb19a7d",
+    "1.csv.gz": "b0d3e6b918a3974481dc2148a8a2d188affc2f006cd50e80f332478565094c86",
+    "1.txt": "de5616aa8972c3d01fe2ebe4b43d450bf81d6b6e1f3612873fa499673fb19a7d",
+    "2.csv.gz": "4cd7dfc85f83a5f4169e66307fbfe34b42c9676ddb29dc6963ec1e95437661db",
+    "2.txt": "de5616aa8972c3d01fe2ebe4b43d450bf81d6b6e1f3612873fa499673fb19a7d",
+    "3.csv.gz": "321807462b4e23c8ebd950d5eb1a04c256c9f349299e56b21013e5eab863643d",
+    "3.txt": "de5616aa8972c3d01fe2ebe4b43d450bf81d6b6e1f3612873fa499673fb19a7d",
+    "counter.txt": "56d57dfdfc239ef097504a26f075a324f5711fe60cc800cb90030b99a4c8ce00"
+  }
+}

@@ -1,0 +1,3 @@
+P prev=1 next=6 cancel=2 made=1 expired=1
+C prev=1 next=6 cancel=2 made=1 expired=1
+X prev=1 next=7 cancel=0 made=3 expired=1
