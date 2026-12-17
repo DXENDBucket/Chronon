@@ -14,6 +14,8 @@
 
 **给模组作者**　[Chronon 0.1.0-alpha.5 库](dist/chronon-neoforge-1.21.1-0.1.0-alpha.5.jar) · [压机迁移与调度 API](docs/scheduler.md) · [批量查询接入](docs/library.md)
 
+[实验 84　运输通知压低尖峰，也增加了部分慢刻](experiments/84/README.md) · [汇总](experiments/84/summary.csv) · [方法](experiments/84/method.md)
+
 [实验 83　运输链可跳过哪些邻居通知](experiments/83/README.md) · [汇总](experiments/83/summary.csv) · [方法](experiments/83/method.md)
 
 [实验 82　上桶持续供料后的同步搬运尖峰](experiments/82/README.md) · [汇总](experiments/82/summary.csv) · [方法](experiments/82/method.md)

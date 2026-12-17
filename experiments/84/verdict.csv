@@ -1,0 +1,3 @@
+n,mean_gain_us,mean_net_us,net_min_us,net_max_us,wins,p_slow,c_slow,restored,strict_restored,pass_capacity
+16384,-325.35,-1302.441,-5299.782,2914.782,1,0,0,0,0,0
+61440,5007.543,2886.204,2241.317,3617.028,3,0,0,0,0,0
