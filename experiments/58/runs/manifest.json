@@ -1,0 +1,388 @@
+{
+  "base": "ed0be38b8a88bdcd50e8153a114c3e0f324673f9",
+  "java": "java version \"21.0.9\" 2025-10-21 LTS\nJava(TM) SE Runtime Environment (build 21.0.9+7-LTS-338)\nJava HotSpot(TM) 64-Bit Server VM (build 21.0.9+7-LTS-338, mixed mode, sharing)\n",
+  "logical": 16,
+  "sources": {
+    "examples/line-mod/src/main/java/example/line/StonePress.java": "6bfbd6582033d5d8a4c2a9181fd75647522e71bf29c503e0013e33b7d91efb11",
+    "examples/line-mod/src/main/resources/assets/stone_line/blockstates/press.json": "0daa570867e59e24b837397508e6fad2ec1943c51fb15e0e98c032221c572196",
+    "examples/line-mod/src/main/resources/assets/stone_line/lang/en_us.json": "ec71e96f29eff02ba42e5b7eacc49a70a31c5eac8477daedcedebfeb0bedf7ac",
+    "examples/line-mod/src/main/resources/assets/stone_line/lang/zh_cn.json": "a140c6203eb38cd4d37d8a67a26c9f794b4c2228b60a024c8f980efa66b15a7e",
+    "examples/line-mod/src/main/resources/assets/stone_line/models/block/press.json": "5ad6d13095b7723b27c315c0f44c3e11121bc727bb308da71a5ab67a173617e1",
+    "examples/line-mod/src/main/resources/assets/stone_line/models/item/press.json": "a3a61543fd48796ab29e0c5c579703967e19237c039d5a49d8d89922b5bc1d38",
+    "examples/line-mod/src/main/resources/data/stone_line/loot_table/blocks/press.json": "9c0f1b276e2cac198e20660a9ec504b62a2db9be1cd9921072f6f25c406f981f",
+    "examples/line-mod/src/main/resources/META-INF/neoforge.mods.toml": "965f2b28653dc5b66c6f0ca5cec761b06677e11df4470113b6f85c48c628674b",
+    "experiments/01/results/capacity/environment.json": "bcc8fb573765b416b3f258de43b4309fe5f3cfa8ffb1db8a8a97beb24526b8c8",
+    "experiments/01/results/snapshot.zip": "46ad78b6afa25d285e5606181af6590e30431d07d1a71de624fc24366af6bbd7",
+    "experiments/48/actions.csv": "6397156f6250e1747aecb4ac0dda9e03f7f45a013db4ffc0198cfe029bd3173f",
+    "experiments/48/LineLab.java": "2b890c2c5103154fc961628527d5df15c3703b2205342902572ac3938abcd65a",
+    "tools/lab.py": "79c1734811a0f6aa64281a671e5ded08c4c177384b6b374c7005094939e5da65",
+    "tools/line48_runs.py": "01d2449c709ed2f15fa0bef8b79ccab1b77a5a8ca8fd723f3b6a5fd2cf01d1b2",
+    "tools/guard49_runs.py": "27b31aa11f698e199eb37d7602bde1bc3077157071e3527cfc03df5bc4e5500c",
+    "experiments/49/Bench49.java": "cd9d68404613caf989dd9ff7e25278a1702202d6f829153c5c0c357e0bdec04a",
+    "experiments/49/Hooks49.java": "c38d759bde259e4415f916c342ecaa7789f1f8393bd75ff5bba2a4b0cc977930",
+    "experiments/49/Observe49.java": "84983ac6f314b92cbcc837d2b9ae3a8f45708e3773d535701a3915eba8240f17",
+    "experiments/49/contract/manifest.json": "c211f393c0c83cfa8f95497b707f424fad6bd20786399234c6c9534bc7db1451",
+    "experiments/49/observe/manifest.json": "58d6f9eb6f34965c9fa14abde5307fb99b8b15e5c4232c2e76ac3ba4de7580fe",
+    "tools/guard49_contract.py": "7c5dfd785c5c777e25979e80288150e84e07b6028cfaa58c93111b8aca74609b",
+    "tools/guard49_observe.py": "9c2ba08fc8f238dbb010927af148886c562dd1470b4f8a14bda73b9334253cef",
+    "tools/history50_runs.py": "f69f8ca54af7dd16a576d8b3c3b102b475009d6828e2193c19b64ceb38355280",
+    "tools/guard49_report.py": "71f425215abd6d5cc4850dca436e16dc786e34c6628acfc1de7a39782f803dfa",
+    "experiments/49/runs/manifest.json": "9a42e8428705639e198c328fbe41ead59e2b8fc30d3eaa9eac04e3565d871391",
+    "experiments/54/Cache54.java": "f4c070d2b7c1f2416c2f73f8cdce79be78819fd38d38956bfc3a01d65c4e974c",
+    "tools/cache54.py": "63c7c84130411a6cef11a5c86c6f58b458f57ae439ef1a9edab8d85fab1ec13a",
+    "experiments/54/runs/manifest.json": "f6e26a4914c42f413d04a17805fb5b89532a45205c49a7843ebf0e780f3b7982",
+    "experiments/55/Gate55.java": "1535b3bf54503056617aa3e71a4786077c16a995a59af3193d959557523be7c6",
+    "experiments/55/Guard55.java": "a8a5ce3d2071014f2c08b87553e173c19412b84739c8163a9b1c0ad27fe29f22",
+    "tools/scan55_contract.py": "1eedfa32a582dc38fb113ec7e5b11cca3c764563fedb63b054b8cb42bd898e04",
+    "experiments/56/Proof56.java": "0976caebe340926fccf50b6d6f22518fb8a1ab0a83f89d8616b27052f52a61be",
+    "experiments/56/Tracked56.java": "488923bc692d0063e0e4927834aed0eaa95b468355cd4df50028d278393e5d9c",
+    "experiments/56/Barrel56.java": "92c15437c27cff348fb35b1f7e96a69db9a429b7821679a1cd880c2626aa4b94",
+    "experiments/56/Probe56.java": "b3f93fd2aee64cad67266adce9218facba400c6c1737d45195a4826f048c3332",
+    "experiments/56/Access56.java": "3f8b4c338b92a8a6176c80a3a50b084beb773970f213e433bd0a6ba1c809f075",
+    "tools/mask56_runs.py": "17f857d26a95af2c54d840e97c009280e2130a89eb23dc28d528a70f9b2df589",
+    "experiments/57/Probe57.java": "1f24dc83544ac91c57fb2b44c6f09e16167019a5b1dd0f5faeedb6e266bf9e83",
+    "experiments/57/Count57.java": "c96722aad8c15de93fea89d7bb53d219e4360ef06881912a5c9e042133e552dd",
+    "experiments/57/Guard57.java": "152983bd34f1a141a3d7d36715eaabc95903551b5d23eabc88332f6bd80a7f3a",
+    "experiments/56/runs/manifest.json": "0dc5a25c1a9773a1360d72fff4cd2f6675b2051259be5dbb24397caf29442eed",
+    "tools/bits57_runs.py": "4a37ee19f7246aab696ac1b0b4366d58c1bb06dc80467ea749faaea2313e1f3d",
+    "experiments/52/Pull52.java": "5a1709297de2a8fe5d02b01fe9a8670f73166d9b2def966e39ac1691fc514da2",
+    "experiments/52/Hooks52.java": "f49065a03f199fa909c6c0c67de8c2aae351c7a61234fd05713b1bcd8e743269",
+    "tools/hopper52_runs.py": "b60ff42c7c8f74e148aa43d81051d01fdf2a66621af1d146c1fc17602ed337a0",
+    "tools/deploy58_runs.py": "0a3cab8242dd9a08605262a780abe4f6e29256da346a4727126e65de9c3cb2a2",
+    "experiments/57/runs/manifest.json": "fa6ba65d3125d767d928c6c0796240c171e9ddc4a04a62ad120107d23e254f69"
+  },
+  "jobs": [
+    "0A58P",
+    "0A58S",
+    "0A58I",
+    "1A58S",
+    "1A58I",
+    "1A58P",
+    "2A58I",
+    "2A58P",
+    "2A58S"
+  ],
+  "plans": {
+    "0A58P": [
+      [
+        "idle",
+        0,
+        128,
+        224
+      ],
+      [
+        "sparse",
+        64,
+        64,
+        160
+      ],
+      [
+        "feed0",
+        4096,
+        32,
+        129
+      ],
+      [
+        "feed26",
+        4096,
+        32,
+        129
+      ],
+      [
+        "used",
+        0,
+        32,
+        128
+      ]
+    ],
+    "0A58S": [
+      [
+        "idle",
+        0,
+        128,
+        224
+      ],
+      [
+        "sparse",
+        64,
+        64,
+        160
+      ],
+      [
+        "feed0",
+        4096,
+        32,
+        129
+      ],
+      [
+        "feed26",
+        4096,
+        32,
+        129
+      ],
+      [
+        "used",
+        0,
+        32,
+        128
+      ]
+    ],
+    "0A58I": [
+      [
+        "idle",
+        0,
+        128,
+        224
+      ],
+      [
+        "sparse",
+        64,
+        64,
+        160
+      ],
+      [
+        "feed0",
+        4096,
+        32,
+        129
+      ],
+      [
+        "feed26",
+        4096,
+        32,
+        129
+      ],
+      [
+        "used",
+        0,
+        32,
+        128
+      ]
+    ],
+    "1A58S": [
+      [
+        "idle",
+        0,
+        128,
+        224
+      ],
+      [
+        "sparse",
+        64,
+        64,
+        160
+      ],
+      [
+        "feed26",
+        4096,
+        32,
+        129
+      ],
+      [
+        "feed0",
+        4096,
+        32,
+        129
+      ],
+      [
+        "used",
+        0,
+        32,
+        128
+      ]
+    ],
+    "1A58I": [
+      [
+        "idle",
+        0,
+        128,
+        224
+      ],
+      [
+        "sparse",
+        64,
+        64,
+        160
+      ],
+      [
+        "feed26",
+        4096,
+        32,
+        129
+      ],
+      [
+        "feed0",
+        4096,
+        32,
+        129
+      ],
+      [
+        "used",
+        0,
+        32,
+        128
+      ]
+    ],
+    "1A58P": [
+      [
+        "idle",
+        0,
+        128,
+        224
+      ],
+      [
+        "sparse",
+        64,
+        64,
+        160
+      ],
+      [
+        "feed26",
+        4096,
+        32,
+        129
+      ],
+      [
+        "feed0",
+        4096,
+        32,
+        129
+      ],
+      [
+        "used",
+        0,
+        32,
+        128
+      ]
+    ],
+    "2A58I": [
+      [
+        "idle",
+        0,
+        128,
+        224
+      ],
+      [
+        "sparse",
+        64,
+        64,
+        160
+      ],
+      [
+        "feed0",
+        4096,
+        32,
+        129
+      ],
+      [
+        "feed26",
+        4096,
+        32,
+        129
+      ],
+      [
+        "used",
+        0,
+        32,
+        128
+      ]
+    ],
+    "2A58P": [
+      [
+        "idle",
+        0,
+        128,
+        224
+      ],
+      [
+        "sparse",
+        64,
+        64,
+        160
+      ],
+      [
+        "feed0",
+        4096,
+        32,
+        129
+      ],
+      [
+        "feed26",
+        4096,
+        32,
+        129
+      ],
+      [
+        "used",
+        0,
+        32,
+        128
+      ]
+    ],
+    "2A58S": [
+      [
+        "idle",
+        0,
+        128,
+        224
+      ],
+      [
+        "sparse",
+        64,
+        64,
+        160
+      ],
+      [
+        "feed0",
+        4096,
+        32,
+        129
+      ],
+      [
+        "feed26",
+        4096,
+        32,
+        129
+      ],
+      [
+        "used",
+        0,
+        32,
+        128
+      ]
+    ]
+  },
+  "flags": [
+    "-Xms1G",
+    "-Xmx3G",
+    "-XX:+UseG1GC",
+    "-Dfile.encoding=UTF-8"
+  ],
+  "properties": "level-type=minecraft\\:flat\nlevel-seed=1002026\ngenerate-structures=false\nserver-ip=127.0.0.1\nserver-port=0\nenable-status=false\nenable-query=false\nenable-rcon=false\nwhite-list=true\nview-distance=6\nsimulation-distance=6\nspawn-animals=false\nspawn-monsters=false\nspawn-npcs=false\ndifficulty=peaceful\n",
+  "hardware": [
+    "Intel(R) Core(TM) Ultra 7 255H",
+    "16193752",
+    "10.0.26300.0"
+  ],
+  "generated": {
+    "bench": "f86d8054c1fbbb14755e7b2bec43ea0fd36bf07da6b1aab131e789a07ac933ec",
+    "scan": "f6f2c00861814874e71cb927cfe937262a64036a6bdf525690c30a2012ec1dd3"
+  },
+  "jars": {
+    "A": "e01fa26227d03844e12987376472278c99270c10107169ce43611753787c1161",
+    "P": "3aad721f37c059edc6720088d7f6a34825694ddcb09ccadd01e10c118939c32b",
+    "S": "e4f4d9abd0a91b7bb40e49344d303f5909d2e8892c78ab3d2717e167492e24d7",
+    "I": "92bbe1055cd70e192637542be6c54fa4236a6fa7bb40b184c3e26f03300fb56c"
+  },
+  "files": {
+    "0A58I.csv.gz": "ab74c1c894542379662bb9b1d6da39571a7661b0dd6da98317ce357e5da1d35c",
+    "0A58P.csv.gz": "5b7208f44f4703d47b1429e5d6d6fea15182d9c831a23fbee955b9341a397d76",
+    "0A58S.csv.gz": "9f033b0ec2e66f764142563801430e6803a51798abdcc5fe833b0ab8f140c1fb",
+    "1A58I.csv.gz": "b5f97ddacd26638f8180f8c7e3aaa424e155b24b790be576f10de1fb74d38e52",
+    "1A58P.csv.gz": "f3929497d02b26a645b76df0c9280d2f619376056a58bec59a0d6e42239180a6",
+    "1A58S.csv.gz": "576536e7ca544d58df9235034c25930e79b116cabc015c52eac1bed358c40608",
+    "2A58I.csv.gz": "a495e4f2164c3650d7c7c52496b948beada30d2d7e8e10f0ba50c7bbf652c4ff",
+    "2A58P.csv.gz": "97624a27690a785ac724933236437eeee74b5d816e94a26160d53fa7e90718f9",
+    "2A58S.csv.gz": "be42dfaa08344286ca6ae44c19bf1bddb1f1cd4de94bcf4ddc30b6ef43bb008e"
+  }
+}
