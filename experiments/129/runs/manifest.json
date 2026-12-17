@@ -1,0 +1,26 @@
+{
+  "sources": {
+    "experiments/129/Planes129.java": "7f2205a136da25abeec5d44e62ec72d432e78e651790d02b81e1d09c2d28952f",
+    "tools/planes129_runs.py": "f1da49e05bacf79ad03e8f334a827ff4df45c97095801833d1cf1c7c43b0e031"
+  },
+  "flags": [
+    "-Xms512m",
+    "-Xmx512m",
+    "-XX:+UseG1GC",
+    "-Dfile.encoding=UTF-8"
+  ],
+  "os": "Windows-11-10.0.26300-SP0",
+  "runs": 4,
+  "base": "ce568d321ef59bd507f9290344132c034b8997a4",
+  "java": "java version \"21.0.9\" 2025-10-21 LTS\nJava(TM) SE Runtime Environment (build 21.0.9+7-LTS-338)\nJava HotSpot(TM) 64-Bit Server VM (build 21.0.9+7-LTS-338, mixed mode, sharing)\n",
+  "files": {
+    "0.csv.gz": "054796dddc4318d44ea8c53ac002edc069ecc9f6a6e05e76346b3e0387840838",
+    "0.txt": "7327d3a4d44e32f5507fded7d7533a9d9769da1f56bc78aa33226935bffff1ce",
+    "1.csv.gz": "0a1558000f585e8f8ff9f43d8fb593b780d9a17161340c911be1ab5675f08d6e",
+    "1.txt": "7327d3a4d44e32f5507fded7d7533a9d9769da1f56bc78aa33226935bffff1ce",
+    "2.csv.gz": "0d432a9cfb466da76610f5f8ec4dcaace35ea68ec98d0ed6b950dc94959bd670",
+    "2.txt": "7327d3a4d44e32f5507fded7d7533a9d9769da1f56bc78aa33226935bffff1ce",
+    "3.csv.gz": "de9a4c16ab482b57e81fd38a8fafcd0710d936eba8ccf8f8c2495028366adbb0",
+    "3.txt": "7327d3a4d44e32f5507fded7d7533a9d9769da1f56bc78aa33226935bffff1ce"
+  }
+}

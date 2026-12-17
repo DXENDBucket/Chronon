@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chronon · 哪些世界看起来相同？</title>
+<style>
+:root{color-scheme:light;--ink:#17333a;--teal:#006b64;--rust:#a94a23;--line:#c7d9d6;--muted:#52696e}
+*{box-sizing:border-box}
+body{margin:0;background:#f2f6f4;color:var(--ink);font:16px/1.6 system-ui,"Microsoft YaHei",sans-serif}
+main{margin:auto;max-width:970px;padding:32px 22px 60px}
+header,section{margin-bottom:20px}
+section{background:white;border:1px solid var(--line);border-radius:16px;padding:22px}
+h1,h2,p{margin:0 0 .6em}h1{font-size:clamp(24px,4vw,35px)}h2{font-size:19px}
+a{color:var(--teal)}.kicker{letter-spacing:.12em;font:600 13px/1.8 ui-monospace,monospace;color:var(--teal)}
+small,.note{font-size:14px;color:var(--muted)}button{font:inherit;border-radius:8px;padding:6px 12px;color:var(--ink);background:#f1f6f4;border:1px solid var(--line);cursor:pointer}
+button:hover{background:#dfefea}button:focus-visible,input:focus-visible{outline:3px solid #4189b4}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(8,1fr);align-items:end;text-align:center;gap:8px}
+.machine{display:flex;gap:4px;align-items:center;flex-direction:column;border-radius:10px;background:#f4f8f7;padding:6px}
+.machine[data-diff=true]{box-shadow:inset 0 0 0 2px var(--rust)}
+.machine input{writing-mode:vertical-lr;direction:rtl;accent-color:var(--rust);height:105px;width:28px}
+.machine label,.tick{font-size:13px;color:var(--muted)}
+output{font:600 17px ui-monospace,monospace}.a{color:var(--teal)}.b{color:var(--rust)}
+.status{padding-top:12px;margin:0;font-weight:600}.bars{height:146px;display:flex;align-items:flex-end;justify-content:center;gap:4px;border-bottom:1px solid var(--line)}
+.bar{flex:1;max-width:33px;text-align:center;padding-bottom:5px;font-weight:600;position:relative;color:inherit}
+.bar:after{display:block;height:calc(var(--count)*13px);border-radius:4px 4px 0 0;content:"";background:currentColor}
+#cost{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}#cost b{display:block;font-size:1.4em;font-variant-numeric:tabular-nums}
+select{font:inherit;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:2px 8px}footer{display:flex;justify-content:space-between}
+@media(max-width:540px){main{padding:18px 10px}section{padding:14px}.grid{gap:3px}.machine{padding:5px 0}.machine input{width:24px}.machine label{font-size:12px}#cost{gap:8px;font-size:13px}#cost b{font-size:17px}.bar{font-size:14px}.bars{gap:2px}}
+</style>
+<main>
+<header>
+<p class="kicker">CHRONON　/　129　·　有限状态模型</p>
+<h1>哪些世界看起来相同？</h1>
+<p>八台压机各有一件原料，出口全满。先用供电控制各台进度，再统一断电。库存与供电相同，存档仍需记录每台已经工作了多久。</p>
+</header>
+<section>
+<h2>观察一　逐台读取当前进度</h2>
+<p class="note">每列上方是<span class="a">参考世界 A</span> 的进度。拖动滑块，调整<span class="b">世界 B</span> 中各台通电的刻数。描边标记当前进度有差异的机器。</p>
+<div class="controls"><button id="swap">交换两台机器</button><button id="sat">只把 7 改成 8</button><button id="shift">只把 7 改成 6</button><button id="reset">恢复一致</button></div>
+<div id="lanes" class="grid"></div>
+<p class="status" id="read"></p>
+</section>
+<section>
+<h2>观察二　只看每刻总产量</h2>
+<p class="note">接下来同时通电并打开全部出口，不再补料和单独干预。每列显示这一刻产出的件数，左边为<span class="a">世界 A</span>，右边为<span class="b">世界 B</span>。</p>
+<div id="hist" class="grid"></div>
+<p class="status" id="match" aria-live="polite"></p>
+</section>
+<section>
+<h2>至少需要多少位</h2>
+<p><label for="size">机器数　</label><select id="size"><option>8</option><option>64</option><option>512</option><option>61440</option></select></p>
+<div id="cost"></div>
+<p class="note" style="margin-top:14px">定长编码的理论下界。只算进度信息。第三种情形额外要求全体同初态且始终同步，无法表示上方的任意进度组合。下界没有包含索引、代码、库存或读写成本。</p>
+</section>
+<footer><a href="README.md">返回实验</a><a href="proof.md">证明与约束</a><a href="bounds.csv">穷举数据</a></footer>
+</main>
+<script>
+"use strict";
+const by=id=>document.getElementById(id),ref=[0,1,2,3,4,5,6,7];
+const controls=ref.map((v,i)=>{
+  const lane=document.createElement("div");
+  lane.className="machine";
+  lane.innerHTML='<label for="m'+i+'">#'+(i+1)+'</label><output class="a">'+v+'</output><input min="0" max="8" type="range" id="m'+i+'" aria-label="世界 B 第 '+(i+1)+' 台进度"><output class="b"></output>';
+  by("lanes").append(lane);
+  const slider=lane.querySelector("input");
+  slider.oninput=draw;
+  return slider;
+});
+function hist(values){
+  const bins=Array(8).fill(0);
+  values.forEach(v=>bins[Math.max(0,7-v)]++);
+  return bins;
+}
+function draw(){
+  const values=controls.map(s=>Number(s.value));
+  let diff=0;
+  controls.forEach((s,i)=>{
+    s.parentElement.dataset.diff=values[i]!==ref[i];
+    s.nextElementSibling.textContent=values[i];
+    if(values[i]!==ref[i])diff++;
+  });
+  const a=hist(ref),b=hist(values);
+  by("hist").innerHTML=a.map((n,i)=>'<div><div class="bars"><div class="bar a" style="--count:'+n+'">'+n+'</div><div class="bar b" style="--count:'+b[i]+'">'+b[i]+'</div></div><div class="tick">第'+(i+1)+'刻</div></div>').join("");
+  const first=a.findIndex((v,i)=>v!==b[i]);
+  by("read").textContent=diff?diff+" 台机器的进度不同。":"逐台进度完全相同。";
+  by("match").textContent=first<0?(diff?"八刻产量完全相同，仅看产量无法分辨这两个世界。":"八刻的总产量也相同。"):"第 "+(first+1)+" 刻首次分歧。A 产出 "+a[first]+" 件，B 产出 "+b[first]+" 件。";
+}
+function set(values){controls.forEach((s,i)=>s.value=values[i]);draw()}
+by("swap").onclick=()=>set([7,1,2,3,4,5,6,0]);
+by("sat").onclick=()=>set([...ref.slice(0,7),8]);
+by("shift").onclick=()=>set([...ref.slice(0,7),6]);
+by("reset").onclick=()=>set(ref);
+function bounds(){
+  const n=BigInt(by("size").value);
+  let counts=1n;
+  for(let i=1n;i<=7n;i++)counts=counts*(n+i)/i;
+  const bits=x=>(x-1n).toString(2).length.toLocaleString("zh-CN");
+  by("cost").innerHTML='<div>逐台可读<b>'+bits(9n**n)+' 位</b></div><div>只看八刻产量<b>'+bits(counts)+' 位</b></div><div>始终同步<b>4 位</b></div>';
+}
+by("size").onchange=bounds;
+bounds();
+by("sat").click();
+</script>
+</html>

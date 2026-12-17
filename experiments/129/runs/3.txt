@@ -1,0 +1,3 @@
+early=false B0/8/6/0;F0/0/6;
+early=true B0/8/7/1;F0/0/7;
+ticks=16384 reads=3145728 events=42676 checkpoints=1280
