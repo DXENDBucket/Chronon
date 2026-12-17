@@ -14,6 +14,8 @@
 
 **给模组作者**　[Chronon 0.1.0-alpha.5 库](dist/chronon-neoforge-1.21.1-0.1.0-alpha.5.jar) · [压机迁移与调度 API](docs/scheduler.md) · [批量查询接入](docs/library.md)
 
+[实验 118　跳过满槽前必须排除外部引用](experiments/118/README.md) · [汇总](experiments/118/summary.csv) · [方法](experiments/118/method.md)
+
 [实验 117　冷启动能恢复库存，能恢复顺序吗](experiments/117/README.md) · [汇总](experiments/117/summary.csv) · [方法](experiments/117/method.md)
 
 [实验 116　同步写回的进度能否直接保存](experiments/116/README.md) · [汇总](experiments/116/summary.csv) · [方法](experiments/116/method.md)
