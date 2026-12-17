@@ -14,6 +14,8 @@
 
 **给模组作者**　[Chronon 0.1.0-alpha.5 库](dist/chronon-neoforge-1.21.1-0.1.0-alpha.5.jar) · [压机迁移与调度 API](docs/scheduler.md) · [批量查询接入](docs/library.md)
 
+[实验 108　二十四栈持续供料，短窗结论不能外推](experiments/108/README.md) · [汇总](experiments/108/summary.csv) · [方法](experiments/108/method.md)
+
 [实验 107　真实补料后，13 个慢刻都在编码区块](experiments/107/README.md) · [汇总](experiments/107/summary.csv) · [方法](experiments/107/method.md)
 
 [实验 106　固定产线的两个均值目标同时通过](experiments/106/README.md) · [汇总](experiments/106/summary.csv) · [方法](experiments/106/method.md)
