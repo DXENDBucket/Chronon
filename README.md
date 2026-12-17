@@ -14,6 +14,8 @@
 
 **给模组作者**　[Chronon 0.1.0-alpha.5 库](dist/chronon-neoforge-1.21.1-0.1.0-alpha.5.jar) · [压机迁移与调度 API](docs/scheduler.md) · [批量查询接入](docs/library.md)
 
+[实验 61　同进程拆分查表与进度通知](experiments/61/README.md) · [判据](experiments/61/verdict.csv) · [复现](experiments/61/method.md)
+
 [实验 60　固定布局的保存标记与邻居通知](experiments/60/README.md) · [逐刻图](experiments/60/capacity.html) · [配对](experiments/60/pairs.csv) · [复现](experiments/60/method.md)
 
 [实验 59　全员持续生产的容量分界](experiments/59/README.md) · [逐档](experiments/59/summary.csv) · [窗口](experiments/59/windows.csv) · [方法](experiments/59/method.md)
