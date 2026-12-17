@@ -1,0 +1,5 @@
+n,target,owner,delay,action,rule,item,work,cool,transfer,bulk,host_work,written_work,host_decrement,written_cool,wrong
+1,0,1,0,take,hit,0,0,8,0,1,0,1,7,7,1
+1,0,1,0,alias,hit,0,0,8,0,1,0,1,7,7,1
+1,0,1,0,cool,hit,1,0,1,1,1,1,1,0,7,1
+1,0,1,0,alias,writes,0,0,8,0,1,0,1,7,7,1
