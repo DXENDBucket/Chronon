@@ -38,7 +38,7 @@ def verify(rows,config,policy):
     check(rows[-1]["pending"]==0 and rows[-1]["issued"]==rows[-1]["completed"],"drain")
 
 
-def tables(root,exp):
+def tables(root,exp,policy=lambda job:job[-1]):
     result=history.tables(root,driver(exp))
     groups={}
     pooled=[]
@@ -46,7 +46,7 @@ def tables(root,exp):
     work=[]
     for j,c,rows,clock,enc,gc,_ in history.read(root,driver(exp)):
         history.overlay(rows,enc,list(history.clocks(clock,gc)))
-        verify(rows,c,j[-1])
+        verify(rows,c,policy(j))
         work.append(dict(job=j,**{key:sum(r[key] for r in rows) for key in
                      ("made","projected","restored","direct","avoided","prefix","slots","cuts","learned","repeated")}))
         stop=121+(len(rows)-129)//40*40

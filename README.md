@@ -18,6 +18,8 @@
 
 **给模组作者**　[Chronon 0.1.0-alpha.5 库](dist/chronon-neoforge-1.21.1-0.1.0-alpha.5.jar) · [压机迁移与调度 API](docs/scheduler.md) · [批量查询接入](docs/library.md)
 
+[实验 133　一件圆石能否省去两次拆栈](experiments/133/README.md)
+
 [实验 132　消除还原与一次出口检查，真实交付会更快吗](experiments/132/README.md)
 
 [实验 131　两个独立模组能否在同一刻互相改变生产结果](experiments/131/README.md)
