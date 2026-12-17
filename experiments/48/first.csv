@@ -1,0 +1,5 @@
+variant,row,tick,station,step,field,expected,actual,expected_event,actual_event,balance,command,ticks,without_action
+wake,5,37,solo,end,work,7,6,37 solo end,37 solo end,0,37 solo on,1,pass
+double,13,38,solo,finished,output,1,2,38 solo finished,38 solo finished,1,37 solo on,2,pass
+early,5,37,solo,attempt,step,end,attempt,37 solo end,37 solo attempt,0,37 solo on,1,pass
+slot,13,38,solo,finished,slots,-|-|-|0=1,-|-|-|26=1,38 solo finished,38 solo finished,0,37 solo on,2,pass

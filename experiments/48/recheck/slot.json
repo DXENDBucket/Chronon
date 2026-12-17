@@ -1,0 +1,24 @@
+{
+  "candidate": "a5f70b4bda23daccbe40152d002e5c82db4a42288c550e826953e22f80c4be28",
+  "probe": "8da3426a9441183025d4c827199a3429c56d12486b68bd2f110827acc1abbcfe",
+  "driver": "2b890c2c5103154fc961628527d5df15c3703b2205342902572ac3938abcd65a",
+  "world": "73c73e1904a53e66ba0a2dc362419fd6e9233980b1d9f0fdb3126cb90f7c1ab2",
+  "case": "resumed",
+  "start": 37,
+  "end": 64,
+  "rows": 207,
+  "first": {
+    "row": 13,
+    "tick": 38,
+    "station": "solo",
+    "step": "finished",
+    "field": "slots",
+    "expected": "-|-|-|0=1",
+    "actual": "-|-|-|26=1",
+    "expected_event": "38 solo finished",
+    "actual_event": "38 solo finished",
+    "balance": 0
+  },
+  "ok": false,
+  "sha256": "4a4ed4c5fe1e1446401aaac0c2af52b64316b0b0ece10f574226790b99d82fec"
+}

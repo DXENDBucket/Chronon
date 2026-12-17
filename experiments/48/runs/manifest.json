@@ -1,0 +1,138 @@
+{
+  "base": "14c20724d6977bd674cea767d4b7304a1cfdefeb",
+  "java": "java version \"21.0.9\" 2025-10-21 LTS\nJava(TM) SE Runtime Environment (build 21.0.9+7-LTS-338)\nJava HotSpot(TM) 64-Bit Server VM (build 21.0.9+7-LTS-338, mixed mode, sharing)\n",
+  "flags": [
+    "-Xms1G",
+    "-Xmx3G",
+    "-XX:+UseG1GC",
+    "-Dfile.encoding=UTF-8"
+  ],
+  "properties": "level-type=minecraft\\:flat\nlevel-seed=1002026\ngenerate-structures=false\nserver-ip=127.0.0.1\nserver-port=0\nenable-status=false\nenable-query=false\nenable-rcon=false\nwhite-list=true\nview-distance=6\nsimulation-distance=6\nspawn-animals=false\nspawn-monsters=false\nspawn-npcs=false\ndifficulty=peaceful\n",
+  "plan": [
+    [
+      "continuous",
+      "reference",
+      1,
+      64
+    ],
+    [
+      "seed",
+      "reference",
+      1,
+      36
+    ],
+    [
+      "resumed",
+      "reference",
+      37,
+      64
+    ],
+    [
+      "wake",
+      "wake",
+      37,
+      37
+    ],
+    [
+      "double",
+      "double",
+      37,
+      38
+    ],
+    [
+      "early",
+      "early",
+      37,
+      37
+    ],
+    [
+      "slot",
+      "slot",
+      37,
+      38
+    ],
+    [
+      "idle-wake",
+      "wake",
+      37,
+      37
+    ],
+    [
+      "idle-double",
+      "double",
+      37,
+      38
+    ],
+    [
+      "idle-early",
+      "early",
+      37,
+      37
+    ],
+    [
+      "idle-slot",
+      "slot",
+      37,
+      38
+    ]
+  ],
+  "sources": {
+    "examples/line-mod/src/main/java/example/line/StonePress.java": "6bfbd6582033d5d8a4c2a9181fd75647522e71bf29c503e0013e33b7d91efb11",
+    "examples/line-mod/src/main/resources/assets/stone_line/blockstates/press.json": "0daa570867e59e24b837397508e6fad2ec1943c51fb15e0e98c032221c572196",
+    "examples/line-mod/src/main/resources/assets/stone_line/lang/en_us.json": "ec71e96f29eff02ba42e5b7eacc49a70a31c5eac8477daedcedebfeb0bedf7ac",
+    "examples/line-mod/src/main/resources/assets/stone_line/lang/zh_cn.json": "a140c6203eb38cd4d37d8a67a26c9f794b4c2228b60a024c8f980efa66b15a7e",
+    "examples/line-mod/src/main/resources/assets/stone_line/models/block/press.json": "5ad6d13095b7723b27c315c0f44c3e11121bc727bb308da71a5ab67a173617e1",
+    "examples/line-mod/src/main/resources/assets/stone_line/models/item/press.json": "a3a61543fd48796ab29e0c5c579703967e19237c039d5a49d8d89922b5bc1d38",
+    "examples/line-mod/src/main/resources/data/stone_line/loot_table/blocks/press.json": "9c0f1b276e2cac198e20660a9ec504b62a2db9be1cd9921072f6f25c406f981f",
+    "examples/line-mod/src/main/resources/META-INF/neoforge.mods.toml": "965f2b28653dc5b66c6f0ca5cec761b06677e11df4470113b6f85c48c628674b",
+    "experiments/01/results/capacity/environment.json": "bcc8fb573765b416b3f258de43b4309fe5f3cfa8ffb1db8a8a97beb24526b8c8",
+    "experiments/01/results/snapshot.zip": "46ad78b6afa25d285e5606181af6590e30431d07d1a71de624fc24366af6bbd7",
+    "experiments/48/actions.csv": "6397156f6250e1747aecb4ac0dda9e03f7f45a013db4ffc0198cfe029bd3173f",
+    "experiments/48/LineLab.java": "2b890c2c5103154fc961628527d5df15c3703b2205342902572ac3938abcd65a",
+    "tools/lab.py": "79c1734811a0f6aa64281a671e5ded08c4c177384b6b374c7005094939e5da65",
+    "tools/line48_runs.py": "01d2449c709ed2f15fa0bef8b79ccab1b77a5a8ca8fd723f3b6a5fd2cf01d1b2"
+  },
+  "variants": {
+    "reference": "6bfbd6582033d5d8a4c2a9181fd75647522e71bf29c503e0013e33b7d91efb11",
+    "wake": "f91c437ccdc36da3bc25ae08ab2432f3e19808347f4c608e599160cc2d479178",
+    "double": "2d8c2bf7141fccfc40d3368d244e14aa7e034dd9ea317fffe82be1a890673bb4",
+    "early": "faacb4e8ad3a0f783b530aa8993ccbb497eceae9daba2e7e6da7ff0b49edf660",
+    "slot": "3b769b89d53cf451e55144ed65629e6cf653793ad46e174fee7a32a8cb8ab5a6"
+  },
+  "jars": {
+    "reference": "e01fa26227d03844e12987376472278c99270c10107169ce43611753787c1161",
+    "wake": "f239d9fe1af15815c60c661d456ae176945cc24d9e09adb4286d7152e3f0f64b",
+    "double": "baaab8fc14b00b45eecde54bd2d225cef2807eb09f67bf983a1391228bc100d9",
+    "early": "46396fbf3b45d5ac2504c6a9da04eb152d6eb238f10fe5e53e1067521e942435",
+    "slot": "a5f70b4bda23daccbe40152d002e5c82db4a42288c550e826953e22f80c4be28",
+    "probe": "8da3426a9441183025d4c827199a3429c56d12486b68bd2f110827acc1abbcfe"
+  },
+  "input": {
+    "continuous": "46ad78b6afa25d285e5606181af6590e30431d07d1a71de624fc24366af6bbd7",
+    "seed": "46ad78b6afa25d285e5606181af6590e30431d07d1a71de624fc24366af6bbd7",
+    "resumed": "73c73e1904a53e66ba0a2dc362419fd6e9233980b1d9f0fdb3126cb90f7c1ab2",
+    "wake": "73c73e1904a53e66ba0a2dc362419fd6e9233980b1d9f0fdb3126cb90f7c1ab2",
+    "double": "73c73e1904a53e66ba0a2dc362419fd6e9233980b1d9f0fdb3126cb90f7c1ab2",
+    "early": "73c73e1904a53e66ba0a2dc362419fd6e9233980b1d9f0fdb3126cb90f7c1ab2",
+    "slot": "73c73e1904a53e66ba0a2dc362419fd6e9233980b1d9f0fdb3126cb90f7c1ab2",
+    "idle-wake": "73c73e1904a53e66ba0a2dc362419fd6e9233980b1d9f0fdb3126cb90f7c1ab2",
+    "idle-double": "73c73e1904a53e66ba0a2dc362419fd6e9233980b1d9f0fdb3126cb90f7c1ab2",
+    "idle-early": "73c73e1904a53e66ba0a2dc362419fd6e9233980b1d9f0fdb3126cb90f7c1ab2",
+    "idle-slot": "73c73e1904a53e66ba0a2dc362419fd6e9233980b1d9f0fdb3126cb90f7c1ab2"
+  },
+  "checkpoint": "73c73e1904a53e66ba0a2dc362419fd6e9233980b1d9f0fdb3126cb90f7c1ab2",
+  "files": {
+    "checkpoint.zip": "73c73e1904a53e66ba0a2dc362419fd6e9233980b1d9f0fdb3126cb90f7c1ab2",
+    "continuous.csv": "8128684cb38fb440b3d9d91101b1ca6a43bbacccd3e39e12faf15c591bc44d43",
+    "double.csv": "deed53980468787d926c951f9d92ff40cba4a7fb6cfff9219a22f716fdebbfec",
+    "early.csv": "02b46aefbf66d25959874840186c92f9944f099b581a40eda97f83a3819c0b01",
+    "idle-double.csv": "f34e0ceb4b3b296c710720a8093c245e7542f5067f0263cf2550d36021976c04",
+    "idle-early.csv": "f2546806e1deb11ff9bf029252900eb627f5620290b8088dc8257fa62d64c71a",
+    "idle-slot.csv": "f34e0ceb4b3b296c710720a8093c245e7542f5067f0263cf2550d36021976c04",
+    "idle-wake.csv": "f2546806e1deb11ff9bf029252900eb627f5620290b8088dc8257fa62d64c71a",
+    "resumed.csv": "9f096ef48a1ad4430d6ee70c7eeb7c73cdd5627984cc07316b3c1360e3daf0cf",
+    "seed.csv": "889ce7aef5992642444fec86e6a2db6d1fe61c6c611612becb5d7f1e11ac8a3a",
+    "slot.csv": "81edb12cf749f7eb73c58514dd8c049eeda3b2e47eb9be93e0fa5b35c6ed7dfc",
+    "wake.csv": "1ee558f16ce7fce371c7de4924c6dfdc77dac7159a546975ae995370cb12b74f"
+  }
+}

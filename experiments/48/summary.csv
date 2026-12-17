@@ -1,0 +1,4 @@
+station,rows,supplied,made,attempt,denied,refilled,finished,held,work,balance
+solo,135,1,1,38,,,38,0,0,0
+queue,152,3,3,40 42 50 62,40,,42 50 62,0,0,0
+full,144,1,1,43 44 45,44,43,45,1,0,0
