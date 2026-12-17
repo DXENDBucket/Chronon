@@ -12,6 +12,8 @@
 
 **给模组作者**　[Chronon 0.1.0-alpha.5 库](dist/chronon-neoforge-1.21.1-0.1.0-alpha.5.jar) · [压机迁移与调度 API](docs/scheduler.md) · [批量查询接入](docs/library.md)
 
+[实验 52　4,096 个漏斗查空桶还要试多少格](experiments/52/README.md) · [调用次数](experiments/52/counts.csv) · [槽位对照](experiments/52/slots.csv) · [复现](experiments/52/method.md)
+
 [实验 51　少量生产能否替代满载历史](experiments/51/README.md) · [24 个进程时序](experiments/51/history.html) · [判据](experiments/51/decisions.csv) · [逐组对照](experiments/51/contrasts.csv) · [复现](experiments/51/method.md)
 
 [实验 50　同样 64 台有料，之前的负载会改变快慢吗](experiments/50/README.md) · [交互对照](experiments/50/history.html) · [进程组差异](experiments/50/interaction.csv) · [飞行记录器诊断](experiments/50/diagnostic.csv) · [方法与复现](experiments/50/method.md)
