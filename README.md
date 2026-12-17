@@ -2,7 +2,7 @@
 
 在固定的世界、规则和输入下，研究 Minecraft 服务端模拟延迟和可持续规模。100 μs 是明确负载下完整服务端 Tick 的长期挑战目标。每轮看相同工作下的耗时分布、资源代价与持续容量。
 
-[第 51 至 60 轮阶段总结](docs/stage-51-60.md) · [逐刻查看 61,440 条生产线](experiments/60/capacity.html)
+[第 61 至 90 轮阶段总结](docs/stage-61-90.md) · [61,440 条真实供料线逐刻对照](experiments/90/latency.html) · [上阶段总结](docs/stage-51-60.md) · [第 60 轮容量图](experiments/60/capacity.html)
 
 **接续研究**　[当前证据与下一问](docs/current.md) · [下一阶段路线图](docs/roadmap.md) · [长期目标与验证方法](docs/research.md) · [实验模板](experiments/TEMPLATE.md) · [代理工作约定](AGENTS.md)
 
@@ -13,6 +13,8 @@
 **给玩家**　[Chronon Meter 独立查询模组](dist/chronon-meter-neoforge-1.21.1-0.1.0-alpha.1.jar) · [用 `/chronon` 查看最近的服务端 Tick 耗时](docs/meter.md)
 
 **给模组作者**　[Chronon 0.1.0-alpha.5 库](dist/chronon-neoforge-1.21.1-0.1.0-alpha.5.jar) · [压机迁移与调度 API](docs/scheduler.md) · [批量查询接入](docs/library.md)
+
+[实验 90　满供料下的九个连续窗口](experiments/90/README.md) · [汇总](experiments/90/summary.csv) · [逐刻图](experiments/90/latency.html) · [方法](experiments/90/method.md)
 
 [实验 89　绕过非空取料的通用路径值得吗](experiments/89/README.md) · [汇总](experiments/89/summary.csv) · [方法](experiments/89/method.md)
 
