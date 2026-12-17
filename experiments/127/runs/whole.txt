@@ -1,0 +1,25 @@
+CHRONON module=example.LineModule
+CHRONON modules=1
+CHRONON tickHook=1
+CHRONON installed=1
+BARRIER_freeze
+LINE armed=0
+BARRIER_arm
+LINE tick=1 time=56 occupied=286331153 power=286331153 work=286331153 canceled=0 made=0
+LINE tick=2 time=57 occupied=286331153 power=286331153 work=572662306 canceled=0 made=0
+LINE tick=3 time=58 occupied=286331153 power=286331153 work=858993459 canceled=0 made=0
+LINE tick=4 time=59 occupied=286331153 power=286331153 work=1145324612 canceled=0 made=0
+LINE tick=5 time=60 occupied=286331153 power=286331153 work=1431655765 canceled=0 made=0
+BARRIER_after_5
+LINE cancel=1
+BARRIER_cut_power
+LINE tick=6 time=61 occupied=286331153 power=286331137 work=1717986902 canceled=0 made=0
+LINE tick=7 time=62 occupied=286331153 power=286331137 work=2004318039 canceled=0 made=0
+LINE tick=8 time=63 occupied=286331153 power=286331137 work=88 canceled=1 made=252
+BARRIER_after_8
+BARRIER_restore
+LINE tick=9 time=64 occupied=17 power=286331153 work=96 canceled=0 made=1
+LINE tick=10 time=65 occupied=16 power=286331153 work=112 canceled=0 made=0
+LINE tick=11 time=66 occupied=16 power=286331153 work=0 canceled=0 made=2
+BARRIER_after_11
+BARRIER_saved
