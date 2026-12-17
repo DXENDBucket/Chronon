@@ -16,6 +16,8 @@
 
 **给模组作者**　[Chronon 0.1.0-alpha.5 库](dist/chronon-neoforge-1.21.1-0.1.0-alpha.5.jar) · [压机迁移与调度 API](docs/scheduler.md) · [批量查询接入](docs/library.md)
 
+[实验 123　库存存档有多少工作在重复](experiments/123/README.md)
+
 [实验 122　从空桶生产 24 栈，复查两个均值和尾延迟](experiments/122/README.md) · [交互曲线](experiments/122/latency.html) · [汇总](experiments/122/summary.csv) · [方法](experiments/122/method.md)
 
 [实验 121　从未优化原始路径直接复测到 4.82 ms](experiments/121/README.md) · [汇总](experiments/121/summary.csv) · [方法](experiments/121/method.md)
