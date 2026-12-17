@@ -2,6 +2,8 @@
 
 在固定的世界、规则和输入下，研究 Minecraft 服务端模拟延迟和可持续规模。100 μs 是明确负载下完整服务端 Tick 的长期挑战目标。每轮看相同工作下的耗时分布、资源代价与持续容量。
 
+**[第 92 至 122 轮阶段总结](docs/stage-92-122.md)** · [单栈整服配对](experiments/121/README.md) · [24 栈交互曲线](experiments/122/latency.html) · [长期瓶颈与预算](experiments/122/README.md)
+
 [第 61 至 90 轮阶段总结](docs/stage-61-90.md) · [追加验证 · 资源采样干扰](experiments/91/README.md) · [61,440 条真实供料线逐刻对照](experiments/90/latency.html) · [上阶段总结](docs/stage-51-60.md) · [第 60 轮容量图](experiments/60/capacity.html)
 
 **接续研究**　[当前证据与下一问](docs/current.md) · [下一阶段路线图](docs/roadmap.md) · [长期目标与验证方法](docs/research.md) · [实验模板](experiments/TEMPLATE.md) · [代理工作约定](AGENTS.md)
@@ -13,6 +15,8 @@
 **给玩家**　[Chronon Meter 独立查询模组](dist/chronon-meter-neoforge-1.21.1-0.1.0-alpha.1.jar) · [用 `/chronon` 查看最近的服务端 Tick 耗时](docs/meter.md)
 
 **给模组作者**　[Chronon 0.1.0-alpha.5 库](dist/chronon-neoforge-1.21.1-0.1.0-alpha.5.jar) · [压机迁移与调度 API](docs/scheduler.md) · [批量查询接入](docs/library.md)
+
+[实验 122　从空桶生产 24 栈，复查两个均值和尾延迟](experiments/122/README.md) · [交互曲线](experiments/122/latency.html) · [汇总](experiments/122/summary.csv) · [方法](experiments/122/method.md)
 
 [实验 121　从未优化原始路径直接复测到 4.82 ms](experiments/121/README.md) · [汇总](experiments/121/summary.csv) · [方法](experiments/121/method.md)
 

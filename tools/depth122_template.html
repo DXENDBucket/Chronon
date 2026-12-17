@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chronon · 24 栈持续生产</title>
+<style>
+:root{--ink:#142c39;--dull:#48646e;--line:#d6e0df;--a:#a74617;--b:#006b69}
+*{box-sizing:border-box}body{margin:0;background:#f2f6f5;color:var(--ink);font:16px/1.6 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1010px;margin:auto;padding:36px 24px 50px}
+header,.controls,.legend,.readout{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{letter-spacing:.12em;font-size:.8rem;font-weight:750;color:var(--b)}
+h1{font-size:clamp(1.7rem,4vw,2.55rem);margin:18px 0 0;letter-spacing:-.04em}
+p{margin:6px 0;color:var(--dull)}a{color:var(--b);text-underline-offset:.18em}
+section{margin-top:24px;background:white;border:1px solid var(--line);border-radius:16px;padding:24px}
+h2{font-size:1.15rem;margin:0}
+select{font:inherit;color:var(--ink);background:#f2f6f5;padding:7px;border-radius:7px;border:1px solid var(--line);max-width:100%}
+.legend{justify-content:start;margin:14px 0;gap:24px;font-size:.95rem}.a{color:var(--a)}.b{color:var(--b)}
+svg{width:100%;height:310px;display:block;cursor:crosshair;touch-action:pan-y}
+svg text{fill:var(--dull);font-size:13px}
+input{width:100%;accent-color:var(--b);margin:10px 0 18px}
+.readout{border-top:1px solid var(--line);padding:14px 0 8px;gap:10px;font-size:1.05rem}
+small,.note{color:var(--dull);font-size:.9rem}
+.scroll{overflow:auto}table{width:100%;border-collapse:collapse;text-align:right;white-space:nowrap;margin:10px 0}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left;padding-left:0}
+th{font-weight:550;color:var(--dull);font-size:.9rem}footer{margin-top:20px}
+@media(max-width:600px){main{padding:24px 12px}section{padding:16px}body{font-size:15px}.legend{gap:10px}}
+@media(max-width:510px){
+  h1{line-height:1.32;font-size:1.6rem}h1 span{display:block}
+  header{font-size:.7rem;letter-spacing:.05em}
+  .readout{display:grid;grid-template-columns:1fr 1fr;font-size:.93rem}
+  .readout b:first-child{grid-column:1/-1}.readout .b{text-align:right}
+  .legend{font-size:.84rem}
+}
+</style>
+<main>
+<header><span>CHRONON　/　实测 108 + 122</span><span>JAVA 21　·　1.21.1</span></header>
+<h1>输出桶越满，<span>同刻交付要花多久？</span></h1>
+<p>61,440 条压机与漏斗生产线，每 8 刻同步交付。每次独立服运行 12,297 刻，交付 94,371,840 件。两次都从空桶开始。</p>
+<section>
+<div class="controls"><h2>逐栈观察</h2>
+<select id="metric" aria-label="选择指标">
+<option>交付刻均值 · ms</option>
+<option>无标记交付的方块实体段中位数 · ms</option>
+<option>本层区块编码总时间 · ms</option>
+<option>本层超过 50 ms 的刻数</option>
+<option>正式期每 40 刻整刻均值 · ms</option>
+<option>正式期每 40 刻最慢一刻 · ms</option>
+</select></div>
+<div class="legend"><b class="a">┄　108　从头查找</b><b class="b">━　122　跳过已证实的满槽</b></div>
+<svg id="plot" role="img" aria-label="两次运行的曲线，用下方滑块读取各点数值"></svg>
+<input id="point" type="range" min="0" max="23" value="23" aria-label="选择数据点">
+<div class="readout" aria-live="polite"><b id="position"></b><b id="first" class="a"></b><b id="last" class="b"></b></div>
+<p id="context"></p><p class="note" id="basis"></p>
+</section>
+<section>
+<h2>完整服务端的正式窗口</h2>
+<p>第 121 至 12,280 刻，共 12,160 刻，含 1,520 次同步交付。保留慢刻和保存，扣除主动等待。</p>
+<div class="scroll"><table>
+<thead><tr><th>路径</th><th>均值 ms</th><th>交付均值 ms</th><th>P99 ms</th><th>超 50 ms</th><th>件 / 秒</th></tr></thead>
+<tbody id="summary"></tbody></table></div>
+<small>每种配置各一次长测。不同进程和时段的差别也会影响结果。<a href="../120/README.md">第 120 轮</a>另用相同物品数、不同空槽位置做交替对照。</small>
+</section>
+<footer><a href="README.md">第 122 轮报告</a>　<a href="layers.csv">逐栈数据</a>　<a href="budgets.csv">预算推算</a>　<a href="../../docs/stage-92-122.md">阶段总结</a></footer>
+</main>
+<script>
+"use strict";
+const data=__DATA__;
+const byId=k=>document.getElementById(k);
+const metric=byId("metric"), point=byId("point"), plot=byId("plot");
+const colors=["var(--a)","var(--b)"], labels=["108","122"];
+const fmt=(x,d=2)=>x.toLocaleString("zh-CN",{minimumFractionDigits:d,maximumFractionDigits:d});
+const NS="http://www.w3.org/2000/svg";
+function draw(name,attrs,label){
+  const node=document.createElementNS(NS,name);
+  for(const k in attrs)node.setAttribute(k,attrs[k]);
+  if(label!==undefined)node.textContent=label;
+  plot.append(node);
+  return node;
+}
+for(const [i,r] of data.summary.entries()){
+  const tr=byId("summary").insertRow();
+  const cells=[labels[i],...r.slice(0,3).map(x=>fmt(x/1000)),fmt(r[3],0),fmt(r[4],0)];
+  cells.forEach(x=>tr.insertCell().textContent=x);
+  tr.className=i?"b":"a";
+}
+let pick;
+function render(){
+  const m=metric.selectedIndex, windows=m>=4, group=windows?data.windows:data.layers;
+  const n=group[0].length, field=windows?m-4:m, unit=m===3?" 刻":" ms";
+  const v=group.map(set=>set.map(r=>r[field]/([0,1,4,5].includes(m)?1000:1)));
+  const w=plot.clientWidth, left=49, right=w-18, top=20, bottom=272;
+  const x=i=>left+(right-left)*i/(n-1);
+  const max=Math.max(...v.flat(),m===0?50:0);
+  const scale=Math.pow(10,Math.floor(Math.log10(Math.max(1,max)/5)));
+  const step=Math.ceil(max/(5*scale))*scale||1;
+  const y=a=>bottom-a/(5*step)*(bottom-top);
+  plot.replaceChildren();
+  for(let i=0;i<=5;i++){
+    const h=y(i*step);
+    draw("line",{x1:left,x2:right,y1:h,y2:h,stroke:"var(--line)"});
+    draw("text",{x:left-9,y:h+4,"text-anchor":"end"},Number((i*step).toFixed(2)));
+  }
+  const axis=[0,.25,.5,.75,1].map(t=>Math.round((n-1)*t));
+  for(const i of axis)draw("text",{x:x(i),y:bottom+24,"text-anchor":"middle"},windows?i+1:i);
+  if(m===0)draw("line",{x1:left,x2:right,y1:y(50),y2:y(50),stroke:"#8b5555","stroke-dasharray":"2 4"});
+  v.forEach((a,j)=>draw("polyline",{points:a.map((b,i)=>x(i)+","+y(b)).join(" "),
+    stroke:colors[j],fill:"none","stroke-width":windows?1.6:2.8,"stroke-dasharray":j?"none":"6 4"}));
+  const cursor=draw("line",{y1:top,y2:bottom,stroke:"var(--dull)",opacity:.7});
+  const dots=colors.map(fill=>draw("circle",{r:5.3,fill,stroke:"white","stroke-width":1.5}));
+  point.max=n-1;
+  pick=function(i){
+    i=Math.min(n-1,Math.max(i,0));
+    point.value=i;
+    cursor.setAttribute("x1",x(i));cursor.setAttribute("x2",x(i));
+    dots.forEach((dot,j)=>{
+      dot.setAttribute("cx",x(i));dot.setAttribute("cy",y(v[j][i]));
+      byId(j?"last":"first").textContent=labels[j]+"　"+fmt(v[j][i],m===3?0:2)+unit;
+    });
+    byId("position").textContent=windows?"第 "+(i+1)+" 窗":"已有 "+i+" 个满槽";
+    const a=group[0][i],b=group[1][i];
+    if(windows){
+      const start=121+i*40;
+      byId("context").textContent="第 "+start+" 至 "+(start+39)+" 刻。两次分别有 "+a[2]+" 和 "+b[2]+" 刻超过 50 ms，分别触发 "+a[3]+" 和 "+b[3]+" 次全服保存。";
+    }else{
+      const start=16+i*512;
+      byId("context").textContent="第 "+start+" 至 "+Math.min(start+511,12296)+" 刻。各交付 64 批，无标记的各有 "+a[4]+" 和 "+b[4]+" 批。第 122 轮跳过 "+fmt(b[5],0)+" 次槽位检查。";
+    }
+  };
+  byId("basis").textContent=windows?"横轴为 304 个连续窗口的编号。每窗包含 5 次同步交付。保存触发时刻和实际区块编码可以分离。":
+    "横轴为本栈生产前的满槽数。逐栈统计含预热，末层少 7 个普通刻。无标记指未见补料、区块编码、全服保存或可能的 GC 重叠，仍可能有其他停顿。"+(m===0?"横向点线为 50 ms。":"");
+  pick(Number(point.value));
+  plot.onpointermove=e=>pick(Math.round((e.clientX-plot.getBoundingClientRect().left-left)*(n-1)/(right-left)));
+  plot.onpointerdown=plot.onpointermove;
+}
+metric.onchange=()=>{point.max=metric.selectedIndex>=4?303:23;point.value=point.max;render()};
+point.oninput=()=>pick(Number(point.value));
+window.addEventListener("resize",render);
+render();
+</script>
+</html>
