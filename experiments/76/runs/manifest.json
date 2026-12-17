@@ -1,0 +1,53 @@
+{
+  "base": "9b5047d0147b98ef1a9194e2dda48c5160f087d3",
+  "sources": {
+    "experiments/71/Line71.java": "1fd47593961d4d0e701ba9e46c34ed68f09fa72f0cc298b2f9afe55582b1c576",
+    "experiments/75/Packed75.java": "fa675c799185cbc200aa8749ee5142af439a2ab333a336b449bd74dfa287fbd3",
+    "experiments/76/Stripe76.java": "c85c510afce094c37baecb92645c55f405f16bf0985455e8453a959255b155f8",
+    "tools/lab.py": "79c1734811a0f6aa64281a671e5ded08c4c177384b6b374c7005094939e5da65",
+    "tools/line48_runs.py": "01d2449c709ed2f15fa0bef8b79ccab1b77a5a8ca8fd723f3b6a5fd2cf01d1b2",
+    "tools/member63_runs.py": "ecb3d2735c9fd0529b385fe00493ca0fde6e098be77c6bebb54f17f79405b94a",
+    "tools/stripe76_runs.py": "763d31c2ef9c4c4cc13eebb10fb3aab83e254833781268a250f9dcab12e8b2d2"
+  },
+  "jobs": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "hardware": [
+    "Intel(R) Core(TM) Ultra 7 255H",
+    "16193752",
+    "10.0.26300.0"
+  ],
+  "java": [
+    "java version \"21.0.9\" 2025-10-21 LTS",
+    "Java(TM) SE Runtime Environment (build 21.0.9+7-LTS-338)",
+    "Java HotSpot(TM) 64-Bit Server VM (build 21.0.9+7-LTS-338, mixed mode, sharing)"
+  ],
+  "javac": [
+    "javac 21.0.9"
+  ],
+  "flags": [
+    "-Xms1G",
+    "-Xmx3G",
+    "-XX:+UseG1GC",
+    "-Dfile.encoding=UTF-8"
+  ],
+  "classes": {
+    "Line71$Eager.class": "e56a8151bcaecaebdf4aa1a41acbb07a4169e355f5188faeec15565934c3aff6",
+    "Line71$Hooks.class": "bddfd945758043b6161fd355e4cf73b500e7d49e7dad4c574da25b95e8248753",
+    "Line71$Projected.class": "acc297fde04700b7a02fbf98b2e3899c75d067c795a866839d011a11593d49ef",
+    "Line71$Wheel.class": "9458032eef971a01bfa815db295623e11418dc3319dc058f05c24f7a130bfbc7",
+    "Line71.class": "01d7c22a6c895b2fafaf8ed1ba9211b83543c69661b771dc63f5286bfb8c8d2c",
+    "Packed75.class": "42f8a82e1143ae445c824d0d5642aed30f752ebe9357686b972eb199c6a42c1b",
+    "Stripe76$Sample.class": "5f261b5355ead6041f9bda76e55c8c9194ad20a896bd3c824eaaebc790b9b768",
+    "Stripe76.class": "a1ac76bd54fe5810f5950a91c4b0b75b49688b611bcda085f60312178aa247ec"
+  },
+  "files": {
+    "0.csv.gz": "08291e5cd66f4b0d82a761af700c14a4ed4bfb4619a284a36a86c321b4810a87",
+    "1.csv.gz": "d95014bbc3b124901dca2e76f227e8c999ae46cf8124b0ae16b1adbdd0d8f593",
+    "2.csv.gz": "aed5c72147c89e9d12c69c8f0f250f3f0d4c0ff5c20862e2c1c8b14bf471f8a9",
+    "3.csv.gz": "f227cb8e613ac8d8891f6879a6e008e25f0c8ee66b23a0954122d59b1502a80a"
+  }
+}
