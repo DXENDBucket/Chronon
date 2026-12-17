@@ -14,6 +14,8 @@
 
 **给模组作者**　[Chronon 0.1.0-alpha.5 库](dist/chronon-neoforge-1.21.1-0.1.0-alpha.5.jar) · [压机迁移与调度 API](docs/scheduler.md) · [批量查询接入](docs/library.md)
 
+[实验 115　不到千分之二的错相足以击穿所有分组](experiments/115/README.md) · [分组宽度](experiments/115/summary.csv) · [方法](experiments/115/method.md)
+
 [实验 114　连续分组能否收回错相的损失](experiments/114/README.md) · [汇总](experiments/114/summary.csv) · [方法](experiments/114/method.md)
 
 [实验 113　禁止越过前组回调提前写入](experiments/113/README.md) · [汇总](experiments/113/summary.csv) · [方法](experiments/113/method.md)
