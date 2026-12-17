@@ -14,6 +14,8 @@
 
 **给模组作者**　[Chronon 0.1.0-alpha.5 库](dist/chronon-neoforge-1.21.1-0.1.0-alpha.5.jar) · [压机迁移与调度 API](docs/scheduler.md) · [批量查询接入](docs/library.md)
 
+[实验 63　独立内核中的成员判断](experiments/63/README.md) · [配对](experiments/63/pairs.csv) · [内核](experiments/63/Member63.java)
+
 [实验 62　处理器落点与进度路径的交互](experiments/62/README.md) · [差值](experiments/62/effects.csv) · [复现](experiments/62/method.md)
 
 [实验 61　同进程拆分查表与进度通知](experiments/61/README.md) · [判据](experiments/61/verdict.csv) · [复现](experiments/61/method.md)
