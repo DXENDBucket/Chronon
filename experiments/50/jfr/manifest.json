@@ -1,0 +1,156 @@
+{
+  "base": "c32409b89a289fd0647bbc509ff5628b8b6d9b74",
+  "java": "java version \"21.0.9\" 2025-10-21 LTS\nJava(TM) SE Runtime Environment (build 21.0.9+7-LTS-338)\nJava HotSpot(TM) 64-Bit Server VM (build 21.0.9+7-LTS-338, mixed mode, sharing)\n",
+  "logical": 16,
+  "sources": {
+    "examples/line-mod/src/main/java/example/line/StonePress.java": "6bfbd6582033d5d8a4c2a9181fd75647522e71bf29c503e0013e33b7d91efb11",
+    "examples/line-mod/src/main/resources/assets/stone_line/blockstates/press.json": "0daa570867e59e24b837397508e6fad2ec1943c51fb15e0e98c032221c572196",
+    "examples/line-mod/src/main/resources/assets/stone_line/lang/en_us.json": "ec71e96f29eff02ba42e5b7eacc49a70a31c5eac8477daedcedebfeb0bedf7ac",
+    "examples/line-mod/src/main/resources/assets/stone_line/lang/zh_cn.json": "a140c6203eb38cd4d37d8a67a26c9f794b4c2228b60a024c8f980efa66b15a7e",
+    "examples/line-mod/src/main/resources/assets/stone_line/models/block/press.json": "5ad6d13095b7723b27c315c0f44c3e11121bc727bb308da71a5ab67a173617e1",
+    "examples/line-mod/src/main/resources/assets/stone_line/models/item/press.json": "a3a61543fd48796ab29e0c5c579703967e19237c039d5a49d8d89922b5bc1d38",
+    "examples/line-mod/src/main/resources/data/stone_line/loot_table/blocks/press.json": "9c0f1b276e2cac198e20660a9ec504b62a2db9be1cd9921072f6f25c406f981f",
+    "examples/line-mod/src/main/resources/META-INF/neoforge.mods.toml": "965f2b28653dc5b66c6f0ca5cec761b06677e11df4470113b6f85c48c628674b",
+    "experiments/01/results/capacity/environment.json": "bcc8fb573765b416b3f258de43b4309fe5f3cfa8ffb1db8a8a97beb24526b8c8",
+    "experiments/01/results/snapshot.zip": "46ad78b6afa25d285e5606181af6590e30431d07d1a71de624fc24366af6bbd7",
+    "experiments/48/actions.csv": "6397156f6250e1747aecb4ac0dda9e03f7f45a013db4ffc0198cfe029bd3173f",
+    "experiments/48/LineLab.java": "2b890c2c5103154fc961628527d5df15c3703b2205342902572ac3938abcd65a",
+    "tools/lab.py": "79c1734811a0f6aa64281a671e5ded08c4c177384b6b374c7005094939e5da65",
+    "tools/line48_runs.py": "01d2449c709ed2f15fa0bef8b79ccab1b77a5a8ca8fd723f3b6a5fd2cf01d1b2",
+    "tools/guard49_runs.py": "27b31aa11f698e199eb37d7602bde1bc3077157071e3527cfc03df5bc4e5500c",
+    "experiments/49/Bench49.java": "cd9d68404613caf989dd9ff7e25278a1702202d6f829153c5c0c357e0bdec04a",
+    "experiments/49/Hooks49.java": "c38d759bde259e4415f916c342ecaa7789f1f8393bd75ff5bba2a4b0cc977930",
+    "experiments/49/Observe49.java": "84983ac6f314b92cbcc837d2b9ae3a8f45708e3773d535701a3915eba8240f17",
+    "experiments/49/contract/manifest.json": "c211f393c0c83cfa8f95497b707f424fad6bd20786399234c6c9534bc7db1451",
+    "experiments/49/observe/manifest.json": "58d6f9eb6f34965c9fa14abde5307fb99b8b15e5c4232c2e76ac3ba4de7580fe",
+    "tools/guard49_contract.py": "7c5dfd785c5c777e25979e80288150e84e07b6028cfaa58c93111b8aca74609b",
+    "tools/guard49_observe.py": "9c2ba08fc8f238dbb010927af148886c562dd1470b4f8a14bda73b9334253cef",
+    "tools/history50_runs.py": "f69f8ca54af7dd16a576d8b3c3b102b475009d6828e2193c19b64ceb38355280",
+    "tools/guard49_report.py": "71f425215abd6d5cc4850dca436e16dc786e34c6628acfc1de7a39782f803dfa",
+    "experiments/49/runs/manifest.json": "9a42e8428705639e198c328fbe41ead59e2b8fc30d3eaa9eac04e3565d871391",
+    "experiments/50/Trace50.java": "f9c35e8af995939514d939d79322553c9052ba053af077d727667ae2da251eda",
+    "tools/history50_jfr.py": "90dd929ae5bdb7e8dab0b3dd5f6bece440b3e940088ed3e4045c0f8ca63f62d9"
+  },
+  "jobs": [
+    "jBI",
+    "jAF",
+    "jAI",
+    "jBF"
+  ],
+  "plans": {
+    "AI": [
+      [
+        "idle",
+        0,
+        128,
+        224
+      ],
+      [
+        "sparse",
+        64,
+        64,
+        160
+      ],
+      [
+        "repeat",
+        64,
+        64,
+        160
+      ]
+    ],
+    "BI": [
+      [
+        "idle",
+        0,
+        128,
+        224
+      ],
+      [
+        "sparse",
+        64,
+        64,
+        160
+      ],
+      [
+        "repeat",
+        64,
+        64,
+        160
+      ]
+    ],
+    "BF": [
+      [
+        "busy",
+        4096,
+        128,
+        224
+      ],
+      [
+        "sparse",
+        64,
+        64,
+        160
+      ],
+      [
+        "repeat",
+        64,
+        64,
+        160
+      ]
+    ],
+    "AF": [
+      [
+        "busy",
+        4096,
+        128,
+        224
+      ],
+      [
+        "sparse",
+        64,
+        64,
+        160
+      ],
+      [
+        "repeat",
+        64,
+        64,
+        160
+      ]
+    ]
+  },
+  "flags": [
+    "-Xms1G",
+    "-Xmx3G",
+    "-XX:+UseG1GC",
+    "-Dfile.encoding=UTF-8"
+  ],
+  "properties": "level-type=minecraft\\:flat\nlevel-seed=1002026\ngenerate-structures=false\nserver-ip=127.0.0.1\nserver-port=0\nenable-status=false\nenable-query=false\nenable-rcon=false\nwhite-list=true\nview-distance=6\nsimulation-distance=6\nspawn-animals=false\nspawn-monsters=false\nspawn-npcs=false\ndifficulty=peaceful\n",
+  "hardware": [
+    "Intel(R) Core(TM) Ultra 7 255H",
+    "16193752",
+    "10.0.26300.0"
+  ],
+  "generated": "2ba1b4cc83c642b31838cf95d121ac19082427e888b002c2b5357bf3c586c84c",
+  "jars": {
+    "A": "e01fa26227d03844e12987376472278c99270c10107169ce43611753787c1161",
+    "B": "5ce216ece132273a3261a5ba1e321048e38e7512846cc06e5ef7d37a4ba7fa35",
+    "time": "2e487af000d9d6cec4f089c551efcf255db80804805c363df41591aa31a0e234"
+  },
+  "warnings": {
+    "jBI": 0,
+    "jAF": 0,
+    "jAI": 0,
+    "jBF": 0
+  },
+  "files": {
+    "jAF-events.csv.gz": "5a1d9a49f5219344b4f99c01041863e2eeec8ae879d64a5f614bad78ede846d9",
+    "jAF.csv.gz": "c70af0c61218b8314c2a6567ccc73af346be22a43b8e6f7db333a800a4fa8245",
+    "jAI-events.csv.gz": "898bdf12d34f46e97e422a40da306fcb9423cdd6bf01129c7bef15213697e6d3",
+    "jAI.csv.gz": "c8def0897378e77f64cc34916abf6d00403569e7deda8e2f30f2343f4f926565",
+    "jBF-events.csv.gz": "f1b30853dcffa52fa99395aa7ca0ece543b3f4cf5f24376c56a0c2276e587ec2",
+    "jBF.csv.gz": "75c978769aa4bd01c96233e62425803cd301f28284364f7e93b557c230c36d01",
+    "jBI-events.csv.gz": "fbba30179738e7c913331409913bf90ec8f18f43897702fca1a4b4054db99087",
+    "jBI.csv.gz": "b4c86b972472ab45df42001fb1921244c046fe9fbf8301f78be449b4b95c892d"
+  }
+}

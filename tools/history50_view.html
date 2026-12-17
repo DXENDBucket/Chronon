@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chronon 50 · 压机的运行历史</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f6f1;color:#1a3038;font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:970px;margin:26px auto;padding:0 16px}small{color:#356866;letter-spacing:.08em;font-weight:660}
+h1,h2,p{margin:0 0 9px}h1{font-size:clamp(24px,4.3vw,35px);line-height:1.35;margin:5px 0 11px}h2{font-size:19px}p{color:#485f66}
+section{background:white;padding:18px;border:1px solid #d7deda;border-radius:14px;margin:13px 0}
+nav{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:9px 0}button,select{border:1px solid #b9c7c5;padding:6px 13px;background:white;color:inherit;font:inherit;border-radius:8px;cursor:pointer}
+button[aria-pressed=true]{background:#193d44;border-color:#193d44;color:white}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #b75022;outline-offset:2px}
+#cards{display:grid;grid-template-columns:repeat(2,1fr);gap:11px;margin:14px 0}
+article{border-radius:10px;background:#f5f7f6;border-top:4px solid;padding:12px 14px}
+article b{display:block;font-size:23px;margin-bottom:2px}
+#note,#point{background:#edf3f1;padding:12px 14px;border-radius:8px}
+#note{font-weight:580}#legend span{margin-right:15px;font-weight:700}
+svg{display:block;width:100%;touch-action:pan-y;cursor:crosshair}input{width:100%;accent-color:#265962}
+table{border-collapse:collapse;width:100%;text-align:right;font-size:14px}th,td{border-bottom:1px solid #dbe3e0;padding:6px}th:first-child,td:first-child{text-align:left}
+th{font-weight:620}tr.current{background:#edf3f1}#point strong{display:block}#point div{display:inline-block;margin-right:18px}
+@media(max-width:650px){main{padding:0 9px}section{padding:11px}#cards{grid-template-columns:1fr}th,td{padding:5px 2px;font-size:13px}button{padding:6px 9px}}
+</style>
+<main>
+<header><small>CHRONON　/　实验 50　·　独立服工作刻</small>
+<h1>现在都是 64 台有料，之前做过什么？</h1>
+<p>4,096 台压机先空载或满载 224 刻，接着两次给相同的 64 台装料。A 每刻先查红石，B 在空槽时直接返回。每种条件用新进程启动。</p></header>
+<section>
+<h2>同一段稀疏负载</h2>
+<nav id="passes" aria-label="选择测量段"><button value="sparse">第一遍</button><button value="repeat">第二遍</button>
+<select id="metric" aria-label="比较指标"><option value="mean_us">整刻均值</option><option value="p50_us">整刻 P50</option><option value="p95_us">整刻 P95</option><option value="p99_us">整刻 P99</option><option value="blocks_us">方块实体均值</option></select></nav>
+<div id="cards"></div>
+<div id="note"></div>
+<p>卡片合并每条路径的 384 个正式刻。下表按进程组计算 A 减 B，单位 ms。正值表示 B 更快。各组每档只有 96 刻，组内 P99 等于最大值。</p>
+<table><thead><tr><th>组别</th><th>先空载</th><th>先满载</th><th>满载差减空载差</th></tr></thead><tbody id="pairs"></tbody></table>
+</section>
+<section>
+<h2>两次装料，连续 320 刻</h2>
+<p>每点为 16 刻的整刻均值差，正值表示 B 更快。灰色为每遍最初的 64 刻预热。刻号是服务端刻号。此图固定为均值。</p>
+<nav id="groups" aria-label="选择配对组"></nav>
+<div id="legend"><span style="color:#975121">● 先空载</span><span style="color:#006d72">● 先满载</span></div>
+<svg viewBox="0 0 860 278" id="plot" role="img" aria-label="两条运行历史的耗时差，从第 284 刻到第 603 刻"></svg>
+<input id="cursor" type="range" min="0" max="19" value="4" aria-label="查看一个 16 刻窗口">
+<div id="point"></div>
+</section>
+<p>四组独立进程是重复单位。窗口用于查看同一进程中的变化。独立飞行记录器诊断没有并入计时。空槽少查红石可能改变其他模组可观察的调用次数。</p>
+</main>
+<script>
+const data=__DATA__;
+const el=id=>document.getElementById(id);
+const fmt=x=>(x/1000).toFixed(3);
+const delta=x=>(x>0?'+':'')+fmt(x);
+const color={I:'#975121',F:'#006d72'};
+const historyName={I:'先空载',F:'先满载'};
+let pass='sparse',group='all';
+function add(parent,kind,text){
+ const node=document.createElement(kind);node.textContent=text||'';parent.append(node);return node;
+}
+function avg(items){return items.reduce((s,x)=>s+x,0)/items.length}
+function updateTable(){
+ const key=el('metric').value;
+ const diff={mean_us:'saved_us',p50_us:'p50_saved_us',p95_us:'p95_saved_us',p99_us:'p99_saved_us',blocks_us:'blocks_saved_us'}[key];
+ const by=data.pairs.filter(row=>row.stage===pass);
+ for(const b of el('passes').querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.value===pass));
+ el('cards').replaceChildren();
+ const gains=[];
+ for(const h of ['I','F']){
+  const value=m=>data.summary.find(row=>row.stage===pass&&row.condition===m+h)[key];
+  const a=value('A'),b=value('B');
+  gains.push(a-b);
+  const card=add(el('cards'),'article');card.style.borderColor=color[h];
+  add(card,'strong',historyName[h]+' 224 刻');
+  add(card,'b','A '+fmt(a)+' → B '+fmt(b)+' ms');
+  add(card,'div','A − B 为 '+delta(a-b)+' ms，B 在 '+by.filter(x=>x.history===h&&x[diff]>0).length+' / 4 组更快');
+ }
+ el('note').textContent='把前置负载从全空换成全满，合并后的 A − B 变化了 '+delta(gains[1]-gains[0])+' ms。';
+ el('pairs').replaceChildren();
+ for(let i=0;i<4;i++){
+  const val=h=>by.find(x=>x.group===i&&x.history===h)[diff];
+  const tr=add(el('pairs'),'tr');if(group===String(i))tr.className='current';
+  for(const text of ['第 '+(i+1)+' 组',delta(val('I')),delta(val('F')),delta(val('F')-val('I'))])add(tr,'td',text);
+ }
+}
+function svg(tag,props,text){
+ const n=document.createElementNS('http://www.w3.org/2000/svg',tag);
+ for(const [k,v] of Object.entries(props))n.setAttribute(k,String(v));
+ if(text!==undefined)n.textContent=text;
+ el('plot').append(n);return n;
+}
+function updatePlot(){
+ for(const b of el('groups').children)b.setAttribute('aria-pressed',String(b.value===group));
+ const selected=data.windows.filter(x=>group==='all'||x.job[0]===group);
+ const all=Array.from({length:20},(_,i)=>{
+  const block=selected.filter(x=>x.first===284+i*16);
+  const value=m=>avg(block.filter(x=>x.job.slice(1)===m).map(x=>x.mean_us));
+  const out={};
+  for(const h of ['I','F']){
+   const a=value('A'+h),b=value('B'+h);
+   out[h]={a,b,d:a-b};
+  }
+  return out;
+ });
+ const peak=Math.max(1,Math.ceil(Math.max(...all.flatMap(v=>[Math.abs(v.I.d),Math.abs(v.F.d)]))/1000));
+ const x=i=>83+i*39,y=v=>137-(v/1000)/peak*101;
+ el('plot').replaceChildren();
+ for(const start of [0,10]){
+  svg('rect',{x:x(start)-19.5,y:26,width:156,height:222,fill:'#eef0ec'});
+  svg('text',{x:x(start+4.5),y:18,'text-anchor':'middle',fill:'#425761','font-size':17},start?'第二遍':'第一遍');
+ }
+ for(const v of [-peak,0,peak]){
+  svg('line',{x1:63,x2:844,y1:y(v*1000),y2:y(v*1000),stroke:v?'#cbd4d4':'#617578'});
+  svg('text',{x:55,y:y(v*1000)+6,'text-anchor':'end','font-size':18,fill:'#314851'},String(v));
+ }
+ for(const n of [0,4,10,14,19])svg('text',{x:x(n),y:269,'text-anchor':'middle','font-size':17,fill:'#425761'},String(284+n*16));
+ const c=+el('cursor').value;
+ svg('line',{x1:x(c),x2:x(c),y1:26,y2:248,stroke:'#344c56','stroke-width':1.5});
+ el('point').replaceChildren();
+ add(el('point'),'strong','第 '+(284+c*16)+' 至 '+(299+c*16)+' 刻　'+(c%10<4?'预热':'正式')+'　每条路径每进程完工 128 件');
+ for(const h of ['I','F']){
+  svg('polyline',{points:all.map((v,i)=>x(i)+','+y(v[h].d)).join(' '),fill:'none',stroke:color[h],'stroke-width':2.5});
+  for(let i=0;i<20;i++)svg('circle',{cx:x(i),cy:y(all[i][h].d),r:i===c?6:3,fill:color[h]});
+  const {a,b,d}=all[c][h];
+  add(el('point'),'div',historyName[h]+'　A '+fmt(a)+'　B '+fmt(b)+'　差 '+delta(d)+' ms').style.color=color[h];
+ }
+}
+for(const b of el('passes').querySelectorAll('button'))b.onclick=()=>{pass=b.value;updateTable();el('cursor').value=pass==='sparse'?4:14;updatePlot()};
+for(const k of ['all','0','1','2','3']){
+ const b=add(el('groups'),'button',k==='all'?'四组合并':'第 '+(+k+1)+' 组');b.value=k;
+ b.onclick=()=>{group=k;updatePlot();updateTable()};
+}
+el('metric').onchange=updateTable;el('cursor').oninput=updatePlot;
+el('plot').onpointermove=e=>{
+ const box=el('plot').getBoundingClientRect();
+ el('cursor').value=Math.round(((e.clientX-box.left)*860/box.width-83)/39);updatePlot();
+};
+updateTable();updatePlot();
+</script>
+</html>
