@@ -14,6 +14,8 @@
 
 **给模组作者**　[Chronon 0.1.0-alpha.5 库](dist/chronon-neoforge-1.21.1-0.1.0-alpha.5.jar) · [压机迁移与调度 API](docs/scheduler.md) · [批量查询接入](docs/library.md)
 
+[实验 65　漏斗在能力查询前判空](experiments/65/README.md) · [时序](experiments/65/summary.csv) · [方法](experiments/65/method.md)
+
 [实验 64　进度许可字段的整服收益](experiments/64/README.md) · [配对](experiments/64/pairs.csv) · [方法](experiments/64/method.md)
 
 [实验 63　独立内核中的成员判断](experiments/63/README.md) · [配对](experiments/63/pairs.csv) · [内核](experiments/63/Member63.java)
