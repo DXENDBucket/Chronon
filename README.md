@@ -14,6 +14,8 @@
 
 **给模组作者**　[Chronon 0.1.0-alpha.5 库](dist/chronon-neoforge-1.21.1-0.1.0-alpha.5.jar) · [压机迁移与调度 API](docs/scheduler.md) · [批量查询接入](docs/library.md)
 
+[实验 82　上桶持续供料后的同步搬运尖峰](experiments/82/README.md) · [汇总](experiments/82/summary.csv) · [方法](experiments/82/method.md)
+
 [实验 81　把 16 区块加到 76 层](experiments/81/README.md) · [汇总](experiments/81/summary.csv) · [方法](experiments/81/method.md)
 
 [实验 80　恢复任意监听器的单刻成本](experiments/80/README.md) · [汇总](experiments/80/summary.csv) · [方法](experiments/80/method.md)
