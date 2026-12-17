@@ -14,6 +14,8 @@
 
 **给模组作者**　[Chronon 0.1.0-alpha.5 库](dist/chronon-neoforge-1.21.1-0.1.0-alpha.5.jar) · [压机迁移与调度 API](docs/scheduler.md) · [批量查询接入](docs/library.md)
 
+[实验 74　顺序摘要可以精确合并吗](experiments/74/README.md) · [汇总](experiments/74/summary.csv) · [方法](experiments/74/method.md)
+
 [实验 73　电力频繁变化时的改期代价](experiments/73/README.md) · [汇总](experiments/73/summary.csv) · [方法](experiments/73/method.md)
 
 [实验 72　稀疏位图在整批交付时反而更慢](experiments/72/README.md) · [汇总](experiments/72/summary.csv) · [方法](experiments/72/method.md)
