@@ -1,0 +1,53 @@
+{
+  "base": "e6f038c2dada50772943e0ac98eb6889a34ac33c",
+  "sources": {
+    "experiments/71/Line71.java": "1fd47593961d4d0e701ba9e46c34ed68f09fa72f0cc298b2f9afe55582b1c576",
+    "experiments/71/Probe71.java": "33fa3b0b1d19c938c909fa4a473a51370ec5eb407c9287af30383356cfcd417a",
+    "tools/cursor71_runs.py": "054ef206ec224942bc4fafff66b736a256279c07101765d06fba41bf0b8c8a0c",
+    "tools/lab.py": "79c1734811a0f6aa64281a671e5ded08c4c177384b6b374c7005094939e5da65",
+    "tools/line48_runs.py": "01d2449c709ed2f15fa0bef8b79ccab1b77a5a8ca8fd723f3b6a5fd2cf01d1b2",
+    "tools/member63_runs.py": "ecb3d2735c9fd0529b385fe00493ca0fde6e098be77c6bebb54f17f79405b94a"
+  },
+  "jobs": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "hardware": [
+    "Intel(R) Core(TM) Ultra 7 255H",
+    "16193752",
+    "10.0.26300.0"
+  ],
+  "java": [
+    "java version \"21.0.9\" 2025-10-21 LTS",
+    "Java(TM) SE Runtime Environment (build 21.0.9+7-LTS-338)",
+    "Java HotSpot(TM) 64-Bit Server VM (build 21.0.9+7-LTS-338, mixed mode, sharing)"
+  ],
+  "javac": [
+    "javac 21.0.9"
+  ],
+  "flags": [
+    "-Xms1G",
+    "-Xmx3G",
+    "-XX:+UseG1GC",
+    "-Dfile.encoding=UTF-8"
+  ],
+  "classes": {
+    "Line71$Eager.class": "e56a8151bcaecaebdf4aa1a41acbb07a4169e355f5188faeec15565934c3aff6",
+    "Line71$Hooks.class": "bddfd945758043b6161fd355e4cf73b500e7d49e7dad4c574da25b95e8248753",
+    "Line71$Projected.class": "acc297fde04700b7a02fbf98b2e3899c75d067c795a866839d011a11593d49ef",
+    "Line71$Wheel.class": "9458032eef971a01bfa815db295623e11418dc3319dc058f05c24f7a130bfbc7",
+    "Line71.class": "01d7c22a6c895b2fafaf8ed1ba9211b83543c69661b771dc63f5286bfb8c8d2c",
+    "Probe71$1.class": "4ea1cc08b5177e0d3ec1ccac2422be6d0de2b5352abbfb8302c62c755f8bc2ac",
+    "Probe71$Early.class": "805cf2ee60817fdb04880a245b737b69b439236bbb01e3061d96cc3b0f04126b",
+    "Probe71$Snapshot.class": "b81055ac4c3403a6b326ac781e89ba944f050a3eff3f68b2b00f60366704d649",
+    "Probe71.class": "f37cff84ddf32f6bae5f59ecfc7d0b537525f6c8d967174815beea7f39fd25ea"
+  },
+  "files": {
+    "0.csv.gz": "c7def0bde0fd239fc4565285dd40713e736a03145dedb4bb6400739b7363e353",
+    "1.csv.gz": "9bff125d2d7879df185913930968e057ea04bddb26d4e2801c3835f4606a1737",
+    "2.csv.gz": "103e99d98b78c9d59d1d88c4c0d7c15062095490fd2ee96d1e8ca10cbb6acdb0",
+    "3.csv.gz": "87af9d63cb68e0640a09f8b89f29555aa62f5d8052dea4842709c2a2a38b2a70"
+  }
+}
