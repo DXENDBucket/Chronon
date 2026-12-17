@@ -14,6 +14,8 @@
 
 **给模组作者**　[Chronon 0.1.0-alpha.5 库](dist/chronon-neoforge-1.21.1-0.1.0-alpha.5.jar) · [压机迁移与调度 API](docs/scheduler.md) · [批量查询接入](docs/library.md)
 
+[实验 87　保留标脏，重定向漏斗的静态通知](experiments/87/README.md) · [汇总](experiments/87/summary.csv) · [方法](experiments/87/method.md)
+
 [实验 86　在一次漏斗搬运中途撤销许可](experiments/86/README.md) · [汇总](experiments/86/summary.csv) · [方法](experiments/86/method.md)
 
 [实验 85　强制保存会漏掉未标脏的七刻进度](experiments/85/README.md) · [汇总](experiments/85/summary.csv) · [方法](experiments/85/method.md)
