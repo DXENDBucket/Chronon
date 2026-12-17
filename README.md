@@ -14,6 +14,8 @@
 
 **给模组作者**　[Chronon 0.1.0-alpha.5 库](dist/chronon-neoforge-1.21.1-0.1.0-alpha.5.jar) · [压机迁移与调度 API](docs/scheduler.md) · [批量查询接入](docs/library.md)
 
+[实验 112　一条生产线晚一刻会拖慢多少](experiments/112/README.md) · [汇总](experiments/112/summary.csv) · [方法](experiments/112/method.md)
+
 [实验 111　在 16 个区块里扩到 76,800 条供料线](experiments/111/README.md) · [汇总](experiments/111/summary.csv) · [方法](experiments/111/method.md)
 
 [实验 110　普通慢刻与交付慢刻的来源不同](experiments/110/README.md) · [汇总](experiments/110/summary.csv) · [方法](experiments/110/method.md)
