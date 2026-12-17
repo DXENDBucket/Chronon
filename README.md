@@ -14,6 +14,8 @@
 
 **给模组作者**　[Chronon 0.1.0-alpha.5 库](dist/chronon-neoforge-1.21.1-0.1.0-alpha.5.jar) · [压机迁移与调度 API](docs/scheduler.md) · [批量查询接入](docs/library.md)
 
+[实验 77　零星写入会展开多少组](experiments/77/README.md) · [汇总](experiments/77/summary.csv) · [方法](experiments/77/method.md)
+
 [实验 76　连续同状态的长度决定能否合并](experiments/76/README.md) · [汇总](experiments/76/summary.csv) · [方法](experiments/76/method.md)
 
 [实验 75　相邻机器共享一份权威状态](experiments/75/README.md) · [汇总](experiments/75/summary.csv) · [方法](experiments/75/method.md)
