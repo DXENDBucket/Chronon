@@ -14,6 +14,8 @@
 
 **给模组作者**　[Chronon 0.1.0-alpha.5 库](dist/chronon-neoforge-1.21.1-0.1.0-alpha.5.jar) · [压机迁移与调度 API](docs/scheduler.md) · [批量查询接入](docs/library.md)
 
+[实验 100　按原顺序连做同一漏斗的两次搬运](experiments/100/README.md) · [汇总](experiments/100/summary.csv) · [方法](experiments/100/method.md)
+
 [实验 99　推入和取入实际经过不同的入口](experiments/99/README.md) · [汇总](experiments/99/summary.csv) · [方法](experiments/99/method.md)
 
 [实验 98　同刻两次清脏，哪里会漏写](experiments/98/README.md) · [汇总](experiments/98/summary.csv) · [方法](experiments/98/method.md)
