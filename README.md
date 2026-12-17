@@ -12,6 +12,8 @@
 
 **给模组作者**　[Chronon 0.1.0-alpha.5 库](dist/chronon-neoforge-1.21.1-0.1.0-alpha.5.jar) · [压机迁移与调度 API](docs/scheduler.md) · [批量查询接入](docs/library.md)
 
+[实验 57　只重读置位的槽](experiments/57/README.md) · [工作量](experiments/57/summary.csv) · [深度](experiments/57/depth.csv) · [方法](experiments/57/method.md)
+
 [实验 56　引用掩码与木桶取空后的残留引用](experiments/56/README.md) · [逐项对照](experiments/56/summary.csv) · [方法](experiments/56/method.md)
 
 [实验 55　同进程交替检查原版空桶](experiments/55/README.md) · [判定](experiments/55/verdict.csv) · [配对](experiments/55/pairs.csv) · [方法](experiments/55/method.md)

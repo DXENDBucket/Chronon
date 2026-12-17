@@ -1,0 +1,10 @@
+job,part,queries,skips,sim,commits,reads,taken
+base57,all,492,0,10294,243,0,243
+base57,empty,249,0,6723,0,0,0
+base57,full,243,0,3571,243,0,243
+zero57,all,492,6,10132,243,0,243
+zero57,empty,249,6,6561,0,0,0
+zero57,full,243,0,3571,243,0,243
+bits57,all,492,249,3571,243,5140,243
+bits57,empty,249,249,0,0,3402,0
+bits57,full,243,0,3571,243,1738,243
