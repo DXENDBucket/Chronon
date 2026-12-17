@@ -14,6 +14,8 @@
 
 **给模组作者**　[Chronon 0.1.0-alpha.5 库](dist/chronon-neoforge-1.21.1-0.1.0-alpha.5.jar) · [压机迁移与调度 API](docs/scheduler.md) · [批量查询接入](docs/library.md)
 
+[实验 121　从未优化原始路径直接复测到 4.82 ms](experiments/121/README.md) · [汇总](experiments/121/summary.csv) · [方法](experiments/121/method.md)
+
 [实验 120　用相同库存量分离满槽扫描的代价](experiments/120/README.md) · [汇总](experiments/120/summary.csv) · [方法](experiments/120/method.md)
 
 [实验 119　同一世界建场前能到 100 μs 吗](experiments/119/README.md) · [汇总](experiments/119/summary.csv) · [方法](experiments/119/method.md)
