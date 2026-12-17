@@ -14,6 +14,8 @@
 
 **给模组作者**　[Chronon 0.1.0-alpha.5 库](dist/chronon-neoforge-1.21.1-0.1.0-alpha.5.jar) · [压机迁移与调度 API](docs/scheduler.md) · [批量查询接入](docs/library.md)
 
+[实验 69　默认调度的持续生产容量](experiments/69/README.md) · [窗口](experiments/69/windows.csv) · [方法](experiments/69/method.md)
+
 [实验 68　供电和完工通知分开计时](experiments/68/README.md) · [配对](experiments/68/effects.csv) · [方法](experiments/68/method.md)
 
 [实验 67　在 Before 内撤销整批布局许可](experiments/67/README.md) · [反例](experiments/67/summary.csv) · [方法](experiments/67/method.md)
