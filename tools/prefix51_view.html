@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>实验 51 · 24 次独立服运行</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f2f5f4;color:#182e35;font:15px/1.55 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1130px;margin:28px auto;padding:0 16px}small{color:#20645b;letter-spacing:.12em;font-weight:680}
+h1{font-size:clamp(22px,4.6vw,32px);margin:5px 0 8px}p{color:#486168;margin:7px 0}
+section{padding:16px;border:1px solid #d5dfde;background:#fff;border-radius:14px;margin:14px 0}
+nav,aside{display:flex;align-items:center;flex-wrap:wrap;gap:7px 18px}
+select{font:inherit;color:inherit;padding:5px;background:#fff;border:1px solid #859ba0;border-radius:6px}
+#detail{background:#eaf3f0;color:#183e42;padding:10px;border-radius:7px;margin:8px 0}
+#detail b{display:block}
+aside{margin-top:10px;gap:9px;font-size:13px}aside span{display:inline-block;border-radius:4px;width:130px;height:12px;background:linear-gradient(90deg,#edf5f4,#145663)}
+.scroll{overflow-x:auto;padding:4px}table{table-layout:fixed;width:100%;min-width:835px;border-spacing:2px;font-size:13px}
+th{text-align:center;font-weight:590}th:first-child{width:121px;text-align:left;background:#fff;position:sticky;left:0;z-index:2}
+th.warm{background:#e6eae9;color:#445b63}th.start,td.start{border-left:5px solid #beccca}
+td{padding:0}tr.group>th,tr.group>td{padding-top:6px}
+button{border:0;display:block;width:100%;padding:4px 0;font:inherit;cursor:crosshair;border-radius:3px}
+button:hover,button:focus-visible,button[aria-pressed=true]{outline:2px solid #c14911;outline-offset:0}
+select:focus-visible{outline:2px solid #c14911}
+@media(max-width:680px){main{padding:0 8px;margin:13px auto}section{padding:9px}th:first-child{width:99px}table{font-size:12px}}
+</style>
+<main>
+<small>CHRONON　/　实验 51　·　独立服</small>
+<h1>24 个进程里，哪几次一直很慢？</h1>
+<p>前 224 刻分别让 0、64 或 4,096 台压机生产。随后给相同的 64 台连续装料两遍。A 每刻先查供电，B 空槽提前返回。每行是一个从同一快照启动的 JVM。</p>
+<section>
+<nav>
+<label>指标 <select id="metric"><option value="mean_us">整刻均值</option><option value="blocks_us">方块实体均值</option><option value="other_us">其余部分均值</option><option value="max_us">整刻最大值</option><option value="alloc_B">主线程平均分配</option></select></label>
+<label>排序 <select id="sort"><option value="run">启动先后</option><option value="history">前置台数 / 实现 / 组号</option><option value="pair">组号 / 前置台数 / 实现</option></select></label>
+</nav>
+<div id="detail" aria-live="polite"></div>
+<aside><b id="low"></b><span></span><b id="high"></b>每格 16 刻，色深按全表同一线性尺度。点击或聚焦格子查看原数值。</aside>
+<div class="scroll">
+<table><thead><tr><th>启动序号 / 组号</th><th colspan="10">第一遍　284 至 443 刻</th><th class="start" colspan="10">第二遍　444 至 603 刻</th></tr>
+<tr><th>前置台数 / 实现</th><th colspan="4" class="warm">预热</th><th colspan="6">正式</th><th colspan="4" class="start warm">预热</th><th colspan="6">正式</th></tr></thead>
+<tbody id="grid"></tbody></table>
+</div>
+</section>
+<p>组号与 CSV 相同，从 0 起算。每格均完工 128 件。保存、停顿和同步等待都算在整刻中。不要将同一进程的相邻格子视为独立复测。</p>
+</main>
+<script>
+const data=__DATA__;
+const el=id=>document.getElementById(id);
+const groups=new Map();
+for(const w of data){
+ if(!groups.has(w.job))groups.set(w.job,[]);
+ groups.get(w.job).push(w);
+ w.other_us=w.mean_us-w.blocks_us;
+}
+const keys=Array.from(groups.keys());
+const names={I:"0",S:"64",F:"4096"};
+const label=k=>String(keys.indexOf(k)+1).padStart(2,"0")+" / "+k[1]+"　"+names[k[3]]+" "+k[2];
+const ms=x=>(x/1000).toFixed(3);
+let job=keys[0],col=4;
+function details(k,i){
+ job=k;col=i;
+ const w=groups.get(k)[i],d=el("detail");
+ const h=document.createElement("b"),s=document.createElement("div");
+ h.textContent=label(k)+"　"+w.job+"　"+(i<10?"第一遍":"第二遍")+(i%10<4?"预热":"正式")+"　服务端第 "+w.first+" 至 "+w.last+" 刻";
+ s.textContent="整刻 "+ms(w.mean_us)+" ms　方块实体 "+ms(w.blocks_us)+" ms　其余 "+ms(w.other_us)+" ms　最大 "+ms(w.max_us)+" ms　分配 "+(w.alloc_B/1e6).toFixed(3)+" MB/刻";
+ d.replaceChildren(h,s);
+}
+function render(){
+ const sort=el("sort").value,metric=el("metric").value;
+ const unit=metric==="alloc_B"?" MB":" ms",scale=unit===" MB"?1e6:1000;
+ const lo=Math.min(...data.map(w=>w[metric])),hi=Math.max(...data.map(w=>w[metric]));
+ el("low").textContent=(lo/scale).toFixed(2)+unit;
+ el("high").textContent=(hi/scale).toFixed(2)+unit;
+ const rank=k=>"ISF".indexOf(k[3]),impl=k=>k[2]==="A"?0:1;
+ const key=k=>sort==="run"?keys.indexOf(k):sort==="history"?8*rank(k)+4*impl(k)+Number(k[1]):6*Number(k[1])+2*rank(k)+impl(k);
+ const tbody=el("grid");tbody.replaceChildren();
+ let active;
+ keys.slice().sort((a,b)=>key(a)-key(b)).forEach((k,n)=>{
+  const tr=document.createElement("tr");
+  if(n%(sort==="history"?4:6)===0)tr.className="group";
+  const header=document.createElement("th");header.scope="row";header.textContent=label(k);tr.append(header);
+  groups.get(k).forEach((w,i)=>{
+   const cell=document.createElement("td"),b=document.createElement("button");
+   if(i===10)cell.className="start";
+   const a=(w[metric]-lo)/(hi-lo||1);
+   const rgb=[237,245,244].map((x,j)=>Math.round(x+a*([20,86,99][j]-x)));
+   b.style.backgroundColor="rgb("+rgb.join(",")+")";b.style.color=a>.61?"white":"#142f35";
+   b.textContent=(w[metric]/scale).toFixed(1);
+   b.setAttribute("aria-label",label(k)+" 第 "+w.first+" 至 "+w.last+" 刻 "+(w[metric]/scale).toFixed(3)+unit);
+   b.setAttribute("aria-pressed",String(k===job&&i===col));
+   if(k===job&&i===col)active=b;
+   b.onfocus=b.onclick=()=>{active.setAttribute("aria-pressed","false");b.setAttribute("aria-pressed","true");active=b;details(k,i)};
+   cell.append(b);tr.append(cell);
+  });
+  tbody.append(tr);
+ });
+ details(job,col);
+}
+el("metric").onchange=el("sort").onchange=render;
+render();
+</script>
+</html>

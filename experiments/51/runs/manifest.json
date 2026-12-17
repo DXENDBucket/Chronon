@@ -1,0 +1,250 @@
+{
+  "base": "407bd43559ddb25640755517b33c5688c293cf89",
+  "java": "java version \"21.0.9\" 2025-10-21 LTS\nJava(TM) SE Runtime Environment (build 21.0.9+7-LTS-338)\nJava HotSpot(TM) 64-Bit Server VM (build 21.0.9+7-LTS-338, mixed mode, sharing)\n",
+  "logical": 16,
+  "sources": {
+    "examples/line-mod/src/main/java/example/line/StonePress.java": "6bfbd6582033d5d8a4c2a9181fd75647522e71bf29c503e0013e33b7d91efb11",
+    "examples/line-mod/src/main/resources/assets/stone_line/blockstates/press.json": "0daa570867e59e24b837397508e6fad2ec1943c51fb15e0e98c032221c572196",
+    "examples/line-mod/src/main/resources/assets/stone_line/lang/en_us.json": "ec71e96f29eff02ba42e5b7eacc49a70a31c5eac8477daedcedebfeb0bedf7ac",
+    "examples/line-mod/src/main/resources/assets/stone_line/lang/zh_cn.json": "a140c6203eb38cd4d37d8a67a26c9f794b4c2228b60a024c8f980efa66b15a7e",
+    "examples/line-mod/src/main/resources/assets/stone_line/models/block/press.json": "5ad6d13095b7723b27c315c0f44c3e11121bc727bb308da71a5ab67a173617e1",
+    "examples/line-mod/src/main/resources/assets/stone_line/models/item/press.json": "a3a61543fd48796ab29e0c5c579703967e19237c039d5a49d8d89922b5bc1d38",
+    "examples/line-mod/src/main/resources/data/stone_line/loot_table/blocks/press.json": "9c0f1b276e2cac198e20660a9ec504b62a2db9be1cd9921072f6f25c406f981f",
+    "examples/line-mod/src/main/resources/META-INF/neoforge.mods.toml": "965f2b28653dc5b66c6f0ca5cec761b06677e11df4470113b6f85c48c628674b",
+    "experiments/01/results/capacity/environment.json": "bcc8fb573765b416b3f258de43b4309fe5f3cfa8ffb1db8a8a97beb24526b8c8",
+    "experiments/01/results/snapshot.zip": "46ad78b6afa25d285e5606181af6590e30431d07d1a71de624fc24366af6bbd7",
+    "experiments/48/actions.csv": "6397156f6250e1747aecb4ac0dda9e03f7f45a013db4ffc0198cfe029bd3173f",
+    "experiments/48/LineLab.java": "2b890c2c5103154fc961628527d5df15c3703b2205342902572ac3938abcd65a",
+    "tools/lab.py": "79c1734811a0f6aa64281a671e5ded08c4c177384b6b374c7005094939e5da65",
+    "tools/line48_runs.py": "01d2449c709ed2f15fa0bef8b79ccab1b77a5a8ca8fd723f3b6a5fd2cf01d1b2",
+    "tools/guard49_runs.py": "27b31aa11f698e199eb37d7602bde1bc3077157071e3527cfc03df5bc4e5500c",
+    "experiments/49/Bench49.java": "cd9d68404613caf989dd9ff7e25278a1702202d6f829153c5c0c357e0bdec04a",
+    "experiments/49/Hooks49.java": "c38d759bde259e4415f916c342ecaa7789f1f8393bd75ff5bba2a4b0cc977930",
+    "experiments/49/Observe49.java": "84983ac6f314b92cbcc837d2b9ae3a8f45708e3773d535701a3915eba8240f17",
+    "experiments/49/contract/manifest.json": "c211f393c0c83cfa8f95497b707f424fad6bd20786399234c6c9534bc7db1451",
+    "experiments/49/observe/manifest.json": "58d6f9eb6f34965c9fa14abde5307fb99b8b15e5c4232c2e76ac3ba4de7580fe",
+    "tools/guard49_contract.py": "7c5dfd785c5c777e25979e80288150e84e07b6028cfaa58c93111b8aca74609b",
+    "tools/guard49_observe.py": "9c2ba08fc8f238dbb010927af148886c562dd1470b4f8a14bda73b9334253cef",
+    "tools/history50_runs.py": "f69f8ca54af7dd16a576d8b3c3b102b475009d6828e2193c19b64ceb38355280",
+    "tools/guard49_report.py": "71f425215abd6d5cc4850dca436e16dc786e34c6628acfc1de7a39782f803dfa",
+    "experiments/49/runs/manifest.json": "9a42e8428705639e198c328fbe41ead59e2b8fc30d3eaa9eac04e3565d871391",
+    "tools/prefix51_runs.py": "cd9e1400fb380fb8cbf94c1b2b6997e5b27dbef4c81343e82db08b6e2816ceb4"
+  },
+  "jobs": [
+    "m0AI",
+    "m0BI",
+    "m0BS",
+    "m0AS",
+    "m0AF",
+    "m0BF",
+    "m1AS",
+    "m1BS",
+    "m1BF",
+    "m1AF",
+    "m1BI",
+    "m1AI",
+    "m2BF",
+    "m2AF",
+    "m2AS",
+    "m2BS",
+    "m2BI",
+    "m2AI",
+    "m3AI",
+    "m3BI",
+    "m3AF",
+    "m3BF",
+    "m3BS",
+    "m3AS"
+  ],
+  "plans": {
+    "AI": [
+      [
+        "idle",
+        0,
+        128,
+        224
+      ],
+      [
+        "sparse",
+        64,
+        64,
+        160
+      ],
+      [
+        "repeat",
+        64,
+        64,
+        160
+      ]
+    ],
+    "BI": [
+      [
+        "idle",
+        0,
+        128,
+        224
+      ],
+      [
+        "sparse",
+        64,
+        64,
+        160
+      ],
+      [
+        "repeat",
+        64,
+        64,
+        160
+      ]
+    ],
+    "BS": [
+      [
+        "small",
+        64,
+        128,
+        224
+      ],
+      [
+        "sparse",
+        64,
+        64,
+        160
+      ],
+      [
+        "repeat",
+        64,
+        64,
+        160
+      ]
+    ],
+    "AS": [
+      [
+        "small",
+        64,
+        128,
+        224
+      ],
+      [
+        "sparse",
+        64,
+        64,
+        160
+      ],
+      [
+        "repeat",
+        64,
+        64,
+        160
+      ]
+    ],
+    "AF": [
+      [
+        "busy",
+        4096,
+        128,
+        224
+      ],
+      [
+        "sparse",
+        64,
+        64,
+        160
+      ],
+      [
+        "repeat",
+        64,
+        64,
+        160
+      ]
+    ],
+    "BF": [
+      [
+        "busy",
+        4096,
+        128,
+        224
+      ],
+      [
+        "sparse",
+        64,
+        64,
+        160
+      ],
+      [
+        "repeat",
+        64,
+        64,
+        160
+      ]
+    ]
+  },
+  "flags": [
+    "-Xms1G",
+    "-Xmx3G",
+    "-XX:+UseG1GC",
+    "-Dfile.encoding=UTF-8"
+  ],
+  "properties": "level-type=minecraft\\:flat\nlevel-seed=1002026\ngenerate-structures=false\nserver-ip=127.0.0.1\nserver-port=0\nenable-status=false\nenable-query=false\nenable-rcon=false\nwhite-list=true\nview-distance=6\nsimulation-distance=6\nspawn-animals=false\nspawn-monsters=false\nspawn-npcs=false\ndifficulty=peaceful\n",
+  "hardware": [
+    "Intel(R) Core(TM) Ultra 7 255H",
+    "16193752",
+    "10.0.26300.0"
+  ],
+  "jars": {
+    "A": "e01fa26227d03844e12987376472278c99270c10107169ce43611753787c1161",
+    "B": "5ce216ece132273a3261a5ba1e321048e38e7512846cc06e5ef7d37a4ba7fa35",
+    "time": "b5a2050473c99e64e26aeaffa25f66170949ca1192c3de3e77718d188d55900a"
+  },
+  "warnings": {
+    "m0AI": 0,
+    "m0BI": 0,
+    "m0BS": 0,
+    "m0AS": 0,
+    "m0AF": 0,
+    "m0BF": 0,
+    "m1AS": 0,
+    "m1BS": 0,
+    "m1BF": 0,
+    "m1AF": 0,
+    "m1BI": 0,
+    "m1AI": 0,
+    "m2BF": 0,
+    "m2AF": 0,
+    "m2AS": 0,
+    "m2BS": 0,
+    "m2BI": 0,
+    "m2AI": 0,
+    "m3AI": 0,
+    "m3BI": 0,
+    "m3AF": 0,
+    "m3BF": 0,
+    "m3BS": 0,
+    "m3AS": 0
+  },
+  "files": {
+    "m0AF.csv.gz": "a399cc55539b94aea1ac987ef53d57f333a5486b433adfcc6a5a8ab3f0962520",
+    "m0AI.csv.gz": "70823d73b11ba50aba10ecf5d8656896aca381e2029d7bff4f9e5c22e3373e56",
+    "m0AS.csv.gz": "e5c51f1d8e75e26a9b2e81c8b0f964510387a0e86b2200c747910fd27f128236",
+    "m0BF.csv.gz": "950f7e57fe888271e0e37014be4e50b78e7e284eb03a937f53531949e7bdf35c",
+    "m0BI.csv.gz": "3ba95241d69d59ceba99b1d0780bee3ecf405d3d4b388ab667fac7d712a6c1ea",
+    "m0BS.csv.gz": "e1d0225625d972da12c7e9e683625373d9ea0356bb69fdc4b6fbbe5dbd852537",
+    "m1AF.csv.gz": "3347076d2644005fa65f3d68f2f5b5250237cc45924bfa9bf0368e73363bf837",
+    "m1AI.csv.gz": "e5345bf10785d5e280c06b7aa68c502a1cf701126d3b8128e929d7fcf5671a19",
+    "m1AS.csv.gz": "6b4355bed9f131d744492ecb97ee4e5ed4e7c915e869adf6027938b94b468aaf",
+    "m1BF.csv.gz": "1177d2987045ceabe752af6ba4ab4b0d78fbce171efb0ef5ee3a6587917edc48",
+    "m1BI.csv.gz": "4b2bc9c4c103990a8698b7708000d975d6a58ff6afc0be36cec92a31c3d6f15b",
+    "m1BS.csv.gz": "53b5b04528fd3dfc482873d9042269b51b567cd2743b51ebfb41f7f8153ab536",
+    "m2AF.csv.gz": "f66a20403f5e23e08aaf159ddaf001da648eaed352af76f79cdd3d69c3164250",
+    "m2AI.csv.gz": "00acb2dccab4c4fa67bb0d6cb8f6ac1b765163c41dc890731265536bcb281652",
+    "m2AS.csv.gz": "1ad93c1c00bc513981dd4663dc19e1009b633b6351fc4724950c83e31c29984b",
+    "m2BF.csv.gz": "a3e2079f46cc9798ecbb4abb21b8ac1afccee5cb1fe032c8a3ac09607b3e7a03",
+    "m2BI.csv.gz": "3d98922e5bccc0bacc8bedfbe6c3601dd085a895786713c834d9c8aa742b683b",
+    "m2BS.csv.gz": "a381f6a0f4f941e6615eda95d284be0a12a8f8fa76da5cd7f9df58ba867b5769",
+    "m3AF.csv.gz": "f4a1567d88215e5ff8d74ed37e1002ae1c84656ce9c72b7efc0e952f95f7945f",
+    "m3AI.csv.gz": "c61f636186720a2e29b0d809532034cf62416e0782a0288182d0aae2cd91805f",
+    "m3AS.csv.gz": "dba51e3bb43f3316ab9c4406812b2570610b7ec9aaaab2d6f725351254d403f0",
+    "m3BF.csv.gz": "22a50d27ec8d584d015fe6a543ceba8fcde24a8d3ae5d25b92470871dc04be1d",
+    "m3BI.csv.gz": "30c81528625abc7e294eb7ac1fbd9579d4d324f3022864cbb63e1e5f4ad1de6e",
+    "m3BS.csv.gz": "898f6f591669b8357d77ce22e279c668d7883e2992e7d5ab3ecbb19953f96da4"
+  }
+}
