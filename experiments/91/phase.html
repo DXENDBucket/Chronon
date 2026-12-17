@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chronon 91 · 采样打乱了多少刻</title>
+<style>
+:root{--ink:#1d2728;--line:#cbcbbf;--c:#00736d;--p:#b14618;--muted:#535f60;color:var(--ink);background:#f8f5ed}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.65 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1200px;margin:auto;padding:clamp(16px,4vw,44px)}
+header{border-top:4px solid;padding-top:14px}
+header small{letter-spacing:.16em}
+h1{line-height:1.2;font-size:clamp(25px,4vw,44px);margin:8px 0}
+p{margin:10px 0}
+nav,.metrics,aside{display:flex;gap:8px 24px;flex-wrap:wrap}
+nav{border-block:1px solid var(--line);align-items:center;padding:12px 0}
+select{font:inherit;padding:5px 10px;background:white;color:inherit;border:1px solid #a6aa9d;border-radius:4px}
+.p{color:var(--p)}.c{color:var(--c)}
+.metrics{padding:16px 0 4px}
+.metrics div{flex:1 1 200px}
+.metrics strong{display:block;font:600 clamp(20px,3vw,30px)/1.45 system-ui}
+svg{display:block;width:100%;height:clamp(310px,43vh,510px);touch-action:pan-y}
+svg text{font:13px system-ui;fill:var(--muted)}
+#read{min-height:2em;padding:6px 0}
+aside{border-top:1px solid var(--line);color:var(--muted);font-size:14px;padding-top:8px}
+aside p{flex:1 1 300px}
+svg:focus-visible,select:focus-visible{outline:2px solid var(--c)}
+</style>
+<main>
+<header><small>CHRONON　/　91　 ·　 61,440 条生产线</small>
+<h1>一次资源采样后，服务器怎样追回时间</h1>
+<p>从窗口末尾的同步交付刻开始，两组都按每刻 50 ms 计算预计起点。曲线越高，实际开始得越晚。每隔 8 刻会再次同步交付。</p></header>
+<nav><label>进程对照　<select id="group">
+<option value="all">四对平均</option><option value="0">第一对</option><option value="1">第二对</option><option value="2">第三对</option><option value="3">第四对</option>
+</select></label><b class="p">━　开启采样</b><b class="c">━　关闭采样</b></nav>
+<div class="metrics">
+<div class="p">开采样 · 边界空档中位数<strong id="p"></strong></div>
+<div class="c">关采样 · 边界空档中位数<strong id="c"></strong></div>
+<div>首个后续刻 · 平均起点差<strong id="first"></strong></div>
+<div>第 8 刻 · 平均起点差<strong id="next"></strong></div>
+</div>
+<svg id="chart" role="group" tabindex="0" aria-label="相对等间隔起点的偏移，单位毫秒" aria-describedby="read"></svg>
+<div id="read"></div>
+<aside><p>两组都是同一个优化版本。每个进程有 8 个正式期内部边界。边界空档是这一刻结束至下一刻开始的时间。曲线用每个边界刻的开始时刻对齐，清除之前的偏移。</p>
+<p>每条曲线都包含服务端主动等待。负值表示相对这个起点较早开始。两条曲线的间距也受运行波动影响，不能把全部间距归因于单次调用。移动指针或使用方向键查看。</p></aside>
+</main>
+<script>
+const data={"all":{"P":{"gap":149.9625,"line":[0.0,230.708912,199.408218,167.703156,135.349094,103.430059,75.364794,53.386428,36.788119,118.613831,87.401062,61.662241,42.500315,30.003363,20.962285,15.575703,11.346125,89.349359,56.152616,31.701687,18.451953,12.551134,9.876447,7.818603,4.677922,86.846716,55.055206,30.636678,14.122125,6.640813,4.03895,1.903138,1.447175,82.916506,51.521884,26.887172,10.798275,3.620991,0.880422,1.129694,0.247835]},"C":{"gap":0.06595,"line":[0.0,70.834978,37.427765,13.78531,2.823306,0.551534,-0.132863,0.008581,0.018919,87.031525,55.20965,28.56296,10.186716,2.620909,0.253103,0.136863,0.029337,78.601784,46.493644,21.573863,7.748563,1.618072,0.959106,1.676834,2.648991,79.201497,46.193244,21.244025,7.781818,4.667956,2.022122,1.929609,2.254554,83.310469,50.499594,25.530593,9.321881,3.008047,0.875922,0.058647,-0.036203]}},"0":{"P":{"gap":151.7502,"line":[0.0,236.076663,204.27615,173.26235,139.917062,105.361137,71.643038,43.074025,20.0614,121.61185,89.0086,58.31625,31.115162,13.797625,5.547988,2.368863,1.096537,90.572137,58.916075,28.374375,10.47065,1.677338,-1.724825,3.596188,4.126837,100.636688,68.206113,34.853025,9.303875,2.11855,1.885812,0.375325,0.073075,102.207613,71.000837,41.489425,12.54125,1.540025,-0.459312,1.607025,0.720263]},"C":{"gap":0.0721,"line":[0.0,88.617575,59.796637,31.040638,8.483375,1.794912,-0.435625,-0.055575,-0.218525,92.564012,63.05625,34.277575,10.195462,0.777138,-0.1765,0.26465,-0.120562,95.818962,68.270975,37.885463,16.977225,3.693512,3.376312,3.914475,6.036812,91.488438,61.521012,35.086963,16.637787,9.17435,3.956963,3.159363,3.626675,91.001913,60.567438,33.384287,15.369075,6.704675,2.39115,-0.285387,0.0337]}},"1":{"P":{"gap":151.21415,"line":[0.0,221.536812,188.62155,152.984112,119.2046,89.543925,58.776488,38.064363,24.842775,89.15805,56.70895,34.827162,20.2188,10.665875,5.364788,2.809463,2.791488,76.42555,42.710225,14.136275,3.431412,3.44115,2.829075,0.28585,0.188713,70.5741,37.43325,17.359112,3.6489,0.542913,0.367,0.49165,0.404925,56.48705,22.016112,5.3987,0.389475,0.199,0.23565,0.648938,0.133787]},"C":{"gap":0.06115,"line":[0.0,65.407262,30.615963,7.818625,-0.285938,-0.034962,-0.0479,-0.079588,0.073075,87.634863,51.82885,24.107463,8.864163,1.790925,-0.045712,-0.022587,0.016938,63.8168,31.048787,12.501,3.459863,0.325538,0.0648,-0.117575,2.370762,80.5106,47.05865,21.96235,6.23725,4.34495,2.747787,2.668113,1.531088,72.420125,39.190662,21.414375,11.131788,3.129812,0.900038,0.092675,-0.142175]}},"2":{"P":{"gap":202.4835,"line":[0.0,283.684075,255.289837,229.457062,202.456587,175.766038,150.833925,123.167238,102.047312,202.318087,176.466663,145.591288,118.5249,95.287038,72.75475,53.367488,37.8102,135.108062,105.338562,79.106625,56.9265,43.082287,34.95845,25.105325,14.42695,121.490413,95.008262,65.599225,43.485662,23.908213,13.78805,6.699913,5.418637,108.9386,84.045038,56.605512,30.373438,12.574312,3.608512,2.060562,0.034188]},"C":{"gap":0.06605,"line":[0.0,63.606088,30.635037,8.116188,0.221787,-0.016762,0.206537,0.116125,0.345975,98.033962,69.202212,40.3249,18.766662,7.6754,0.814125,0.204375,0.198387,91.543863,59.258675,28.36565,10.1718,2.3317,0.187412,-0.06345,1.91865,84.08775,50.307088,19.760662,5.361512,3.986,-0.1555,0.150225,4.052338,71.822938,37.898375,13.932237,1.580188,0.397975,0.083075,0.1449,-0.068175]}},"3":{"P":{"gap":129.3063,"line":[0.0,181.5381,149.445337,115.1091,79.818125,43.049137,20.205725,9.240087,0.200988,61.367338,27.420037,7.914262,0.1424,0.262913,0.181613,3.757,3.686275,55.291688,17.6456,5.189475,2.97925,2.003763,3.443088,2.28705,-0.030812,54.685662,19.5732,4.73535,0.050062,-0.006425,0.114938,0.045663,-0.107938,64.032762,29.02555,4.05505,-0.111062,0.170625,0.136838,0.20225,0.1031]},"C":{"gap":0.06875,"line":[0.0,65.708988,28.663425,8.165788,2.874,0.46295,-0.254463,0.053362,-0.12485,69.893262,36.751287,15.5419,2.920575,0.240175,0.4205,0.101013,0.022587,63.227512,27.396138,7.543337,0.385363,0.121537,0.2079,2.973887,0.269738,60.7192,25.886225,8.166125,2.890725,1.166525,1.539237,1.740737,-0.191887,97.9969,64.3419,33.391475,9.206475,1.799725,0.129425,0.2824,0.031837]}}};
+const $=id=>document.getElementById(id);
+const svg=$('chart'),select=$('group'),arms=['P','C'],color={P:'var(--p)',C:'var(--c)'};
+const ms=(v,n=2)=>v.toFixed(n)+' ms';
+function add(tag,props,label=''){
+ const el=document.createElementNS('http://www.w3.org/2000/svg',tag);
+ for(const [k,v] of Object.entries(props))el.setAttribute(k,v);
+ el.textContent=label;svg.append(el);return el;
+}
+let loc=1,view;
+function read(){
+ if(!view)return;
+ const {p,c,mark,x}=view;
+ mark.setAttribute('x1',x(loc));mark.setAttribute('x2',x(loc));
+ $('read').textContent='第 +'+loc+' 刻　开启 '+ms(p[loc])+'　关闭 '+ms(c[loc])+'　差值 '+ms(p[loc]-c[loc]);
+}
+function draw(){
+ const group=data[select.value],p=group.P.line,c=group.C.line;
+ $('p').textContent=ms(group.P.gap,3);$('c').textContent=ms(group.C.gap,3);
+ $('first').textContent=ms(p[1]-c[1]);$('next').textContent=ms(p[8]-c[8]);
+ const {width:w,height:h}=svg.getBoundingClientRect();
+ if(!w||!h)return;
+ svg.replaceChildren();svg.setAttribute('viewBox','0 0 '+w+' '+h);
+ const left=46,right=w-14,top=34,bottom=h-52;
+ const lo=50*Math.floor(Math.min(0,...p,...c)/50),hi=50*Math.ceil(Math.max(50,...p,...c)/50);
+ const x=i=>left+i*(right-left)/40,y=v=>top+(hi-v)*(bottom-top)/(hi-lo);
+ const line=(x1,y1,x2,y2,stroke)=>add('line',{x1,y1,x2,y2,stroke});
+ for(let v=lo;v<=hi;v+=(hi-lo>500?100:50)){
+  line(left,y(v),right,y(v),v===0?'#333':'#dbd9d0');
+  add('text',{x:left-8,y:y(v)+5,'text-anchor':'end'},String(v));
+ }
+ add('text',{x:left,y:16},'实际起点 − 预计起点（ms）');
+ for(let i=0;i<=40;i+=8){
+  line(x(i),top,x(i),bottom,'#dedacf');
+  add('text',{x:x(i),y:bottom+21,'text-anchor':i===40?'end':i===0?'start':'middle'},String(i));
+ }
+ add('text',{x:(left+right)/2,y:h-5,'text-anchor':'middle'},'距边界交付刻经过的刻数');
+ for(const k of arms){
+  const a=group[k].line;
+  add('polyline',{points:a.map((v,i)=>x(i)+','+y(v)).join(' '),stroke:color[k],fill:'none','stroke-width':2.5,'stroke-linejoin':'round'});
+  for(let i=0;i<=40;i+=8)add('circle',{cx:x(i),cy:y(a[i]),r:3,fill:color[k]});
+ }
+ const mark=line(0,top,0,bottom,'#404954');mark.setAttribute('stroke-dasharray','3 3');
+ view={x,left,right,mark,p,c};read();
+}
+svg.addEventListener('pointermove',e=>{
+ if(!view)return;
+ const a=e.clientX-svg.getBoundingClientRect().left;
+ loc=Math.max(0,Math.min(40,Math.round((a-view.left)*40/(view.right-view.left))));read();
+});
+svg.addEventListener('keydown',e=>{
+ if(['ArrowLeft','ArrowRight'].includes(e.key)){
+  e.preventDefault();loc=Math.max(0,Math.min(40,loc+(e.key==='ArrowRight'?1:-1)));read();
+ }
+});
+select.addEventListener('change',draw);new ResizeObserver(draw).observe(svg);draw();
+</script>
+</html>

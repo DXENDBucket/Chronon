@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chronon 91 · 采样打乱了多少刻</title>
+<style>
+:root{--ink:#1d2728;--line:#cbcbbf;--c:#00736d;--p:#b14618;--muted:#535f60;color:var(--ink);background:#f8f5ed}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.65 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1200px;margin:auto;padding:clamp(16px,4vw,44px)}
+header{border-top:4px solid;padding-top:14px}
+header small{letter-spacing:.16em}
+h1{line-height:1.2;font-size:clamp(25px,4vw,44px);margin:8px 0}
+p{margin:10px 0}
+nav,.metrics,aside{display:flex;gap:8px 24px;flex-wrap:wrap}
+nav{border-block:1px solid var(--line);align-items:center;padding:12px 0}
+select{font:inherit;padding:5px 10px;background:white;color:inherit;border:1px solid #a6aa9d;border-radius:4px}
+.p{color:var(--p)}.c{color:var(--c)}
+.metrics{padding:16px 0 4px}
+.metrics div{flex:1 1 200px}
+.metrics strong{display:block;font:600 clamp(20px,3vw,30px)/1.45 system-ui}
+svg{display:block;width:100%;height:clamp(310px,43vh,510px);touch-action:pan-y}
+svg text{font:13px system-ui;fill:var(--muted)}
+#read{min-height:2em;padding:6px 0}
+aside{border-top:1px solid var(--line);color:var(--muted);font-size:14px;padding-top:8px}
+aside p{flex:1 1 300px}
+svg:focus-visible,select:focus-visible{outline:2px solid var(--c)}
+</style>
+<main>
+<header><small>CHRONON　/　91　 ·　 61,440 条生产线</small>
+<h1>一次资源采样后，服务器怎样追回时间</h1>
+<p>从窗口末尾的同步交付刻开始，两组都按每刻 50 ms 计算预计起点。曲线越高，实际开始得越晚。每隔 8 刻会再次同步交付。</p></header>
+<nav><label>进程对照　<select id="group">
+<option value="all">四对平均</option><option value="0">第一对</option><option value="1">第二对</option><option value="2">第三对</option><option value="3">第四对</option>
+</select></label><b class="p">━　开启采样</b><b class="c">━　关闭采样</b></nav>
+<div class="metrics">
+<div class="p">开采样 · 边界空档中位数<strong id="p"></strong></div>
+<div class="c">关采样 · 边界空档中位数<strong id="c"></strong></div>
+<div>首个后续刻 · 平均起点差<strong id="first"></strong></div>
+<div>第 8 刻 · 平均起点差<strong id="next"></strong></div>
+</div>
+<svg id="chart" role="group" tabindex="0" aria-label="相对等间隔起点的偏移，单位毫秒" aria-describedby="read"></svg>
+<div id="read"></div>
+<aside><p>两组都是同一个优化版本。每个进程有 8 个正式期内部边界。边界空档是这一刻结束至下一刻开始的时间。曲线用每个边界刻的开始时刻对齐，清除之前的偏移。</p>
+<p>每条曲线都包含服务端主动等待。负值表示相对这个起点较早开始。两条曲线的间距也受运行波动影响，不能把全部间距归因于单次调用。移动指针或使用方向键查看。</p></aside>
+</main>
+<script>
+const data=__SERIES__;
+const $=id=>document.getElementById(id);
+const svg=$('chart'),select=$('group'),arms=['P','C'],color={P:'var(--p)',C:'var(--c)'};
+const ms=(v,n=2)=>v.toFixed(n)+' ms';
+function add(tag,props,label=''){
+ const el=document.createElementNS('http://www.w3.org/2000/svg',tag);
+ for(const [k,v] of Object.entries(props))el.setAttribute(k,v);
+ el.textContent=label;svg.append(el);return el;
+}
+let loc=1,view;
+function read(){
+ if(!view)return;
+ const {p,c,mark,x}=view;
+ mark.setAttribute('x1',x(loc));mark.setAttribute('x2',x(loc));
+ $('read').textContent='第 +'+loc+' 刻　开启 '+ms(p[loc])+'　关闭 '+ms(c[loc])+'　差值 '+ms(p[loc]-c[loc]);
+}
+function draw(){
+ const group=data[select.value],p=group.P.line,c=group.C.line;
+ $('p').textContent=ms(group.P.gap,3);$('c').textContent=ms(group.C.gap,3);
+ $('first').textContent=ms(p[1]-c[1]);$('next').textContent=ms(p[8]-c[8]);
+ const {width:w,height:h}=svg.getBoundingClientRect();
+ if(!w||!h)return;
+ svg.replaceChildren();svg.setAttribute('viewBox','0 0 '+w+' '+h);
+ const left=46,right=w-14,top=34,bottom=h-52;
+ const lo=50*Math.floor(Math.min(0,...p,...c)/50),hi=50*Math.ceil(Math.max(50,...p,...c)/50);
+ const x=i=>left+i*(right-left)/40,y=v=>top+(hi-v)*(bottom-top)/(hi-lo);
+ const line=(x1,y1,x2,y2,stroke)=>add('line',{x1,y1,x2,y2,stroke});
+ for(let v=lo;v<=hi;v+=(hi-lo>500?100:50)){
+  line(left,y(v),right,y(v),v===0?'#333':'#dbd9d0');
+  add('text',{x:left-8,y:y(v)+5,'text-anchor':'end'},String(v));
+ }
+ add('text',{x:left,y:16},'实际起点 − 预计起点（ms）');
+ for(let i=0;i<=40;i+=8){
+  line(x(i),top,x(i),bottom,'#dedacf');
+  add('text',{x:x(i),y:bottom+21,'text-anchor':i===40?'end':i===0?'start':'middle'},String(i));
+ }
+ add('text',{x:(left+right)/2,y:h-5,'text-anchor':'middle'},'距边界交付刻经过的刻数');
+ for(const k of arms){
+  const a=group[k].line;
+  add('polyline',{points:a.map((v,i)=>x(i)+','+y(v)).join(' '),stroke:color[k],fill:'none','stroke-width':2.5,'stroke-linejoin':'round'});
+  for(let i=0;i<=40;i+=8)add('circle',{cx:x(i),cy:y(a[i]),r:3,fill:color[k]});
+ }
+ const mark=line(0,top,0,bottom,'#404954');mark.setAttribute('stroke-dasharray','3 3');
+ view={x,left,right,mark,p,c};read();
+}
+svg.addEventListener('pointermove',e=>{
+ if(!view)return;
+ const a=e.clientX-svg.getBoundingClientRect().left;
+ loc=Math.max(0,Math.min(40,Math.round((a-view.left)*40/(view.right-view.left))));read();
+});
+svg.addEventListener('keydown',e=>{
+ if(['ArrowLeft','ArrowRight'].includes(e.key)){
+  e.preventDefault();loc=Math.max(0,Math.min(40,loc+(e.key==='ArrowRight'?1:-1)));read();
+ }
+});
+select.addEventListener('change',draw);new ResizeObserver(draw).observe(svg);draw();
+</script>
+</html>
