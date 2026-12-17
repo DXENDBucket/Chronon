@@ -14,6 +14,8 @@
 
 **给模组作者**　[Chronon 0.1.0-alpha.5 库](dist/chronon-neoforge-1.21.1-0.1.0-alpha.5.jar) · [压机迁移与调度 API](docs/scheduler.md) · [批量查询接入](docs/library.md)
 
+[实验 92　关闭同步采样后重测完整服务端](experiments/92/README.md) · [汇总](experiments/92/summary.csv) · [方法](experiments/92/method.md)
+
 [实验 91　统计窗口之外的 150 ms 去了哪里](experiments/91/README.md) · [汇总](experiments/91/summary.csv) · [追赶曲线](experiments/91/phase.html) · [方法](experiments/91/method.md)
 
 [实验 90　满供料下的九个连续窗口](experiments/90/README.md) · [汇总](experiments/90/summary.csv) · [逐刻图](experiments/90/latency.html) · [方法](experiments/90/method.md)
