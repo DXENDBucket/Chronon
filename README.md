@@ -12,6 +12,8 @@
 
 **给模组作者**　[Chronon 0.1.0-alpha.5 库](dist/chronon-neoforge-1.21.1-0.1.0-alpha.5.jar) · [压机迁移与调度 API](docs/scheduler.md) · [批量查询接入](docs/library.md)
 
+[实验 49　空压机每刻少查一次红石，值得吗](experiments/49/README.md) · [逐刻配对](experiments/49/guard.html) · [调用反例](experiments/49/observe.csv) · [整刻分布](experiments/49/summary.csv) · [方法与复现](experiments/49/method.md)
+
 [实验 48　压机改坏了，能在第一处玩法分歧抓住它吗](experiments/48/README.md) · [逐刻回放](experiments/48/replay.html) · [普通模组](examples/line-mod/README.md) · [四种错误](experiments/48/first.csv) · [方法与复现](experiments/48/method.md)
 
 [实验 47　正常 20 TPS 下，扣掉查询后还在做什么](experiments/47/README.md) · [逐刻交互图](experiments/47/budget.html) · [整刻分布](experiments/47/summary.csv) · [方法与复现](experiments/47/method.md)

@@ -1,0 +1,5 @@
+group,order,empty_minus_busy_us,late_minus_busy_us,A_first_minus_last_us,B_first_minus_last_us
+0,DAB,1198.824,1681.136,2678.712,3161.025
+1,BDA,1786.969,462.042,1845.518,520.591
+2,ABD,86.7,920.94,1541.44,2375.679
+3,BA,2337.671,2303.16,2868.048,2833.537

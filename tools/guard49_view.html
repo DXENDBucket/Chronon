@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chronon 49 · 少读红石能省几毫秒</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f4ef;color:#172e3a;font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:980px;margin:32px auto;padding:0 18px}header{padding:7px 0 13px}h1,h2,p{margin:0 0 8px}
+h1{font-size:clamp(25px,4vw,34px);letter-spacing:-.03em}h2{font-size:18px}
+small{color:#28716a;font-weight:700;letter-spacing:.09em}p{color:#465f6a}
+section{background:white;padding:18px;border:1px solid #d6dcdd;border-radius:12px;margin:12px 0}
+nav{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:8px 0}
+button,select{font:inherit;color:inherit;padding:6px 11px;background:white;border:1px solid #b8c5c8;border-radius:7px;cursor:pointer}
+button[aria-pressed=true]{background:#173742;color:white}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #b7641e;outline-offset:2px}
+#totals{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:10px;margin:12px 0}
+article{background:#f3f6f6;border-top:4px solid;padding:12px;border-radius:7px}
+b{display:block;font-size:24px}article div{font-size:14px}
+#summary,#detail{padding:10px 14px;background:#f1f5f5;border-radius:6px}
+#bars{margin:10px 0}#bars button{margin:3px 0;display:grid;grid-template-columns:110px 1fr 112px;align-items:center;width:100%;border:0;background:#f5f6f5;color:#182f38}
+#bars button[aria-pressed=true]{box-shadow:inset 0 0 0 2px #1e5966;background:#e7eeee}
+.track{display:block;position:relative;height:16px;background:linear-gradient(to right,transparent 49.8%,#708084 49.8% 50.2%,transparent 50.2%)}
+.track i{position:absolute;top:1px;bottom:1px;border-radius:2px}
+#bars button span:first-child{text-align:left}#bars button span:last-child{text-align:right}
+svg{width:100%;display:block;touch-action:pan-y;cursor:crosshair}input{width:100%;accent-color:#007970}
+#detail{min-height:72px}#legend{display:flex;gap:16px;flex-wrap:wrap;font-weight:650}
+@media(max-width:650px){main{padding:0 10px;margin:12px auto}section{padding:11px}#bars button{grid-template-columns:80px 1fr 88px;padding:6px;font-size:13px}button{padding:5px 8px}#totals{grid-template-columns:1fr}article{padding:9px}}
+</style>
+<main>
+<header><small>CHRONON　/　实验 49　·　NEOFORGE 独立服</small>
+<h1>4,096 台压机，空槽时少读一次红石</h1>
+<p>同一布局保留 4,096 个漏斗和 8,192 个木桶。切换场景，看微小改动如何影响整刻、方块实体和完工峰值。</p>
+<nav id="phases" aria-label="负载"></nav>
+<p id="scene"></p></header>
+<section>
+<h2>整刻耗时分布</h2>
+<div id="totals"></div><div id="summary"></div>
+</section>
+<section>
+<h2>四组独立进程，哪一侧更快？</h2>
+<nav><label>比较
+<select id="metric"><option value="saved_us">整刻均值</option><option value="blocks_saved_us">方块实体均值</option><option value="p95_saved_us">整刻 P95</option><option value="p99_saved_us">整刻 P99</option></select></label></nav>
+<p>左边为 A 更快，右边为 B 更快。数字是 A 减 B，正值表示节省。按进程启动顺序标记，点选一组查看下面的 96 刻。</p>
+<div id="bars"></div>
+</section>
+<section>
+<h2 id="title"></h2>
+<nav><select aria-label="时间序列" id="part"><option value="0">整刻</option><option value="1">方块实体段</option></select><div id="legend"></div></nav>
+<svg viewBox="0 0 880 215" id="plot" role="img" aria-label="96 刻耗时，纵轴毫秒，横轴按输入对齐"></svg>
+<input id="index" type="range" min="0" max="95" value="0" aria-label="正式刻序号">
+<div id="detail"></div>
+</section>
+<p>全部使用原版红石块。D 仅在首次空载时不注册压机回调，用于观察剩余开销。每组每档 96 刻，组内 P99 等于最大值。四组并非长期容量测试。记录型信号源已证实空槽快退会改变调用次数。</p>
+</main>
+<script>
+const data=__DATA__;
+const el=id=>document.getElementById(id);
+const names={A:'A　原始逐刻',B:'B　空槽返回',D:'D　无压机回调'};
+const paint={A:'#a54917',B:'#007267',D:'#6c5aa0'};
+const scenes={
+ idle:['初次空载','全部空槽，先预热 128 刻。本段有 3 个维度进入方块实体更新。D 只有前三组。'],
+ sparse:['64 台有料','每刻 64 台在加工，4,032 台空闲，每八刻同时完工。'],
+ busy:['全部有料','4,096 台全有料，空槽快退一次也用不上。每八刻同时完工。'],
+ feed:['漏斗脉冲','每 16 刻向 512 条线的输入桶补一件，最后一批在窗口末排空。'],
+ again:['再次空载','各机已排空。此时仅 1 个维度进入方块实体更新，不能把与初次的差异全部归给预热。']
+};
+let phase='idle',group=0;
+const ms=v=>(v/1000).toFixed(3);
+function add(parent,tag,text){
+ const n=document.createElement(tag);n.textContent=text||'';parent.append(n);return n;
+}
+function draw(){
+ for(const b of el('phases').children)b.setAttribute('aria-pressed',String(b.value===phase));
+ el('scene').textContent=scenes[phase][1];
+ el('totals').replaceChildren();
+ const rows=data.summary.filter(s=>s.phase===phase);
+ for(const s of rows){
+  const a=add(el('totals'),'article');
+  a.style.borderColor=paint[s.mode];add(a,'strong',names[s.mode]);add(a,'b',ms(s.mean_us)+' ms');
+  add(a,'div','P95　'+ms(s.p95_us)+'　P99　'+ms(s.p99_us)+' ms');
+  add(a,'div','方块实体　'+ms(s.blocks_us)+' ms');
+  add(a,'div','主线程分配　'+(s.alloc_B/1048576).toFixed(2)+' MiB / 刻');
+  add(a,'div','超 50 ms　'+s.over50+' / '+s.ticks+' 刻');
+ }
+ const [a,b]=rows;
+ const pairs=data.pairs.filter(s=>s.phase===phase&&s.pair==='AB');
+ const metric=el('metric').value;
+ el('summary').textContent='B 的整刻均值比 A '+(a.mean_us>=b.mean_us?'低 ':'高 ')+ms(Math.abs(a.mean_us-b.mean_us))+' ms。四组中有 '+pairs.filter(s=>s.saved_us>0).length+' 组均值更低。两条路径每组正式期各产出 '+(a.made/4).toLocaleString('zh-CN')+' 件。';
+ const scale=48/Math.max(.001,...pairs.map(s=>Math.abs(s[metric])));
+ el('bars').replaceChildren();
+ for(const s of pairs){
+  const v=s[metric],b=add(el('bars'),'button');
+  b.setAttribute('aria-pressed',String(s.group===group));
+  add(b,'span',(s.group+1)+'　'+s.order);
+  const track=add(b,'span');track.className='track';
+  const bar=add(track,'i');
+  bar.style.cssText='background:'+paint[v>=0?'B':'A']+';left:'+(50+Math.min(0,v*scale))+'%;width:'+Math.abs(v*scale)+'%';
+  add(b,'span',(v>0?'+':'')+ms(v)+' ms');
+  b.onclick=()=>{group=s.group;draw()};
+ }
+ trace();
+}
+function trace(){
+ const i=+el('index').value,k=+el('part').value;
+ const series=Object.keys(names).map(m=>[m,data.series[group+m+'-'+phase]]).filter(([,s])=>s);
+ el('title').textContent='第 '+(group+1)+' 组 · '+scenes[phase][0]+' · 毫秒';
+ const top=Math.max(1,Math.ceil(Math.max(...series.flatMap(([,s])=>s.map(row=>row[k])))/1000));
+ const plot=el('plot');plot.replaceChildren();el('legend').replaceChildren();
+ function svg(tag,attrs){
+  const n=document.createElementNS('http://www.w3.org/2000/svg',tag);
+  for(const [key,v] of Object.entries(attrs))n.setAttribute(key,v);
+  plot.append(n);return n;
+ }
+ const x=n=>48+822*n/95,y=v=>199-v*184/(top*1000);
+ for(let j=0;j<3;j++){
+  const a=j*top/2,b=y(a*1000);
+  svg('line',{x1:43,x2:873,y1:b,y2:b,stroke:'#cfdadb'});
+  svg('text',{x:38,y:b+6,'text-anchor':'end',fill:'#415b65','font-size':17}).textContent=String(a);
+ }
+ svg('line',{x1:x(i),x2:x(i),y1:9,y2:205,stroke:'#47616a','stroke-width':2});
+ for(const [m,s] of series){
+  add(el('legend'),'span',names[m]).style.color=paint[m];
+  svg('polyline',{points:s.map((row,j)=>x(j)+','+y(row[k])).join(' '),fill:'none',stroke:paint[m],'stroke-width':2});
+  svg('circle',{cx:x(i),cy:y(s[i][k]),r:5,fill:paint[m]});
+ }
+ const current=series[0][1][i];
+ el('detail').replaceChildren();
+ add(el('detail'),'strong','第 '+(i+1)+' / 96 刻　'+series.map(([m,s])=>m+' '+ms(s[i][k])+' ms').join('　'));
+ add(el('detail'),'div','A、B 各完工 '+current[2]+' 件，刻末仍有 '+current[3]+' 件待加工。');
+}
+for(const [key,[title]] of Object.entries(scenes)){
+ const b=add(el('phases'),'button',title);b.value=key;
+ b.onclick=()=>{phase=key;draw()};
+}
+el('plot').onpointermove=e=>{
+ const box=el('plot').getBoundingClientRect();
+ el('index').value=Math.round(((e.clientX-box.left)*880/box.width-48)*95/822);trace();
+};
+el('metric').onchange=draw;el('part').onchange=trace;el('index').oninput=trace;draw();
+</script>
+</html>
