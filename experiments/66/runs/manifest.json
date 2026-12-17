@@ -1,0 +1,344 @@
+{
+  "base": "f2be6089d8654ce02af644be5dc31b9277d2fb6c",
+  "java": "java version \"21.0.9\" 2025-10-21 LTS\nJava(TM) SE Runtime Environment (build 21.0.9+7-LTS-338)\nJava HotSpot(TM) 64-Bit Server VM (build 21.0.9+7-LTS-338, mixed mode, sharing)\n",
+  "logical": 16,
+  "sources": {
+    "examples/line-mod/src/main/java/example/line/StonePress.java": "6bfbd6582033d5d8a4c2a9181fd75647522e71bf29c503e0013e33b7d91efb11",
+    "examples/line-mod/src/main/resources/assets/stone_line/blockstates/press.json": "0daa570867e59e24b837397508e6fad2ec1943c51fb15e0e98c032221c572196",
+    "examples/line-mod/src/main/resources/assets/stone_line/lang/en_us.json": "ec71e96f29eff02ba42e5b7eacc49a70a31c5eac8477daedcedebfeb0bedf7ac",
+    "examples/line-mod/src/main/resources/assets/stone_line/lang/zh_cn.json": "a140c6203eb38cd4d37d8a67a26c9f794b4c2228b60a024c8f980efa66b15a7e",
+    "examples/line-mod/src/main/resources/assets/stone_line/models/block/press.json": "5ad6d13095b7723b27c315c0f44c3e11121bc727bb308da71a5ab67a173617e1",
+    "examples/line-mod/src/main/resources/assets/stone_line/models/item/press.json": "a3a61543fd48796ab29e0c5c579703967e19237c039d5a49d8d89922b5bc1d38",
+    "examples/line-mod/src/main/resources/data/stone_line/loot_table/blocks/press.json": "9c0f1b276e2cac198e20660a9ec504b62a2db9be1cd9921072f6f25c406f981f",
+    "examples/line-mod/src/main/resources/META-INF/neoforge.mods.toml": "965f2b28653dc5b66c6f0ca5cec761b06677e11df4470113b6f85c48c628674b",
+    "experiments/01/results/capacity/environment.json": "bcc8fb573765b416b3f258de43b4309fe5f3cfa8ffb1db8a8a97beb24526b8c8",
+    "experiments/01/results/snapshot.zip": "46ad78b6afa25d285e5606181af6590e30431d07d1a71de624fc24366af6bbd7",
+    "experiments/48/actions.csv": "6397156f6250e1747aecb4ac0dda9e03f7f45a013db4ffc0198cfe029bd3173f",
+    "experiments/48/LineLab.java": "2b890c2c5103154fc961628527d5df15c3703b2205342902572ac3938abcd65a",
+    "tools/lab.py": "79c1734811a0f6aa64281a671e5ded08c4c177384b6b374c7005094939e5da65",
+    "tools/line48_runs.py": "01d2449c709ed2f15fa0bef8b79ccab1b77a5a8ca8fd723f3b6a5fd2cf01d1b2",
+    "tools/guard49_runs.py": "27b31aa11f698e199eb37d7602bde1bc3077157071e3527cfc03df5bc4e5500c",
+    "experiments/49/Bench49.java": "cd9d68404613caf989dd9ff7e25278a1702202d6f829153c5c0c357e0bdec04a",
+    "experiments/49/Hooks49.java": "c38d759bde259e4415f916c342ecaa7789f1f8393bd75ff5bba2a4b0cc977930",
+    "experiments/49/Observe49.java": "84983ac6f314b92cbcc837d2b9ae3a8f45708e3773d535701a3915eba8240f17",
+    "experiments/49/contract/manifest.json": "c211f393c0c83cfa8f95497b707f424fad6bd20786399234c6c9534bc7db1451",
+    "experiments/49/observe/manifest.json": "58d6f9eb6f34965c9fa14abde5307fb99b8b15e5c4232c2e76ac3ba4de7580fe",
+    "tools/guard49_contract.py": "7c5dfd785c5c777e25979e80288150e84e07b6028cfaa58c93111b8aca74609b",
+    "tools/guard49_observe.py": "9c2ba08fc8f238dbb010927af148886c562dd1470b4f8a14bda73b9334253cef",
+    "tools/history50_runs.py": "f69f8ca54af7dd16a576d8b3c3b102b475009d6828e2193c19b64ceb38355280",
+    "tools/guard49_report.py": "71f425215abd6d5cc4850dca436e16dc786e34c6628acfc1de7a39782f803dfa",
+    "experiments/49/runs/manifest.json": "9a42e8428705639e198c328fbe41ead59e2b8fc30d3eaa9eac04e3565d871391",
+    "experiments/54/Cache54.java": "f4c070d2b7c1f2416c2f73f8cdce79be78819fd38d38956bfc3a01d65c4e974c",
+    "tools/cache54.py": "63c7c84130411a6cef11a5c86c6f58b458f57ae439ef1a9edab8d85fab1ec13a",
+    "experiments/54/runs/manifest.json": "f6e26a4914c42f413d04a17805fb5b89532a45205c49a7843ebf0e780f3b7982",
+    "experiments/55/Gate55.java": "1535b3bf54503056617aa3e71a4786077c16a995a59af3193d959557523be7c6",
+    "experiments/55/Guard55.java": "a8a5ce3d2071014f2c08b87553e173c19412b84739c8163a9b1c0ad27fe29f22",
+    "tools/scan55_contract.py": "1eedfa32a582dc38fb113ec7e5b11cca3c764563fedb63b054b8cb42bd898e04",
+    "experiments/56/Proof56.java": "0976caebe340926fccf50b6d6f22518fb8a1ab0a83f89d8616b27052f52a61be",
+    "experiments/56/Tracked56.java": "488923bc692d0063e0e4927834aed0eaa95b468355cd4df50028d278393e5d9c",
+    "experiments/56/Barrel56.java": "92c15437c27cff348fb35b1f7e96a69db9a429b7821679a1cd880c2626aa4b94",
+    "experiments/56/Probe56.java": "b3f93fd2aee64cad67266adce9218facba400c6c1737d45195a4826f048c3332",
+    "experiments/56/Access56.java": "3f8b4c338b92a8a6176c80a3a50b084beb773970f213e433bd0a6ba1c809f075",
+    "tools/mask56_runs.py": "17f857d26a95af2c54d840e97c009280e2130a89eb23dc28d528a70f9b2df589",
+    "experiments/57/Probe57.java": "1f24dc83544ac91c57fb2b44c6f09e16167019a5b1dd0f5faeedb6e266bf9e83",
+    "experiments/57/Count57.java": "c96722aad8c15de93fea89d7bb53d219e4360ef06881912a5c9e042133e552dd",
+    "experiments/57/Guard57.java": "152983bd34f1a141a3d7d36715eaabc95903551b5d23eabc88332f6bd80a7f3a",
+    "experiments/56/runs/manifest.json": "0dc5a25c1a9773a1360d72fff4cd2f6675b2051259be5dbb24397caf29442eed",
+    "tools/bits57_runs.py": "4a37ee19f7246aab696ac1b0b4366d58c1bb06dc80467ea749faaea2313e1f3d",
+    "experiments/52/Pull52.java": "5a1709297de2a8fe5d02b01fe9a8670f73166d9b2def966e39ac1691fc514da2",
+    "experiments/52/Hooks52.java": "f49065a03f199fa909c6c0c67de8c2aae351c7a61234fd05713b1bcd8e743269",
+    "tools/hopper52_runs.py": "b60ff42c7c8f74e148aa43d81051d01fdf2a66621af1d146c1fc17602ed337a0",
+    "tools/deploy58_runs.py": "0a3cab8242dd9a08605262a780abe4f6e29256da346a4727126e65de9c3cb2a2",
+    "experiments/57/runs/manifest.json": "fa6ba65d3125d767d928c6c0796240c171e9ddc4a04a62ad120107d23e254f69",
+    "experiments/59/Pressure59.java": "826c60843169bb44b2cd1adcbbe63efb955cb91bace0fbd5228fa2afa8541518",
+    "tools/scale59_runs.py": "a37b4e56c901c15d95bdde137a93eb7244c4b7192f094e355c65e0d2a055f447",
+    "experiments/60/Closed60.java": "8e3b84503f8a228d8f86cbe480d2a178fd687bc2c74a5dfd9303e4cee0422278",
+    "experiments/60/Progress60.java": "b37f97c700743f061a007d5cc615675134c8eab88c2d2321b4b8ee7954589eeb",
+    "experiments/60/Spy60.java": "f4524fcf92abc41d2d2b6310a9c279a5f1a1314388ede0765ef1107ce389f1a1",
+    "experiments/60/Observer60.java": "0f0113badf1a1fc42c8a6ddda4379d0d0b81da5011f2e47ac85fff4cf7c61466",
+    "tools/notify60_contract.py": "8cf58838d1e7a68c83d3302b78aa778326f1c1c744465660ff4e3bf9c4acb268",
+    "tools/notify60_runs.py": "5b0b250dedd82eab759fcd8a9ac5962debad792fd720c40c85418f611c32f6d3",
+    "experiments/61/Gate61.java": "573013d56384f8eab37af52ef09264e136cd2f0f11ad3dfae921cbbd3d04a4be",
+    "experiments/61/Progress61.java": "347d915beaf2451c44d64f9fc2c4275bc60a3aed73180fb2065f8e342bb226ac",
+    "tools/cross61_runs.py": "23ed827835b1ab655a798f716acec93b55401f64c5a0ffa3f73c696ece41fbdd",
+    "experiments/60/contract/manifest.json": "95a4fe4ba8402f53f8c7dca4ba0c09b2e78280fe6e2fa0de479cd36c03a23d94",
+    "tools/cores53_runs.py": "e266a5f9387f036c4c645ae7b9c12abb0295f87e46f35c4f34aba1b4c52ab06a",
+    "experiments/53/Cpu53.java": "5e05cab05cf287877b70147a215b293fbd76e493eeefa2c8c779bae65380cd49",
+    "experiments/53/cpu.rs": "a38daf1d21a767e28b6834f85e196def7e41e2f2be82d7a1ed188347ed7ff0ab",
+    "tools/scan55_runs.py": "84f3372423a2fa7a48444e58d73a003baf03c6f9b91161b895b0e1798c52d47c",
+    "tools/clock62_runs.py": "f20ba30eb5585dcadb045c35ab2e5015dc604454a95caab0854fee50fcdf95cb",
+    "experiments/61/runs/manifest.json": "82b5451485bde48ea6f929b2979b2dcb848a9aba26012fc7792e084ffe6c76a5",
+    "experiments/65/Fast65.java": "984894bee50303bb775fa59b0feaecf15acfc9bd3724371f45e382cba700138a",
+    "experiments/65/Link65.java": "25d4a554a7132ad03b7880c29723be585e8ba085ea199a3d31e43ab7d6c42546",
+    "experiments/65/Pull65.java": "29e670367a9f04a6d674f9450fdb79b799b27fda7ac1bf6517c154f32db46234",
+    "experiments/65/Store65.java": "989e59c094cfa21e130377fd8fa45d96d79b110110feef58fed39f63f2d08f81",
+    "experiments/65/Probe65.java": "b22b6c2432f41acdb76f10b4adc39ca9c439e3814225e2eb4f3e2cf8bb7a9cf6",
+    "experiments/65/Cool65.java": "71c3bea107affcf01f1a1645a9b209cde57b329bcb0493583f838d135d38cc20",
+    "tools/link65_runs.py": "64d5a17130ac6e0aa0fcb45582a40a3881699eed848997ef32603c6227231040",
+    "tools/pull66_runs.py": "3a30dbd5dc04fd696c67d143ee648229b427c2852a2e17a2a41d0ee584b091f2",
+    "experiments/65/runs/fast65.csv": "48f55e0186eb9d256167a4b5550e954cf4c543ddb10957bd5bc9b8c9ca96905a"
+  },
+  "jobs": [
+    "0A66X",
+    "1A66X",
+    "2A66X",
+    "3A66X"
+  ],
+  "plans": {
+    "0A66X": [
+      [
+        "BCQPCPBQPQCBQBPCBCQPCPBQ",
+        55296,
+        128,
+        384
+      ]
+    ],
+    "1A66X": [
+      [
+        "CPBQPQCBQBPCBCQPCPBQPQCB",
+        55296,
+        128,
+        384
+      ]
+    ],
+    "2A66X": [
+      [
+        "PQCBQBPCBCQPCPBQPQCBQBPC",
+        55296,
+        128,
+        384
+      ]
+    ],
+    "3A66X": [
+      [
+        "QBPCBCQPCPBQPQCBQBPCBCQP",
+        55296,
+        128,
+        384
+      ]
+    ]
+  },
+  "flags": [
+    "-Xms1G",
+    "-Xmx3G",
+    "-XX:+UseG1GC",
+    "-Dfile.encoding=UTF-8"
+  ],
+  "properties": "level-type=minecraft\\:flat\nlevel-seed=1002026\ngenerate-structures=false\nserver-ip=127.0.0.1\nserver-port=0\nenable-status=false\nenable-query=false\nenable-rcon=false\nwhite-list=true\nview-distance=6\nsimulation-distance=6\nspawn-animals=false\nspawn-monsters=false\nspawn-npcs=false\ndifficulty=peaceful\n",
+  "hardware": [
+    "Intel(R) Core(TM) Ultra 7 255H",
+    "16193752",
+    "10.0.26300.0"
+  ],
+  "generated": {
+    "Bench49.java": "8c49a619ca98f579c04253411ae2e01a25e64adf46ca04096c9fc77c95327db9",
+    "Cpu53.java": "fcfadee1fb0ee68a9ed709e0e6ecb81ba9763340040a75bde283b73dd21afed8",
+    "Fast65.java": "c88c6ea0f820686d7495167162599f923055ff186aef38ee202d8c49a3e33c5a"
+  },
+  "cpus": [
+    {
+      "group": 0,
+      "cpu": 0,
+      "core": 0,
+      "llc": 0,
+      "numa": 0,
+      "eff": 1,
+      "flags": 0
+    },
+    {
+      "group": 0,
+      "cpu": 1,
+      "core": 1,
+      "llc": 0,
+      "numa": 0,
+      "eff": 1,
+      "flags": 0
+    },
+    {
+      "group": 0,
+      "cpu": 2,
+      "core": 2,
+      "llc": 0,
+      "numa": 0,
+      "eff": 0,
+      "flags": 1
+    },
+    {
+      "group": 0,
+      "cpu": 3,
+      "core": 3,
+      "llc": 0,
+      "numa": 0,
+      "eff": 0,
+      "flags": 1
+    },
+    {
+      "group": 0,
+      "cpu": 4,
+      "core": 4,
+      "llc": 0,
+      "numa": 0,
+      "eff": 0,
+      "flags": 1
+    },
+    {
+      "group": 0,
+      "cpu": 5,
+      "core": 5,
+      "llc": 0,
+      "numa": 0,
+      "eff": 0,
+      "flags": 1
+    },
+    {
+      "group": 0,
+      "cpu": 6,
+      "core": 6,
+      "llc": 0,
+      "numa": 0,
+      "eff": 0,
+      "flags": 1
+    },
+    {
+      "group": 0,
+      "cpu": 7,
+      "core": 7,
+      "llc": 0,
+      "numa": 0,
+      "eff": 0,
+      "flags": 1
+    },
+    {
+      "group": 0,
+      "cpu": 8,
+      "core": 8,
+      "llc": 0,
+      "numa": 0,
+      "eff": 0,
+      "flags": 1
+    },
+    {
+      "group": 0,
+      "cpu": 9,
+      "core": 9,
+      "llc": 0,
+      "numa": 0,
+      "eff": 0,
+      "flags": 1
+    },
+    {
+      "group": 0,
+      "cpu": 10,
+      "core": 10,
+      "llc": 0,
+      "numa": 0,
+      "eff": 1,
+      "flags": 0
+    },
+    {
+      "group": 0,
+      "cpu": 11,
+      "core": 11,
+      "llc": 0,
+      "numa": 0,
+      "eff": 1,
+      "flags": 0
+    },
+    {
+      "group": 0,
+      "cpu": 12,
+      "core": 12,
+      "llc": 0,
+      "numa": 0,
+      "eff": 1,
+      "flags": 0
+    },
+    {
+      "group": 0,
+      "cpu": 13,
+      "core": 13,
+      "llc": 0,
+      "numa": 0,
+      "eff": 1,
+      "flags": 0
+    },
+    {
+      "group": 0,
+      "cpu": 14,
+      "core": 14,
+      "llc": 14,
+      "numa": 0,
+      "eff": 0,
+      "flags": 1
+    },
+    {
+      "group": 0,
+      "cpu": 15,
+      "core": 15,
+      "llc": 14,
+      "numa": 0,
+      "eff": 0,
+      "flags": 1
+    }
+  ],
+  "masks": {
+    "L": 1020,
+    "H": 15363
+  },
+  "rustc": [
+    "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+    "binary: rustc",
+    "commit-hash: 58cf8f9c35b355199727627d07ae34a4e2846d67",
+    "commit-date: 2026-10-13",
+    "host: x86_64-pc-windows-msvc",
+    "release: 1.99.1",
+    "LLVM version: 23.1.1"
+  ],
+  "original": {
+    "0A66X": 65535,
+    "1A66X": 65535,
+    "2A66X": 65535,
+    "3A66X": 65535
+  },
+  "costs": {
+    "0A66X": {
+      "CERT60": 38026400,
+      "BIND66": 31068100,
+      "RELEASE60": 1349900
+    },
+    "1A66X": {
+      "CERT60": 36155400,
+      "BIND66": 23692100,
+      "RELEASE60": 1258000
+    },
+    "2A66X": {
+      "CERT60": 41571800,
+      "BIND66": 31812200,
+      "RELEASE60": 1677100
+    },
+    "3A66X": {
+      "CERT60": 50457600,
+      "BIND66": 71970800,
+      "RELEASE60": 1560100
+    }
+  },
+  "jars": {
+    "A": "e01fa26227d03844e12987376472278c99270c10107169ce43611753787c1161",
+    "X": "1d14880b57d9440e3e44c451459843821d6b3414583ceba4c8d62a96df97606a"
+  },
+  "dll": "da2f30175c406f321a564f2ee20856f27f53c957ac011b9c91fc9ededf6fcecc",
+  "files": {
+    "0A66X-cpu.csv.gz": "be1d33b5d31a24a6bd53a1b484b935789ceef933560db677eff41ef35daa5580",
+    "0A66X-pressure.csv": "c6cc87624811529706153ece0a6257299ff3ab5fb5a4ebc7884082d4912bc6d0",
+    "0A66X.csv.gz": "9ecc0cbfea897a5c708aef8d5d7c925a9c41ab4f44979653146feb6a409a35f6",
+    "1A66X-cpu.csv.gz": "2f5a276166ab1fb3172fd7e771d1863f7aadb0a68587b9f92f2456f04a65ac0b",
+    "1A66X-pressure.csv": "09a2963b03c4c9a4000d556cb5dcf825de4fd37ccc31623d8412289ee6c35a37",
+    "1A66X.csv.gz": "629113622540301a3afa48594750228be8c225b5f4d70c3faaab34321213819b",
+    "2A66X-cpu.csv.gz": "a5c4dfa2983afad5bb47b2279b1aec537bf09f4ed18eb48184622e60387444dc",
+    "2A66X-pressure.csv": "cde55e59fc0db0c54a07fa6733ae93e1e6968ec65f993050bdd2241ae769e7f9",
+    "2A66X.csv.gz": "6679b0aebcb0520186921ff4a7d79db6a1f9dbafd8e8c6c08a987922d4c25eb3",
+    "3A66X-cpu.csv.gz": "605663c42269a6d850438e679afe88d9a076b6a89b6c48cce06c0bf9260bd903",
+    "3A66X-pressure.csv": "8cda2d8e4282fee09dd54776cf2971380e43a724b8c9ca9daa95a2fa68b85a3d",
+    "3A66X.csv.gz": "80ef7e6c5f7efe0dcbb092e3d8b9ec722076b8dc3bfa45fe5dae38f29effa339"
+  }
+}
