@@ -1,0 +1,51 @@
+{
+  "base": "2712f0f7c684831799ef0773e8a8b23051e704ea",
+  "sources": {
+    "experiments/70/Events70.java": "914ae576e3c3e1e1f53a5ea8d2c2a0a1ca6b8be933e496d410068a4e049168ed",
+    "tools/events70_runs.py": "4272811c54d2aa292ea0b84e25b708663c9685ec7c8eec525f5e827710ef7daf",
+    "tools/lab.py": "79c1734811a0f6aa64281a671e5ded08c4c177384b6b374c7005094939e5da65",
+    "tools/line48_runs.py": "01d2449c709ed2f15fa0bef8b79ccab1b77a5a8ca8fd723f3b6a5fd2cf01d1b2",
+    "tools/member63_runs.py": "ecb3d2735c9fd0529b385fe00493ca0fde6e098be77c6bebb54f17f79405b94a"
+  },
+  "jobs": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "hardware": [
+    "Intel(R) Core(TM) Ultra 7 255H",
+    "16193752",
+    "10.0.26300.0"
+  ],
+  "java": [
+    "java version \"21.0.9\" 2025-10-21 LTS",
+    "Java(TM) SE Runtime Environment (build 21.0.9+7-LTS-338)",
+    "Java HotSpot(TM) 64-Bit Server VM (build 21.0.9+7-LTS-338, mixed mode, sharing)"
+  ],
+  "javac": [
+    "javac 21.0.9"
+  ],
+  "flags": [
+    "-Xms1G",
+    "-Xmx3G",
+    "-XX:+UseG1GC",
+    "-Dfile.encoding=UTF-8"
+  ],
+  "classes": {
+    "Events70$A.class": "5dce7e1f610d1cd5aa8720723f09c17cdcbf39e10041e3da95ca59c563b19624",
+    "Events70$B.class": "50c993be21bb7852870ebf43994bb5e37c3c10ae8d99444f7b0923cc78f4f270",
+    "Events70$C.class": "0198e1eeaff7ebde8debf9109bc0c469f3c34b54757e7abd83d5fa2b9543fa2d",
+    "Events70$D.class": "9aee0da6f4632ca27c0c7648a28f496eface6eed34df2ad3591ac1f4d29543d5",
+    "Events70$Event.class": "bb442995f63030bd6b9617f993b8e0ffcb1d23125b1bb19687f47d77836e9ca7",
+    "Events70$Listener.class": "f5d242a0c5f589ca94b67c4200af90ead0fc4e2188f1bd16d415c569297cc87f",
+    "Events70$State.class": "2df474cebb4583718376eafe2b2ea10f0a2612b374b80b9758f5dda9ded5f081",
+    "Events70.class": "dcf49d476efc6055c63dba3d22be6bcc7ced707c293e345547e3f08e14467780"
+  },
+  "files": {
+    "0.csv.gz": "8da6b14cd228ba45c2ca95a45c4d4e7443fdf8a26a5eb0eb5527fb97d389b854",
+    "1.csv.gz": "8d488f76df2c225713073ca83647ac5faa7b08c52b82c65e75ce252c3dd9f350",
+    "2.csv.gz": "cc9612fde65af8626bce8320c69bcefb2e7ef6d0688adb47f147f4579869d15c",
+    "3.csv.gz": "8634029fb07ed1d98ec5be578864fc27e43de7a94b1b51ba5f5e3e8f09f64567"
+  }
+}
