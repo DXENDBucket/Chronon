@@ -1,0 +1,11 @@
+policy,delay,cases,skips,errors,misses
+same_cap,0,10,8,6,first last dirty handler grow two
+no_invalidation,0,10,8,6,first last dirty handler grow two
+same_slots,0,10,3,1,grow
+canonical_now,0,10,1,0,
+scan_now,0,10,2,0,
+same_cap,1,10,8,6,first last dirty handler grow two
+no_invalidation,1,10,8,6,first last dirty handler grow two
+same_slots,1,10,3,1,grow
+canonical_now,1,10,1,0,
+scan_now,1,10,2,0,
