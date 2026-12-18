@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chronon · 回调看见了什么</title>
+<style>
+:root{--ink:#172f39;--muted:#4e6570;--teal:#006a61;--accent:#a44422;--line:#cfddd9}
+*{box-sizing:border-box}body{margin:0;background:#f2f6f5;font:16px/1.65 system-ui,"Microsoft YaHei",sans-serif;color:var(--ink)}
+main{max-width:970px;margin:auto;padding:30px 22px 50px}h1,h2,p{margin:0 0 .5em}h1{font-size:clamp(26px,4vw,40px);line-height:1.3}
+header{letter-spacing:.08em;color:var(--teal);font-size:14px;font-weight:700;margin-bottom:12px}
+h2{font-size:21px}section{padding:22px;border:1px solid var(--line);border-radius:15px;background:white;margin-top:20px}
+small,.note{font-size:14px;color:var(--muted)}button,input{font:inherit;accent-color:var(--teal);cursor:pointer}
+button{border-radius:8px;border:1px solid #b5cac5;color:var(--ink);background:#fff;padding:5px 12px}
+button:disabled{opacity:.5;cursor:auto}button:hover:not(:disabled){background:#f2f6f5}button:focus-visible,input:focus-visible{outline:3px solid #2678b2}
+button[aria-pressed=true]{color:white;background:var(--teal)}
+nav,.toolbar,footer{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.toolbar{margin-top:16px}.toolbar span{flex:auto;text-align:center;font-variant-numeric:tabular-nums;font-weight:700}
+input{width:100%;margin:15px 0}#grid{display:grid;grid-template-columns:repeat(8,1fr);gap:7px;margin:12px 0}
+.cell{padding:10px 6px;background:#f1f6f5;border:2px solid transparent;border-radius:10px;font-variant-numeric:tabular-nums;text-align:center}
+.cell.live{border-color:var(--teal);background:#effbf7}
+.cell strong{font-size:20px}b{color:var(--teal)}
+.diff{color:var(--accent);font-weight:700}
+.work{display:flex;gap:2px;justify-content:center;margin:3px 0 8px}
+i{height:15px;flex:1;max-width:8px;border-radius:2px;background:#d0deda}i.filled{background:var(--teal)}
+#explain{border-left:4px solid var(--accent);padding:8px 12px;background:#fff5ee;margin-top:18px}
+#delta{font-size:14px;color:var(--accent)}a{color:var(--teal)}footer{margin-top:20px;justify-content:space-between}
+@media(max-width:860px){#grid{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:550px){main{padding:20px 10px}section{padding:12px}.cell{font-size:14px;padding:6px 1px}#grid{gap:4px}.cell strong{font-size:17px}button{padding:5px 7px;font-size:14px}.toolbar span{font-size:14px}}
+</style>
+<main>
+<header>CHRONON　/　136　·　原版独立服</header>
+<h1>取消交付，谁的库存会变？</h1>
+<p>八台压机各用八个通电刻把一件圆石变成石头。控制模组可以在交付前后移动物品。拖动滑块，逐次查看监听器在真实服务端读到的状态。</p>
+<section>
+<nav id="ticks" aria-label="选择发生回调的生产刻"></nav>
+<div class="toolbar"><button id="back">上一步</button><span id="marker"></span><button id="next">下一步</button></div>
+<input id="slider" type="range" min="0" step="1" value="0" aria-label="回调采样位置">
+<div aria-live="polite"><h2 id="title"></h2>
+<div id="grid"></div><p id="delta"></p><p id="explain"></p></div>
+<p class="note">绿框是本次回调所属的机器。橙色数字表示与上一个采样点不同，可能包括两次回调之间无人监听的操作。只显示输入桶和输出桶的工作槽。4 号另有一格储备，用于临时堵住出口。</p>
+</section>
+<section><h2>如何判断有没有提前执行</h2>
+<p>第 8 刻 0 号刚到进度 8，1 号前一刻断电，正确进度仍是 6。若整批提前推进，0 号会看到 7。0 号取消后，原料移动必须保留。第 8 刻关服时 0、4 号进度都是 8，1、2 号都是 0。</p>
+<p class="note">此处展示连续运行的回调快照。冷启动另由存档和逐刻轨迹核对。最后一次回调之后仍有实际提交，全程最终八件全部交付。</p></section>
+<footer><a href="README.md">实验报告</a><a href="runs/Cwhole.txt">连续原始记录</a><a href="runs/Cresume.txt">重启记录</a></footer>
+</main>
+<script>
+const frames=[{"t": 8, "code": "B0", "cells": [[8, 1, 0], [6, 1, 0], [7, 1, 0], [7, 1, 0], [7, 1, 0], [7, 1, 0], [7, 1, 0], [7, 1, 0]]}, {"t": 8, "code": "X0", "cells": [[8, 1, 0], [0, 0, 0], [7, 1, 0], [7, 1, 0], [7, 1, 0], [7, 1, 0], [7, 1, 0], [7, 2, 0]]}, {"t": 8, "code": "B2", "cells": [[8, 1, 0], [0, 0, 0], [8, 1, 0], [7, 1, 0], [7, 1, 0], [7, 1, 0], [7, 1, 0], [7, 2, 0]]}, {"t": 8, "code": "R2", "cells": [[8, 1, 0], [0, 1, 0], [0, 0, 0], [7, 1, 0], [7, 1, 0], [7, 1, 0], [7, 1, 0], [7, 2, 0]]}, {"t": 8, "code": "F3", "cells": [[8, 1, 0], [0, 1, 0], [0, 0, 0], [0, 0, 1], [7, 1, 0], [7, 1, 0], [7, 1, 0], [7, 2, 0]]}, {"t": 8, "code": "A3", "cells": [[8, 1, 0], [0, 1, 0], [0, 1, 0], [0, 0, 1], [7, 1, 64], [7, 1, 0], [7, 1, 0], [7, 1, 0]]}, {"t": 8, "code": "F5", "cells": [[8, 1, 0], [0, 1, 0], [0, 1, 0], [0, 0, 1], [8, 1, 64], [0, 0, 1], [7, 1, 0], [7, 1, 0]]}, {"t": 8, "code": "A5", "cells": [[8, 1, 0], [0, 1, 0], [0, 1, 0], [0, 0, 1], [8, 1, 0], [0, 0, 1], [7, 1, 0], [7, 1, 0]]}, {"t": 8, "code": "B7", "cells": [[8, 1, 0], [0, 1, 0], [0, 1, 0], [0, 0, 1], [8, 1, 0], [0, 0, 1], [0, 0, 1], [8, 1, 0]]}, {"t": 8, "code": "R7", "cells": [[8, 1, 0], [0, 1, 0], [0, 1, 0], [0, 0, 1], [8, 1, 0], [0, 0, 1], [0, 0, 1], [8, 1, 0]]}, {"t": 8, "code": "F7", "cells": [[8, 1, 0], [0, 1, 0], [0, 1, 0], [0, 0, 1], [8, 1, 0], [0, 0, 1], [0, 0, 1], [0, 0, 1]]}, {"t": 8, "code": "A7", "cells": [[8, 1, 0], [0, 1, 0], [0, 1, 0], [0, 0, 1], [8, 1, 0], [0, 0, 1], [0, 0, 1], [0, 0, 1]]}, {"t": 9, "code": "B0", "cells": [[8, 1, 0], [0, 1, 0], [0, 1, 0], [0, 0, 1], [8, 1, 0], [0, 0, 1], [0, 0, 1], [0, 0, 1]]}, {"t": 9, "code": "R0", "cells": [[8, 1, 0], [0, 1, 0], [0, 1, 0], [0, 0, 1], [8, 1, 0], [0, 0, 1], [0, 0, 1], [0, 0, 1]]}, {"t": 9, "code": "B4", "cells": [[0, 0, 1], [1, 1, 0], [1, 1, 0], [0, 0, 1], [8, 1, 0], [0, 0, 1], [0, 0, 1], [0, 0, 1]]}, {"t": 9, "code": "R4", "cells": [[0, 0, 1], [1, 1, 0], [1, 1, 0], [0, 0, 1], [8, 1, 0], [0, 0, 1], [0, 0, 1], [0, 0, 1]]}, {"t": 16, "code": "B2", "cells": [[0, 0, 1], [0, 0, 1], [8, 1, 0], [0, 0, 1], [0, 0, 1], [0, 0, 1], [0, 0, 1], [0, 0, 1]]}, {"t": 16, "code": "R2", "cells": [[0, 0, 1], [0, 0, 1], [8, 1, 0], [0, 0, 1], [0, 0, 1], [0, 0, 1], [0, 0, 1], [0, 0, 1]]}], by=id=>document.getElementById(id), slider=by("slider");
+const kind={B:"交付前 · 进入",X:"交付前 · 取消",R:"交付前 · 返回",F:"交付后 · 进入",A:"交付后 · 返回"};
+const labels={B0:"0 号能看到自己已经达到 8，后续机器保持上一刻的值。",X0:"1 号的原料被搬到 7 号，进度归零。0 号取消交付，搬运仍然有效。",
+ B2:"1 号错过本刻。2 号刚到 8，检查输出有空间后才触发回调。",R2:"从 7 号归还一件给 1 号，再把 2 号的输入移到 7 号。2 号的这次交付会在重检时失败。",
+ F3:"3 号已经消耗原料、写入成品、清零进度，2 号尚未拿回原料。",A3:"归还 2 号的一件原料，再把 4 号的储备挪到工作槽。4 号将遇到满出口。",
+ F5:"4 号到达 8，因出口已满而没有进入交付前回调。5 号已交付。",A5:"4 号的储备放回原处。4 号本刻已经执行过，下一刻再试。",
+ B7:"6 号已在两次回调之间完成生产。7 号还剩一件原料。",R7:"7 号的检查通过，实际交付在回调返回后发生。",F7:"7 号完成，先前的取消和堵塞都保留到了刻末。",A7:"本刻四件已交付，0、4 号在等待重试，1、2 号从进度 0 重新开始。"};
+slider.max=frames.length-1;
+for (const t of [...new Set(frames.map(f=>f.t))]){
+ const b=document.createElement("button");b.textContent="第 "+t+" 刻";b.dataset.t=t;
+ b.onclick=()=>go(frames.findIndex(f=>t===f.t));by("ticks").appendChild(b);
+}
+function go(n){
+ slider.value=n;
+ const f=frames[n],old=frames[n-1],id=Number(f.code[1]),code=f.code;
+ by("marker").textContent="第 "+f.t+" 刻　"+(n+1)+" / "+frames.length;
+ for(const button of by("ticks").children)button.setAttribute("aria-pressed",String(+button.dataset.t===f.t));
+ by("back").disabled=n===0;by("next").disabled=n===frames.length-1;
+ by("title").textContent=id+" 号　"+kind[code[0]];
+ const diff=[];
+ by("grid").innerHTML=f.cells.map((values,i)=>{
+   const v=values.map((x,k)=>{
+     const d=old && old.cells[i][k]!==x;
+     if(d && !diff.includes(i))diff.push(i);
+     return '<span class="'+(d?'diff':'')+'">'+x+'</span>';
+   });
+   const bar=Array.from({length:8},(_,k)=>'<i class="'+(values[0]>k?'filled':'')+'"></i>').join("");
+   return '<div class="cell '+(i===id?'live':'')+'"><b>'+i+' 号</b><div><strong>'+v[0]+'</strong> / 8</div><div class="work">'+bar+'</div><div>输入 '+v[1]+'</div><div>输出 '+v[2]+'</div></div>';
+ }).join("");
+ by("delta").textContent=!old?"第一个采样点":diff.length?"发生变化的机器有 "+diff.join("、")+" 号。":"本次采样与上次一致。";
+ by("explain").textContent=f.t===8?labels[code]:f.t===9?"0 号与 4 号按原有次序重试，1 号和 2 号从零重新积累。":"1 号先交付，2 号随后达到 8。控制模组不会再次移走它的原料。";
+}
+slider.oninput=()=>go(+slider.value);
+by("back").onclick=()=>go(+slider.value-1);by("next").onclick=()=>go(+slider.value+1);go(0);
+</script>
+</html>
