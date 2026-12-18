@@ -18,6 +18,8 @@
 
 **给模组作者**　[Chronon 0.1.0-alpha.5 库](dist/chronon-neoforge-1.21.1-0.1.0-alpha.5.jar) · [压机迁移与调度 API](docs/scheduler.md) · [批量查询接入](docs/library.md)
 
+[实验 138　两个独立模组能否跨宿主交换执行到一半的世界](experiments/138/README.md)
+
 [实验 137　十六个区块的双栈供料能撑到多少条线](experiments/137/README.md)
 
 [实验 136　两个模组可否在真实库存上执行八路批处理](experiments/136/README.md)

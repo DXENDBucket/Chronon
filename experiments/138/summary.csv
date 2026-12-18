@@ -1,0 +1,8 @@
+host,from_job,pre_stop,job,ticks,events,made,reads,probes,batches,disk
+vanilla,,,seed,0,0,0,0,0,0,0
+NeoForge,seed,8,CNwhole,16,9,8,138,8,23,8
+NeoForge,seed,4,CNcut,8,6,4,74,5,12,4
+agent,CNcut,,CVresume,8,3,4,64,3,11,8
+agent,seed,,CVcut,8,6,4,74,5,12,4
+NeoForge,CVcut,8,CNresume,8,3,4,64,3,11,8
+vanilla,CNresume,,inspect,0,0,0,0,0,0,8
