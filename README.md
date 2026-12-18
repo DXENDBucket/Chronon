@@ -32,6 +32,8 @@
 
 **给模组作者**　[Chronon 0.1.0-alpha.5 库](dist/chronon-neoforge-1.21.1-0.1.0-alpha.5.jar) · [压机迁移与调度 API](docs/scheduler.md) · [批量查询接入](docs/library.md)
 
+[实验 184　连续账本与原版自动保存](experiments/184/README.md)
+
 [实验 183　20 TPS 入口预测与交替反例](experiments/183/README.md)
 
 [实验 182　一亿预付线与 8192 对真实木桶](experiments/182/README.md)
