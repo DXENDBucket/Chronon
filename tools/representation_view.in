@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chronon / 一百万条线的两只时钟</title>
+<style>
+:root{color-scheme:dark;--ink:#f3f6f4;--dim:#acb5bf;--line:#34404b;--fast:#78e8ce;--ref:#ffbf7e}
+*{box-sizing:border-box}body{font:16px/1.65 system-ui,"Microsoft YaHei",sans-serif;background:#10161b;color:var(--ink);margin:0 auto;padding:36px 5vw;max-width:1120px}
+h1{font-size:clamp(28px,5vw,48px);letter-spacing:-.03em;line-height:1.25;margin:18px 0}h2{font-size:18px;margin:0 0 8px}
+a,.mint{color:var(--fast)}small,p{color:var(--dim)}strong,output,.mono,td{font-variant-numeric:tabular-nums}header{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:16px}
+label,button,select{font:inherit}button,select{background:#1a232a;color:var(--ink);border:1px solid #505d68;padding:.34em .74em;border-radius:5px;cursor:pointer}button:hover,select:hover{border-color:var(--fast)}input{width:100%;accent-color:var(--fast);margin:16px 0}
+.flex{display:flex;flex-wrap:wrap;gap:8px;align-items:center}section{margin:26px 0;border-top:1px solid var(--line);padding-top:22px}.stats{display:grid;grid-template-columns:repeat(3,1fr);margin-top:22px;gap:12px}.stats b{font-size:clamp(17px,3vw,30px);display:block;line-height:1.45}
+table{border-collapse:collapse;width:100%;white-space:nowrap}td,th{text-align:right;padding:8px;border-bottom:1px solid var(--line)}th{font-size:14px;color:var(--dim);font-weight:normal}th:first-child,td:first-child{text-align:left;padding-left:0}
+.scroll{overflow-x:auto}.orange{color:var(--ref)}.bar{height:20px;display:flex;gap:2px;margin:9px 0}.bar i{height:100%}canvas{width:100%;height:168px;cursor:crosshair;display:block}
+nav{display:flex;flex-wrap:wrap;gap:8px;align-items:center}nav a{margin-right:10px}#position{font-size:23px;color:var(--fast);padding-right:16px}
+@media(max-width:560px){body{padding:18px;font-size:14px}.stats{grid-template-columns:1fr 1fr}.stats div:last-child{grid-column:1/-1}.stats b{font-size:20px}td,th{padding:5px}}
+</style>
+<header><span class="mono mint">CHRONON　/　178</span><small>原版独立服 1.21.1　·　服务端 Tick 实测</small></header>
+<h1>一百万条线的两只时钟</h1>
+<p>九十万条立即开工，十万条晚八刻。拖动时间轴查看同一刻的两次实测，试试主组耗尽后还要做什么。</p>
+<div class="flex"><label>延迟组 <select id="scene"><option value="C">连续十万条</option><option value="S">每十条选一条</option></select></label>
+<label>配对 <select id="pair"><option value="0">第一对</option><option value="1">第二对</option><option value="2">第三对</option></select></label></div>
+<section>
+<div class="flex"><output id="position" for="tick"></output><button data-step="17">首批</button><button data-step="25">两组合流</button><button data-step="513">补料</button><button data-step="1033">主组耗尽</button><button data-step="1041">全部完成</button></div>
+<input id="tick" aria-label="逻辑刻" type="range" min="1" max="1041" value="1033">
+<div class="bar"><i style="width:90%;background:var(--fast)"></i><i style="width:10%;background:var(--ref)"></i></div>
+<div class="stats"><div><small>本刻产量</small><b id="delta"></b></div><div><small>累计产量</small><b id="total"></b></div><div><small>尚待生产</small><b id="pending"></b></div></div>
+<div class="scroll"><table><thead><tr><th>组别</th><th>年龄</th><th>储备</th><th>供应</th><th>漏斗</th><th>压机</th><th>成品</th></tr></thead><tbody id="groups"></tbody></table></div>
+<small>表内为每条线的参考状态。每行合计 128，延迟组前八刻年龄为零。出口保持通电，逻辑产量未转为世界物品。</small>
+</section>
+<section>
+<h2>相同逻辑刻，各花了多少时间</h2>
+<small><span class="orange">逐例扫描</span>　<span class="mint">共享时钟</span>　纵轴为对数刻度，点击图中任意横向位置可选刻。</small>
+<canvas id="plot" width="1600" height="336" aria-label="两组完整 Tick 时间曲线"></canvas>
+<div class="scroll"><table><thead><tr><th>实测 μs</th><th>完整 Tick</th><th>宿主</th><th>工坊交互</th><th>生产推进</th><th>账本发布</th></tr></thead><tbody id="cost"></tbody></table></div>
+<p>两次独立进程来自同一世界快照。各栏未覆盖计时与调用间隙。整刻排除主动限速，账本发布不含最终落盘。单刻会受系统噪声影响，结论以六对完整分布为准。</p>
+</section>
+<nav><a href="../experiments/178/README.md">方法和局限</a><a href="../experiments/178/pairs.csv">配对数据</a><a href="../chronon-loader/workshop/README.md">进入工坊</a></nav>
+<script>
+const data=@@RECORDS@@;
+const el=id=>document.getElementById(id),tick=el('tick'),plot=el('plot');
+const line=(title,a,color)=>'<tr><td class="'+color+'">'+title+'</td>'+a.map(x=>'<td>'+x+'</td>').join('')+'</tr>';
+function graph(a,b,t){
+ const ctx=plot.getContext('2d'),x=i=>100+i/1040*1495,y=v=>305-88*Math.log10(Math.max(v,10)/100);
+ ctx.clearRect(0,0,1600,336);ctx.font='22px monospace';ctx.lineWidth=1;
+ for(const u of [100,1000,10000]){
+  const h=y(u*10);ctx.strokeStyle='#34404b';ctx.beginPath();ctx.moveTo(100,h);ctx.lineTo(1600,h);ctx.stroke();
+  ctx.fillStyle='#acb5bf';ctx.fillText(u,0,h+6);
+ }
+ for(const [rows,ink] of [[a,'#ffbf7e'],[b,'#78e8ce']]){
+  ctx.beginPath();ctx.strokeStyle=ink;ctx.lineWidth=2;
+  rows.forEach((r,i)=>ctx.lineTo(x(i),y(r[0])));ctx.stroke();
+ }
+ ctx.strokeStyle='#ffffff';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x(t-1),0);ctx.lineTo(x(t-1),336);ctx.stroke();
+}
+function update(){
+ const t=Number(tick.value),code=el('pair').value+el('scene').value;
+ const age=(k,d)=>Math.max(0,Math.min(1033,k-d));
+ const amount=k=>900000*data.stock[age(k,0)][4]+100000*data.stock[age(k,8)][4];
+ const total=amount(t);
+ el('position').textContent=t+' / 1041';
+ for(const [id,val] of [['total',total],['delta',total-amount(t-1)],['pending',128000000-total]]) el(id).textContent=val.toLocaleString('zh-CN');
+ const group=d=>[age(t,d),...data.stock[age(t,d)]];
+ el('groups').innerHTML=line('90 万',group(0),'mint')+line('10 万',group(8),'orange');
+ const a=data.series[code+'R'],b=data.series[code+'P'],cost=s=>s[t-1].map(x=>(x/10).toFixed(1));
+ el('cost').innerHTML=line('逐例扫描',cost(a),'orange')+line('共享时钟',cost(b),'mint');
+ graph(a,b,t);
+}
+plot.onclick=e=>{tick.value=1+Math.round((e.offsetX/plot.clientWidth*1600-100)/1495*1040);update()};
+document.querySelectorAll('button').forEach(b=>b.onclick=()=>{tick.value=b.dataset.step;update()});
+for(const control of [tick,el('pair'),el('scene')]) control.oninput=update;
+update();
+</script>
+</html>
