@@ -41,17 +41,17 @@ def boundaries(tag):
                            source=raw,hopper=pipe,input=press,stone=made)
 
 
-def verify(rows,c,job,chunks,capture=False):
+def verify(rows,c,job,chunks,capture=False,*,strategy=None,last=False):
     n,stacks,_=c
     stop=stacks*512
     for r in rows:
         k=r["step"]
-        mode=int(job.endswith("C"))
+        mode=int(job.endswith("C")) if strategy is None else strategy
         check(r["series"]==mode,"strategy")
         due=16<=k<stop and k%8==0
-        fast=n*int(mode and d.eligible(k,stop))
+        fast=n*int(mode and (due if last else d.eligible(k,stop)))
         check(r["moved"]==fast and r["direct"]==r["avoided"]==n*due-fast,"due path")
-        check(r["cycled"]==n*int(d.eligible(k,stop))-fast,"host circulation")
+        check(r["cycled"]==n*int(d.eligible(k,stop) and not fast),"host circulation")
         check(r["projected"]==n*int(8<k<stop and k%8!=0) and
               r["restored"]==n*int(k==stop),"group clock")
         check(r["products"]==r["made"] and r["checks"]==9*int(r["made"]>0)

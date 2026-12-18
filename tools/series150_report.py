@@ -22,7 +22,7 @@ def tables(root,driver,large=True):
         raw=history.tables(root,prior.driver(driver))
         for j,c,rows,clock,enc,gc,_ in history.read(root,prior.driver(driver)):
             history.overlay(rows,enc,list(history.clocks(clock,gc)))
-            work.append(previous.verify(rows,c,j,driver.CHUNKS))
+            work.append(getattr(driver,"verify",previous.verify)(rows,c,j,driver.CHUNKS))
             stop=len(rows)-32 if large else 12281
             check(stop==(1001 if large else 12281),"formal end")
             seq=sample[j]=rows[121:stop]
