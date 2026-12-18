@@ -1,0 +1,21 @@
+LIVE module=press provider=example.Press
+LIVE module=breaker provider=example.Breaker
+LIVE module=panel provider=example.Panel
+LIVE module=outlet provider=example.Outlet
+LIVE tickHook=1
+LIVE ready physical=0 veto=0 players=0 mspt=0.000 mode=pulse lines=2 stacks=1 time=521 selected=1 changed=2 made=128 sent=3 ready=62 retired=0 complete=true
+LIVE signal=565,15
+LIVE event=568,1,cancel,0,0
+LIVE event=568,2,cancel,3,3
+LIVE port=568,1,-1,128,3,62
+LIVE reply physical=0 veto=1 players=0 mspt=20.265 mode=pulse lines=1 stacks=1 time=0 selected=0 changed=0 made=0 sent=0 ready=0 retired=125 complete=false
+LIVE reply physical=0 veto=1 players=0 mspt=20.265 mode=pulse lines=1 stacks=1 time=0 selected=0 changed=0 made=0 sent=0 ready=0 retired=125 complete=false
+LIVE event=576,1,cancel,0,0
+LIVE event=584,1,cancel,0,0
+LIVE event=592,1,cancel,0,0
+LIVE event=592,2,cancel,0,0
+LIVE port=592,0,-1,1,0,1
+LIVE reply line=0 age=23 Balance[reserve=0, supply=61, hopper=1, press=1, ready=1, sent=0]
+LIVE reply physical=0 veto=4 players=0 mspt=5.702 mode=pulse lines=1 stacks=1 time=23 selected=0 changed=0 made=1 sent=0 ready=1 retired=125 complete=false
+All dimensions are saved
+All dimensions are saved
