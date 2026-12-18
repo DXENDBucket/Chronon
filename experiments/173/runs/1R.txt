@@ -1,0 +1,13 @@
+module=press provider=example.Press
+module=breaker provider=example.Breaker
+module=panel provider=example.Panel
+tickHook=1
+ready physical=0 veto=0 players=0 mspt=0.000 idle
+reply physical=0 veto=0 players=0 mspt=11.893 mode=scalar lines=311296 stacks=2 phase=0/1033 selected=0 exceptions=0 produced=0 archived=0 complete=false
+reply line=155648 age=0 Counts[reserve=64, supply=64, hopper=0, press=0, product=0]
+reply physical=0 veto=16 players=0 mspt=1.196 mode=scalar lines=311296 stacks=2 phase=128/1033 selected=155648 exceptions=1 produced=4358130 archived=0 complete=false
+reply line=155648 age=0 Counts[reserve=64, supply=64, hopper=0, press=0, product=0]
+reply line=155649 age=128 Counts[reserve=64, supply=48, hopper=1, press=1, product=14]
+complete physical=0 veto=145 players=0 mspt=0.832 mode=scalar lines=311296 stacks=2 phase=1033/1033 selected=155648 exceptions=0 produced=39845888 archived=0 complete=true
+reply physical=0 veto=145 players=0 mspt=0.853 mode=scalar lines=311296 stacks=2 phase=1033/1033 selected=155648 exceptions=0 produced=39845888 archived=0 complete=true
+reply line=155648 age=1033 Counts[reserve=0, supply=0, hopper=0, press=0, product=128]
