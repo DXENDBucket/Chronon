@@ -30,6 +30,8 @@
 
 **给模组作者**　[Chronon 0.1.0-alpha.5 库](dist/chronon-neoforge-1.21.1-0.1.0-alpha.5.jar) · [压机迁移与调度 API](docs/scheduler.md) · [批量查询接入](docs/library.md)
 
+[实验 179　区域记录的有界并行准备](experiments/179/README.md)
+
 [实验 178　十万条同相位例外需要遍历吗](experiments/178/README.md)
 
 [实验 177　百万线生存工坊与冷启动](experiments/177/README.md)
