@@ -20,6 +20,8 @@
 
 **给模组作者**　[Chronon 0.1.0-alpha.5 库](dist/chronon-neoforge-1.21.1-0.1.0-alpha.5.jar) · [压机迁移与调度 API](docs/scheduler.md) · [批量查询接入](docs/library.md)
 
+[实验 143　双栈供料扩到 32 个区块后，能否维持每秒 20 刻](experiments/143/README.md)
+
 [实验 142　共享输出桶产量，单栈整服有收益吗](experiments/142/README.md)
 
 [实验 141　用一个进度位置描述一整组输出桶](experiments/141/README.md)

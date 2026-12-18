@@ -1,0 +1,3 @@
+job,n,chunks,layers,ticks,completed,span_ms,per_sec,max_consecutive_overloaded_20,formal_lag_ms,rolling_overloaded_20,pressure,refill_us,issued,done,pending,target_issued,target_done,target_peak,slow_encoding,slow_delivery,max_work_20_ms,max_span_20_ms,peak_lag_ms
+0A143C,98304,32,48,880,10813440,43999.744,245761.4,0,0.0,0,0,94326.299,224,224,0,160,160,16,12,42,655.447398,1102.2201,102.7852
+1A143C,155648,32,76,880,17121280,44008.525,389044.6,0,26.251101,0,0,82922.3,224,224,0,160,160,14,12,95,698.487598,1088.0161,87.4149
