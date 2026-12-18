@@ -1,0 +1,15 @@
+job,name,units,slots,occupied_last
+0A141C,new,65,2,1
+0A141C,past,64,1,64
+0A141C,current,67,2,3
+0A141C,waiting,66,2,2
+0A141C,restored,66,2,2
+0A141C,replaced,67,2,3
+0A141C,final,128,2,64
+0A141P,new,65,2,1
+0A141P,past,64,1,64
+0A141P,current,67,2,3
+0A141P,waiting,66,2,2
+0A141P,restored,66,2,2
+0A141P,replaced,67,2,3
+0A141P,final,128,2,64
