@@ -1,0 +1,224 @@
+CHRONON module=alpha.First
+CHRONON module=beta.Second
+CHRONON modules=2
+CHRONON comparatorHook=1
+CHRONON tickHook=1
+CHRONON installed=2
+BARRIER_freeze
+SH arm=0 policy=U time=5
+BARRIER_arm
+SH tick=1 time=6 signal=0
+SH write=0/0/5
+SH op=0/P0/5/6/1/0
+SH watch=0/1
+SH write=1/0/5
+SH op=1/P0/5/6/1/0
+SH watch=1/1
+SH read=0/1
+SH gate=1
+SH write=0/3/1
+SH op=0/D/5/6/0/1
+SH op=0/X1/5/6/0/1
+SH read=1/1
+SH gate=1
+SH write=1/3/1
+SH op=1/D/5/6/0/1
+SH op=1/X1/5/6/0/1
+SH op=0/E0/5/6/0/1
+SH op=1/E0/5/6/0/1
+SH done=1 signal=0
+SH tick=2 time=7 signal=0
+SH write=0/0/4
+SH op=0/P0/4/6/1/1
+SH write=1/0/4
+SH op=1/P0/4/6/1/1
+SH read=0/1
+SH write=0/1/5
+SH op=0/P1/4/5/2/1
+SH read=1/1
+SH write=1/1/5
+SH op=1/P1/4/5/2/1
+SH notice=2 signal=0
+SH notice=2 signal=0
+SH write=0/2/2
+SH op=0/E1/4/5/2/1
+SH write=1/2/2
+SH op=1/E1/4/5/2/1
+SH done=2 signal=0
+SH tick=3 time=8 signal=0
+SH read=0/2
+SH read=1/2
+SH op=0/E0/4/5/2/1
+SH op=1/E0/4/5/2/1
+SH done=3 signal=0
+SH tick=4 time=9 signal=1
+SH read=0/2
+SH read=1/2
+SH op=0/E0/4/5/2/1
+SH op=1/E0/4/5/2/1
+SH done=4 signal=1
+SH tick=5 time=10 signal=1
+SH read=0/2
+SH write=0/3/3
+SH op=0/D/4/5/0/3
+SH read=1/2
+SH write=1/3/3
+SH op=1/D/4/5/0/3
+SH notice=0 signal=1
+SH notice=0 signal=1
+SH write=0/2/0
+SH op=0/E1/4/5/0/3
+SH write=1/2/0
+SH op=1/E1/4/5/0/3
+SH done=5 signal=1
+SH tick=6 time=11 signal=1
+SH read=0/0
+SH read=1/0
+SH op=0/E0/4/5/0/3
+SH op=1/E0/4/5/0/3
+SH done=6 signal=1
+SH tick=7 time=12 signal=0
+SH read=0/0
+SH read=1/0
+SH op=0/E0/4/5/0/3
+SH op=1/E0/4/5/0/3
+SH done=7 signal=0
+SH tick=8 time=13 signal=0
+SH write=0/0/3
+SH op=0/P0/3/5/1/3
+SH watch=0/1
+SH write=1/0/3
+SH op=1/P0/3/5/1/3
+SH watch=1/1
+SH read=0/1
+SH gate=1
+SH notice=1 signal=0
+SH notice=1 signal=0
+SH write=0/2/1
+SH inspect=0/1/1
+SH write=0/1/4
+SH op=0/P1/3/4/2/3
+SH read=1/1
+SH gate=1
+SH write=1/2/1
+SH inspect=1/1/1
+SH write=1/1/4
+SH op=1/P1/3/4/2/3
+SH notice=2 signal=0
+SH notice=2 signal=0
+SH write=0/2/2
+SH op=0/E2/3/4/2/3
+SH write=1/2/2
+SH op=1/E2/3/4/2/3
+SH done=8 signal=0
+SH tick=9 time=14 signal=0
+SH write=0/0/2
+SH op=0/P0/2/4/3/3
+SH watch=0/1
+SH write=1/0/2
+SH op=1/P0/2/4/3/3
+SH watch=1/1
+SH read=0/3
+SH gate=3
+SH op=0/X1/2/4/3/3
+SH read=1/3
+SH gate=3
+SH op=1/X1/2/4/3/3
+SH notice=3 signal=0
+SH notice=3 signal=0
+SH write=0/2/3
+SH op=0/E1/2/4/3/3
+SH write=1/2/3
+SH op=1/E1/2/4/3/3
+SH done=9 signal=0
+SH tick=10 time=15 signal=1
+SH read=0/3
+SH read=1/3
+SH op=0/E0/2/4/3/3
+SH op=1/E0/2/4/3/3
+SH done=10 signal=1
+SH tick=11 time=16 signal=1
+SH read=0/3
+SH read=1/3
+SH op=0/E0/2/4/3/3
+SH op=1/E0/2/4/3/3
+SH done=11 signal=1
+SH tick=12 time=17 signal=1
+SH read=0/3
+SH write=0/3/6
+SH op=0/D/2/4/0/6
+SH read=1/3
+SH write=1/3/6
+SH op=1/D/2/4/0/6
+SH notice=0 signal=1
+SH notice=0 signal=1
+SH write=0/2/0
+SH op=0/E1/2/4/0/6
+SH write=1/2/0
+SH op=1/E1/2/4/0/6
+SH done=12 signal=1
+SH tick=13 time=18 signal=1
+SH read=0/0
+SH read=1/0
+SH op=0/E0/2/4/0/6
+SH op=1/E0/2/4/0/6
+SH done=13 signal=1
+SH tick=14 time=19 signal=0
+SH read=0/0
+SH read=1/0
+SH op=0/E0/2/4/0/6
+SH op=1/E0/2/4/0/6
+SH done=14 signal=0
+SH tick=15 time=20 signal=0
+SH write=0/0/1
+SH op=0/P0/1/4/1/6
+SH watch=0/1
+SH write=1/0/1
+SH op=1/P0/1/4/1/6
+SH watch=1/1
+SH read=0/1
+SH watch=0/0
+SH write=0/1/3
+SH op=0/P1/1/3/2/6
+SH read=1/1
+SH watch=1/0
+SH write=1/1/3
+SH op=1/P1/1/3/2/6
+SH notice=2 signal=0
+SH notice=2 signal=0
+SH write=0/2/2
+SH op=0/E1/1/3/2/6
+SH write=1/2/2
+SH op=1/E1/1/3/2/6
+SH done=15 signal=0
+SH tick=16 time=21 signal=0
+SH write=0/0/0
+SH op=0/P0/0/3/3/6
+SH write=1/0/0
+SH op=1/P0/0/3/3/6
+SH read=0/3
+SH write=0/1/2
+SH op=0/P1/0/2/4/6
+SH read=1/3
+SH write=1/1/2
+SH op=1/P1/0/2/4/6
+SH notice=4 signal=0
+SH notice=4 signal=0
+SH write=0/2/4
+SH op=0/E1/0/2/4/6
+SH write=1/2/4
+SH op=1/E1/0/2/4/6
+SH done=16 signal=0
+SH tick=17 time=22 signal=1
+SH read=0/4
+SH read=1/4
+SH op=0/E0/0/2/4/6
+SH op=1/E0/0/2/4/6
+SH done=17 signal=1
+SH tick=18 time=23 signal=1
+SH read=0/4
+SH read=1/4
+SH op=0/E0/0/2/4/6
+SH op=1/E0/0/2/4/6
+SH done=18 signal=1
+BARRIER_saved

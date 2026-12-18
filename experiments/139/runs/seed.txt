@@ -1,0 +1,3 @@
+BARRIER_freeze
+BARRIER_placed
+BARRIER_saved
