@@ -22,6 +22,8 @@
 
 **给模组作者**　[Chronon 0.1.0-alpha.5 库](dist/chronon-neoforge-1.21.1-0.1.0-alpha.5.jar) · [压机迁移与调度 API](docs/scheduler.md) · [批量查询接入](docs/library.md)
 
+[实验 155　两次自然保存，24 栈能否按交付位置运行到底](experiments/155/README.md)
+
 [实验 154　保留逐项事件，输入和冷却由交付位置决定](experiments/154/README.md)
 
 [实验 153　上桶最后一件应在什么时候清除](experiments/153/README.md)
