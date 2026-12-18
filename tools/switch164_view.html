@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>两种编码交替运行 · Chronon</title>
+<style>
+@CSS@
+#bands{margin:14px 0 6px}
+#bands button{display:grid;width:100%;grid-template-columns:24px 1fr 74px;gap:6px;align-items:center;border:none;border-radius:3px;font-size:13px;padding:2px 5px;text-align:right}
+#bands button:hover{background:#eff5f7}
+#bands button[aria-pressed=true]{background:#fff0ce}
+#bands b{display:block;position:relative;height:18px;background:linear-gradient(to right,transparent calc(50% - .5px),#819398 0,#819398 calc(50% + .5px),transparent 0)}
+#bands i{display:block;height:14px;position:absolute;top:2px;background:#5467b0}
+#bands i.C{background:#13997e}
+#bands span{font-weight:600}
+.split{display:grid;grid-template-columns:1.1fr 1fr;align-items:start;gap:14px}
+@media(max-width:760px){.split{display:flex;flex-direction:column-reverse;gap:0}.split>section{width:100%}}
+</style>
+<main>
+<header>
+<div class="row caps"><span>CHRONON　/　164</span><span>BEYOND SERIALIZATION</span></div>
+<h1>24 栈长测，交换顺序后谁更快？</h1>
+<p>61,440 条同步线。每段 640 刻，分成四个等长区间，在同一台服务端内交替编码。另一进程用互补顺序。</p>
+</header>
+<section class="box">
+<div class="row">
+<select id="group" aria-label="进程"><option value="both">合并两个进程</option><option value="0A164C">进程一　C P P C</option><option value="0A164P">进程二　P C C P</option></select>
+<select id="metric" aria-label="指标"></select></div>
+<p id="overall" aria-live="polite"></p>
+</section>
+<div class="split">
+<section class="box">
+<div class="row"><strong class="P">← P 更低</strong><span id="unit" class="side"></span><strong class="C">C 更低 →</strong></div>
+<div id="bands" role="group" aria-label="各段 P 减 C"></div>
+<p class="side">同一尺度，中心为零。每行显示该段 P 减 C，点击可看各项实测。编码次数受调度影响，次数少不代表更快。</p>
+</section>
+<section class="box">
+<div class="row"><strong id="depth"></strong><span id="step" class="side"></span></div>
+<input type="range" min="1" max="19" value="1" id="range" aria-label="时段">
+<table><thead><tr><th>本段实测</th><th class="P">P 标签树</th><th class="C">C 四样本</th></tr></thead><tbody id="cells"></tbody></table>
+<p id="reading" aria-live="polite"></p>
+<p class="side">编码与其余耗时都除以本段该路径的全部刻数。保存为自然触发的 saveEverything 调用累计时间，已包含在整刻中。分配和 CPU 只计主线程。</p>
+</section>
+</div>
+<footer class="side">每进程正式段第 121 至 12,280 刻。两种编码分别有 6,080 刻。合并后每种路径都覆盖每个序号一次。已发生的分配、后台写入和暂停可影响后续区间，19 段来自连续运行。
+<a href="../experiments/164/README.md">实验报告</a> · <a href="../experiments/164/periods.csv">时段数据</a> · <a href="serialization.html">独立进程长测</a></footer>
+</main>
+<script>
+const data=@DATA@
+const at=id=>document.getElementById(id)
+const slider=at('range'),metric=at('metric'),group=at('group')
+const labels=['整刻均值','P99','超 50 ms','编码次数','编码 / 刻','其余 / 刻','分配 / 刻','CPU / 刻','自然保存']
+const units=['ms','ms','刻','次','ms','ms','MB','ms','ms']
+const fmt=(v,j)=>v.toFixed(j===2||j===3?0:3)
+labels.forEach((name,j)=>metric.add(new Option(name+'（'+units[j]+'）',j)))
+function draw(){
+ const {P,C}=data[group.value],m=Number(metric.value),idx=Number(slider.value)
+ const diff=P.map((p,i)=>p[m]-C[i][m]).slice(1)
+ const limit=Math.max(.001,...diff.map(Math.abs))
+ const better=diff.filter(n=>n>0).length,tie=diff.filter(n=>!n).length
+ at('overall').textContent='全段 '+labels[m]+'　P '+fmt(P[0][m],m)+' → C '+fmt(C[0][m],m)+' '+units[m]+'。19 段中 C 较低 '+better+' 段，持平 '+tie+' 段。'
+ at('unit').textContent='P − C / '+units[m]
+ const bands=at('bands')
+ if(!bands.children.length)diff.forEach((v,i)=>{
+  const b=document.createElement('button')
+  b.innerHTML='<span>'+(i+1)+'</span><b><i></i></b><span></span>'
+  b.onclick=()=>{slider.value=i+1;draw()}
+  bands.append(b)
+ })
+ diff.forEach((v,i)=>{
+  const b=bands.children[i],bar=b.querySelector('i')
+  b.setAttribute('aria-pressed',idx===i+1)
+  bar.className=b.lastChild.className=v>0?'C':'P'
+  bar.style.width=Math.abs(v)*50/limit+'%'
+  bar.style.left=50+Math.min(0,v)*50/limit+'%'
+  b.lastChild.textContent=(v>0?'+':'')+fmt(v,m)
+  b.setAttribute('aria-label','第 '+(i+1)+' 段，差值 '+fmt(v,m)+' '+units[m])
+ })
+ const first=121+(idx-1)*640
+ at('depth').textContent='第 '+idx+' 段'
+ at('step').textContent='第 '+first+' – '+(first+639)+' 刻'
+ at('cells').innerHTML=labels.map((name,j)=>'<tr class="'+(j===m?'hot':'')+'"><td>'+name+' · '+units[j]+'</td><td>'+fmt(P[idx][j],j)+'</td><td>'+fmt(C[idx][j],j)+'</td></tr>').join('')
+ at('reading').textContent='本段每条路径 '+(group.value==='both'?640:320)+' 刻，'+labels[m]+'相差 '+fmt(Math.abs(diff[idx-1]),m)+' '+units[m]+'。'
+}
+metric.onchange=group.onchange=slider.oninput=draw
+draw()
+</script>
+</html>

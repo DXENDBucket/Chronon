@@ -32,15 +32,15 @@ def inventory(r,chunks,stacks):
           "wire counts "+str(k))
 
 
-def audit(rows,c,j,chunks):
+def audit(rows,c,j,chunks,route=None):
     n,stacks,_=c
     end=stacks*512
-    flag=int(j.endswith("C"))
     meter=int(not j.endswith("U"))
     decoded=0
     for r in rows:
         k=r["step"]
         count=r["encodes"]
+        flag=int(j.endswith("C") if route is None else route(j,k))
         check(r["meter"]==meter and r["wire"]==flag and r["series"]==r["dense"]==1 and
               r["compared"]==r["probes"]==0 and r["cuts"]==count and
               r["packed"]==flag*count and decoded<=r["decodes"],"backend "+str(k))
@@ -97,7 +97,7 @@ def tables(root,exp,detail=None,pool=True):
                     wide.overlay(rows,enc,pauses)
             else:
                 history.overlay(rows,enc,pauses)
-            result["work"].append(audit(rows,c,j,exp.CHUNKS))
+            result["work"].append(audit(rows,c,j,exp.CHUNKS,getattr(exp,"route",None)))
             stop=1001 if large else 12281
             seq=rows[121:stop]
             info,wins,_=history.measure(j,rows,c[0],121,stop,setup)
