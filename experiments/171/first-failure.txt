@@ -1,0 +1,6 @@
+RELEASE60 272384 54695001
+[20:15:13] [Server thread/ERROR] [minecraft/MinecraftServer]: Encountered an unexpected exception
+java.lang.AssertionError: incomplete target writes
+	at TRANSFORMER/line_probe@0.1.0/research.line.Bench49.check(Bench49.java:54) ~[line-probe.jar%23121!/:?] {re:mixin,re:classloading}
+	at TRANSFORMER/line_probe@0.1.0/research.line.Wide143.drain(Wide143.java:79) ~[line-probe.jar%23121!/:?] {re:classloading}
+	at TRANSFORMER/line_probe@0.1.0/research.line.Bench49.tail(Bench49.java:210) ~[line-probe.jar%23121!/:?] {re:mixin,re:classloading}
