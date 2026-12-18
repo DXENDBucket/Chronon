@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Chronon · 时子沙漏</title>
+<meta name="theme-color" content="#131313">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#131313;color:#f6f6f6;font:14px/1.6 system-ui,"Microsoft YaHei",sans-serif}
+main{width:min(1100px,91vw);margin:auto;min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding:32px 0}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header,footer,.mono{font:12px/1.4 ui-monospace,Consolas,monospace;letter-spacing:.08em;color:#aaa}
+header{border-bottom:1px solid #444;padding:0 0 17px}header b{font-size:17px;letter-spacing:.21em;color:white}
+section{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:clamp(24px,6vw,76px);align-items:center;padding:30px 0}
+figure{margin:0;display:grid;place-items:center;background:#080808}
+canvas{width:100%;aspect-ratio:1;display:block;cursor:pointer;max-height:min(76vh,730px);object-fit:contain}
+figure:fullscreen canvas{max-height:100vh;height:100vh;width:100vw}figure:fullscreen{background:black}
+h1{font-size:clamp(24px,3.5vw,38px);font-weight:600;letter-spacing:.03em;margin:0 0 7px;line-height:1.4}
+p{color:#bdbdbd;margin:0 0 26px}label{display:block;color:#cacaca}
+nav{display:flex;gap:4px;margin:8px 0 23px;background:#202020;padding:4px;border-radius:6px}
+button,a{font:inherit;color:inherit;border:1px solid #494949;border-radius:4px;padding:9px 12px;background:transparent;cursor:pointer;text-align:center;text-decoration:none}
+button:hover,a:hover{border-color:#ccc}nav button{flex:1;padding:7px 0;border-color:transparent}
+[aria-pressed=true],#play{background:white;color:black;border-color:white}
+input{width:100%;accent-color:#eee;margin:10px 0 19px;cursor:pointer}
+#fx{width:17px;height:17px;margin:0}.row label,.row span{white-space:nowrap}
+.actions{margin-top:22px;display:flex;gap:8px}.actions>*{flex:1;padding-inline:3px}
+.time{margin-top:27px;border-top:1px solid #444;padding-top:18px}
+#track{margin-bottom:0}footer{border-top:1px solid #444;padding-top:16px;font-size:11px}
+@media(max-width:760px){main{width:min(92vw,540px);padding:20px 0}section{grid-template-columns:1fr;padding:16px 0}figure{width:100%;max-width:68vh;justify-self:center}canvas{max-height:68vh}header b{font-size:14px}header,footer{font-size:10px}p{margin-bottom:14px}}
+.solo main{width:min(100vw,100vh);padding:0}.solo section{display:block;padding:0}.solo figure,.solo canvas{max-width:none;max-height:none}
+.solo aside,.solo footer,.solo header{display:none}
+</style>
+<main>
+<header><b>CHRONON</b><span>PROJECT 100 μs</span></header>
+<section>
+<figure id="stage"><canvas id="icon" width="800" height="800" role="img" aria-label="黑白像素沙漏，点击播放或暂停"></canvas></figure>
+<aside>
+<h1>时子沙漏</h1>
+<p>一粒沙，一次翻转。<br>每次翻转，黑白交换位置。</p>
+<label>背景</label>
+<nav aria-label="背景"><button aria-pressed="true" data-mode="invert">交替反相</button><button aria-pressed="false" data-mode="dark">黑底</button><button aria-pressed="false" data-mode="light">白底</button></nav>
+<div class="row"><label for="ghosts">残影层数</label><span class="mono" id="count">05</span></div>
+<input type="range" id="ghosts" min="0" max="8" value="5">
+<div class="row"><label for="fx">横向故障条纹</label><input type="checkbox" id="fx" checked></div>
+<div class="row time"><label for="track">循环位置</label><span class="mono" id="pos">0.00 / 4.80 s</span></div>
+<input type="range" id="track" min="0" max="4799" step="1" value="0">
+<div class="actions"><button id="play">暂停</button><button id="full">全屏</button><button id="png">存为 PNG</button></div>
+</aside>
+</section>
+<footer><span>HOURGLASS / 01</span><span>概念稿　·　含动态反相条纹</span></footer>
+</main>
+<script>
+'use strict'
+const id=s=>document.getElementById(s), cycle=4.8, side=640, pi=Math.PI
+const plate=[[0,-231],[174,-150],[0,-69],[-174,-150]]
+const steps=[[-134,-117],[0,-55],[134,-117],[134,-82],[94,-82],[94,-56],[56,-56],[56,-30],
+             [-56,-30],[-56,-56],[-94,-56],[-94,-82],[-134,-82]]
+const parts=[plate,steps,...[plate,steps].map(shape=>shape.map(([x,y])=>[-x,-y]))]
+const saturate=x=>Math.max(0,Math.min(1,x))
+const smooth=x=>x*x*(3-2*x)
+const ramp=(x,a,b)=>smooth(saturate((x-a)/(b-a)))
+const repeat=x=>x-Math.floor(x)
+const hash=(n,s)=>repeat(Math.sin(n*127.1+s*311.7+43.1)*43758.5453123)
+const tone=x=>'rgb('+[x,x,x].join(',')+')'
+const source=document.createElement('canvas')
+function pose(t){
+ const u=repeat(t), v=saturate((u-.215)/.545)
+ const drive=v*v*v*(v*(v*6-15)+10)
+ const angle=pi*(Math.floor(t)+drive-.026*Math.sin(2*pi*v)*Math.sin(pi*v))
+ const turn=Math.sin(pi*drive)
+ return {angle,turn,tilt:.51*turn,pitch:.18*turn*Math.sin(2*pi*v)}
+}
+function polygon(c,points,color,stroke=0){
+ c.beginPath()
+ for(const [x,y] of points)c.lineTo(x,y)
+ c.closePath()
+ if(stroke){c.strokeStyle='#090909';c.lineWidth=stroke;c.stroke()}
+ c.fillStyle=color;c.fill()
+}
+// Project each extruded face from its own vertices. No source bitmap is rotated.
+function mark(c,t,echo){
+ const {angle,turn,tilt,pitch}=pose(t)
+ const X=Math.cos(tilt),Z=Math.sin(tilt),Y=Math.cos(pitch),P=Math.sin(pitch)
+ function project([x,y],z=0){return [x*X+Z*(z*Y-y*P),y*Y+P*z]}
+ c.save()
+ c.translate(320,320)
+ c.rotate(angle)
+ const k=1-.07*turn
+ c.scale(k,k)
+ c.lineJoin='round'
+ for(const shape of parts){
+  const front=shape.map(p=>project(p,0))
+  if(!echo && turn>.005){
+   const back=shape.map(p=>project(p,-23))
+   for(let i=0;i<front.length;i++){
+    const j=(i+1)%front.length
+    const [x,y]=front[i],dx=front[j][0]-x,dy=front[j][1]-y
+    if(dx*(back[i][1]-y)-dy*(back[i][0]-x)<0)
+     polygon(c,[front[i],front[j],back[j],back[i]],tone(Math.round(68+70*Math.abs(dx)/Math.hypot(dx,dy))))
+   }
+  }
+  polygon(c,front,echo?'#ddd':'#f9f9f9',echo?0:turn*4)
+ }
+ c.restore()
+ if(!echo){
+  const u=repeat(t),fall=u<.5?2*ramp(u,-.25,.25)-1:1-2*ramp(u,.75,1.25)
+  const offset=16*fall*(1-turn)*(Math.floor(t)%2?-1:1)
+  c.save();c.translate(320,320);c.rotate(angle);c.translate(0,offset)
+  c.fillStyle='white';c.fillRect(-12,-12,24,24);c.restore()
+ }
+}
+function draw(canvas,seconds,mode='invert',layers=5,fx=true){
+ const t=repeat(seconds/cycle)*2,u=repeat(t), s=canvas.width,scale=s/side
+ if(source.width!==s)source.width=source.height=s
+ const c=source.getContext('2d'),out=canvas.getContext('2d')
+ const energy=ramp(u,.25,.49)*(1-ramp(u,.57,.83)),tick=Math.round(t*30)%60
+ const h=(i,j)=>hash(i+tick*271,j)
+ c.setTransform(scale,0,0,scale,0,0)
+ c.fillStyle='#080808';c.fillRect(0,0,side,side)
+ // Short rectangular dropouts cover the background, with sparse fixed registration marks.
+ if(fx){
+  for(let i=0;i<37;i++){
+   const y=Math.floor(h(i,0)*320)*2
+   const w=4+Math.floor(h(i,1)**3*(60+160*energy))
+   const height=h(i,5)<.8?1:2+Math.floor(energy*h(i,6)*7)
+   c.fillStyle=tone(Math.floor(13+(16+60*energy)*h(i,3)))
+   c.fillRect(Math.round(h(i,4)*700-50),y,w,height)
+  }
+  for(const edge of [34,606])for(const line of [144,320,496]){
+   c.fillStyle='#494949';c.fillRect(edge-4,line,9,1)
+   if(line===320)c.fillRect(edge,line-4,1,9)
+  }
+ }
+ for(let n=layers;n>=1;n--){
+  const old=t-n*.022,dist=Math.abs(pose(t).angle-pose(old).angle)
+  if(dist<.016)continue
+  c.globalAlpha=(.065+.43*(1-n/(layers+1))**1.7)*saturate(dist*4)
+  mark(c,old,true)
+ }
+ c.globalAlpha=1
+ mark(c,t,false)
+ // Slice only the composed frame. The same displacement and polarity affect foreground and backdrop.
+ out.setTransform(1,0,0,1,0,0)
+ out.drawImage(source,0,0)
+ const px=x=>Math.round(x*scale)
+ function shift(y,height,x){
+  const a=px(y),b=px(y+height),off=px(x)
+  if(!off||a===b)return
+  out.fillStyle='#080808';out.fillRect(0,a,s,b-a)
+  out.drawImage(source,0,a,s,b-a,off,a,s,b-a)
+ }
+ if(fx){
+  for(let i=0;i<12;i++){
+   if(h(i,17)>.22+energy*.78)continue
+   shift(Math.floor(h(i,19)*630),Math.floor(1+h(i,20)**2*(3+energy*16)),(h(i,18)-.5)*(15+energy*138))
+  }
+ }
+ function invert(x,y,w,height){
+  out.fillRect(px(x),px(y),px(x+w)-px(x),px(y+height)-px(y))
+ }
+ out.globalCompositeOperation='difference';out.fillStyle='white'
+ if(mode==='light'||(mode==='invert'&&t>=1))out.fillRect(0,0,s,s)
+ if(mode==='invert'){
+  const boundary=side*(1-ramp(u,.305,.755))
+  invert(0,boundary,640,640-boundary)
+  if(fx&&boundary>0&&boundary<side){
+   for(let i=0;i<11;i++){
+    const y=boundary+(h(i,23)-.5)*148
+    invert(Math.round(h(i,26)*200-120),y,400+h(i,25)*360,1+h(i,24)**2*10)
+   }
+  }
+ }
+ if(fx){
+  for(let i=0;i<9;i++){
+   if(h(i,38)>.21+energy*.73)continue
+   invert(h(i,37)*600-30,h(i,36)*625,12+h(i,33)**2*(155+energy*250),.9+h(i,35)**3*(2+8*energy))
+  }
+  // Broken horizontal sync near the ends of the sand's travel.
+  if([5,6,22,23].includes(tick%30)){
+   const y=tick%30<10?137:489
+   invert(0,y,640,2)
+   invert(0,y+5,406,3)
+   invert(496,y+6,144,1)
+   invert(418+h(4,85)*60,y-4,107,5)
+  }
+ }
+ out.globalCompositeOperation='source-over'
+}
+const icon=id('icon'),slider=id('track'),ghosts=id('ghosts'),fx=id('fx')
+if(location.search==='?icon')document.documentElement.classList.add('solo')
+const reduce=matchMedia('(prefers-reduced-motion: reduce)')
+let mode='invert',time=0,playing=!reduce.matches,previous=0
+function paint(){
+ draw(icon,time,mode,+ghosts.value,fx.checked)
+ id('play').textContent=playing?'暂停':'播放'
+ id('count').textContent=ghosts.value.padStart(2,'0')
+ id('pos').textContent=time.toFixed(2)+' / 4.80 s'
+ slider.value=Math.floor(time*1000)
+}
+function frame(now){
+ if(playing){
+  time=(time+(previous?(now-previous)/1000:0))%cycle
+  previous=now
+  paint()
+  raf=requestAnimationFrame(frame)
+ }
+}
+let raf
+function run(state){
+ playing=state;previous=0
+ if(playing)raf=requestAnimationFrame(frame)
+ else cancelAnimationFrame(raf)
+ paint()
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+ mode=b.dataset.mode
+ document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-pressed',x===b))
+ paint()
+})
+id('play').onclick=icon.onclick=()=>run(!playing)
+slider.oninput=()=>{time=+slider.value/1000;run(false)}
+ghosts.oninput=fx.onchange=paint
+id('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():id('stage').requestFullscreen()
+id('png').onclick=()=>{
+ const a=document.createElement('a'),exported=document.createElement('canvas')
+ exported.width=exported.height=1536
+ draw(exported,time,mode,+ghosts.value,fx.checked)
+ a.download='chronon-hourglass.png';a.href=exported.toDataURL();a.click()
+}
+reduce.onchange=()=>{if(reduce.matches)run(false)}
+document.onvisibilitychange=()=>{previous=0}
+run(playing)
+</script>
+</html>

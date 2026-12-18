@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-320 -320 640 640" width="640" height="640" role="img" aria-label="Chronon 时子沙漏">
+  <rect x="-320" y="-320" width="640" height="640" fill="#080808"/>
+  <g fill="#f9f9f9">
+    <g id="half">
+      <path d="M0 -231 174 -150 0 -69 -174 -150Z"/>
+      <path d="M-134 -117 0 -55 134 -117V-82H94V-56H56V-30H-56V-56H-94V-82H-134Z"/>
+    </g>
+    <use href="#half" transform="rotate(180)"/>
+    <rect x="-12" y="-12" width="24" height="24" fill="#fff"/>
+  </g>
+</svg>
