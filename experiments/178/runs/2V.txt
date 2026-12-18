@@ -1,0 +1,5 @@
+module=press provider=example.Press
+module=breaker provider=example.Breaker
+module=panel provider=example.Panel
+module=outlet provider=example.Outlet
+tickHook=1

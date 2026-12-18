@@ -1,0 +1,12 @@
+module=press provider=example.Press
+module=breaker provider=example.Breaker
+module=panel provider=example.Panel
+module=outlet provider=example.Outlet
+tickHook=1
+ready physical=0 veto=0 players=0 mspt=0.000 idle
+reply physical=0 veto=33 players=0 mspt=0.385 mode=pulse lines=1000000 stacks=2 time=0 selected=0 changed=0 made=0 sent=0 ready=0 retired=0 complete=false
+complete physical=0 veto=163 players=0 mspt=0.202 mode=pulse lines=1000000 stacks=2 time=1041 selected=0 changed=0 made=128000000 sent=0 ready=128 retired=0 complete=true
+reply physical=0 veto=163 players=0 mspt=0.211 mode=pulse lines=1000000 stacks=2 time=1041 selected=0 changed=0 made=128000000 sent=0 ready=128 retired=0 complete=true
+reply line=0 age=1033 Balance[reserve=0, supply=0, hopper=0, press=0, ready=128, sent=0]
+reply line=1 age=1033 Balance[reserve=0, supply=0, hopper=0, press=0, ready=128, sent=0]
+reply line=100000 age=1033 Balance[reserve=0, supply=0, hopper=0, press=0, ready=128, sent=0]
