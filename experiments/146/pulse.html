@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chronon 146 · 消失的一刻</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:16px/1.65 system-ui,"Microsoft YaHei",sans-serif;color:#182d43;background:#f3f5f9}
+main{max-width:980px;margin:auto;padding:32px 20px}header{letter-spacing:.1em;font-weight:700;font-size:14px;color:#226681}
+h1,h2,p{margin:0 0 .5em}h1{font-size:clamp(26px,5vw,44px);line-height:1.3;margin-top:10px}h2{font-size:19px}
+article{background:white;border:1px solid #d5e0e8;border-radius:16px;padding:22px;margin:22px 0}
+button,input{font:inherit;cursor:pointer;accent-color:#186358}button{border-radius:8px;background:white;color:#16586f;border:1px solid #adc2ce;padding:5px 11px}
+button:hover{background:#e9f2f5}button:disabled{opacity:.4;cursor:default}button:focus-visible,input:focus-visible{outline:3px solid #216887}
+#chart{display:grid;grid-template-columns:6.5em repeat(18,1fr);align-items:center;gap:4px;font-variant-numeric:tabular-nums;margin-top:12px}
+#chart button{font-size:14px;padding:3px 0;border:0;font-weight:bold}#chart button[aria-pressed=true]{color:white;background:#183d55}
+.row{font-size:14px;line-height:1.3}.point{display:flex;align-items:center;justify-content:center;color:#4a6274;background:#ebf0f5;height:38px;border-radius:4px}
+.point.on{background:#166f63;color:white}.point.diff{background:#ffdfb9;color:#732f09}.point.selected{outline:2px solid #233f5a;outline-offset:0}
+.nav,footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px}
+#slide{width:100%;margin:20px 0 8px}#tick{font-weight:700}.note{font-size:14px;color:#516778}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;margin:12px 0 16px}th,td{padding:7px;border-bottom:1px solid #d8e3e9;text-align:right}
+th:first-child,td:first-child{text-align:left}#why{background:#fff2df;border-left:4px solid #bb6019;padding:10px 14px;margin:10px 0}
+#reads{background:#eaf5f2;padding:12px 14px;border-radius:8px}a{color:#16586f}summary{cursor:pointer;font-weight:bold}
+@media(max-width:700px){main{padding:15px 9px}article{padding:12px}#chart{grid-template-columns:4em repeat(18,minmax(0,1fr));gap:2px;font-size:12px}
+.row,#chart button{font-size:12px;letter-spacing:-.4px}.point{height:30px}.point.selected{outline-width:1px}
+td,th{padding:6px 2px;font-size:14px}button{font-size:14px;padding:6px}details{font-size:14px}}
+@media(max-width:430px){#chart{gap:1px}.row,#chart button{font-size:10px}td,th{font-size:12px}}
+</style>
+<main>
+<header>CHRONON　/　146　·　原版独立服务端</header>
+<h1>相同的库存，不同的红石脉冲</h1>
+<p>两个模组向同一只桶送石头。第一刻，刚进入的石头又被取走。如果省略这两次变化，比较器何时会亮？</p>
+<article>
+<h2>比较器的实际输出</h2>
+<p class="note">逐列对应 18 个生产刻，1 为亮，0 为灭。橙色标出与逐次写入不同的位置。点刻号或拖动滑块，查看当刻操作。</p>
+<div id="chart"></div>
+<input type="range" min="1" max="18" value="3" aria-label="生产刻" id="slide">
+<div class="nav"><button id="prev">上一刻</button><span id="tick"></span><button id="next">下一刻</button></div>
+<div aria-live="polite">
+<p id="why"></p>
+<table><thead><tr><th>执行方式</th><th>桶内件数</th><th>写槽</th><th>检查</th><th>输出</th></tr></thead><tbody id="rows"></tbody></table>
+<p id="reads"></p></div>
+<p class="note">表中写槽只统计接有比较器的接收槽，检查次数来自比较器方法入口。桶内件数取刻末盘面对应的逻辑槽值。</p>
+</article>
+<article><details open><summary>为什么第 3 刻出错</summary>
+<p>第 1 刻，一件石头进入又离开。第 2 刻，两件石头进入并留下。逐次写入和保留通知两组都在第 3 刻亮起。只发末值组错过了第 1 刻的检查，要到第 4 刻才亮。三组在第 7 刻一起熄灭。</p>
+<p>保留通知组按原有顺序发出两次更新，让原生读取在这期间看到紧凑槽值。需要暴露真实槽或到达刻末时才更新底层列表。脚本没有改写红石调度算法。</p>
+<p class="note">观测来自三个独立进程。只能说明这个固定世界的行为，未测延迟收益。</p></details></article>
+<footer><a href="README.md">实验报告</a><a href="runs/Cwhole.txt">原始轨迹</a><a href="projections.csv">读取明细</a><a href="ticks.csv">逐刻数据</a></footer>
+</main>
+<script>
+const data={"P": [{"shared": 0, "watched": 2, "checks": 4, "signal": 0, "cancels": 2}, {"shared": 2, "watched": 2, "checks": 4, "signal": 0, "cancels": 0}, {"shared": 2, "watched": 0, "checks": 0, "signal": 1, "cancels": 0}, {"shared": 2, "watched": 0, "checks": 0, "signal": 1, "cancels": 0}, {"shared": 0, "watched": 1, "checks": 2, "signal": 1, "cancels": 0}, {"shared": 0, "watched": 0, "checks": 0, "signal": 1, "cancels": 0}, {"shared": 0, "watched": 0, "checks": 0, "signal": 0, "cancels": 0}, {"shared": 2, "watched": 2, "checks": 4, "signal": 0, "cancels": 0}, {"shared": 3, "watched": 1, "checks": 2, "signal": 0, "cancels": 2}, {"shared": 3, "watched": 0, "checks": 0, "signal": 1, "cancels": 0}, {"shared": 3, "watched": 0, "checks": 0, "signal": 1, "cancels": 0}, {"shared": 0, "watched": 1, "checks": 2, "signal": 1, "cancels": 0}, {"shared": 0, "watched": 0, "checks": 0, "signal": 1, "cancels": 0}, {"shared": 0, "watched": 0, "checks": 0, "signal": 0, "cancels": 0}, {"shared": 2, "watched": 2, "checks": 4, "signal": 0, "cancels": 0}, {"shared": 4, "watched": 2, "checks": 4, "signal": 0, "cancels": 0}, {"shared": 4, "watched": 0, "checks": 0, "signal": 1, "cancels": 0}, {"shared": 4, "watched": 0, "checks": 0, "signal": 1, "cancels": 0}], "U": [{"shared": 0, "watched": 0, "checks": 0, "signal": 0, "cancels": 2}, {"shared": 2, "watched": 1, "checks": 2, "signal": 0, "cancels": 0}, {"shared": 2, "watched": 0, "checks": 0, "signal": 0, "cancels": 0}, {"shared": 2, "watched": 0, "checks": 0, "signal": 1, "cancels": 0}, {"shared": 0, "watched": 1, "checks": 2, "signal": 1, "cancels": 0}, {"shared": 0, "watched": 0, "checks": 0, "signal": 1, "cancels": 0}, {"shared": 0, "watched": 0, "checks": 0, "signal": 0, "cancels": 0}, {"shared": 2, "watched": 2, "checks": 4, "signal": 0, "cancels": 0}, {"shared": 3, "watched": 1, "checks": 2, "signal": 0, "cancels": 2}, {"shared": 3, "watched": 0, "checks": 0, "signal": 1, "cancels": 0}, {"shared": 3, "watched": 0, "checks": 0, "signal": 1, "cancels": 0}, {"shared": 0, "watched": 1, "checks": 2, "signal": 1, "cancels": 0}, {"shared": 0, "watched": 0, "checks": 0, "signal": 1, "cancels": 0}, {"shared": 0, "watched": 0, "checks": 0, "signal": 0, "cancels": 0}, {"shared": 2, "watched": 1, "checks": 2, "signal": 0, "cancels": 0}, {"shared": 4, "watched": 1, "checks": 2, "signal": 0, "cancels": 0}, {"shared": 4, "watched": 0, "checks": 0, "signal": 1, "cancels": 0}, {"shared": 4, "watched": 0, "checks": 0, "signal": 1, "cancels": 0}], "C": [{"shared": 0, "watched": 0, "checks": 4, "signal": 0, "cancels": 2}, {"shared": 2, "watched": 1, "checks": 4, "signal": 0, "cancels": 0}, {"shared": 2, "watched": 0, "checks": 0, "signal": 1, "cancels": 0}, {"shared": 2, "watched": 0, "checks": 0, "signal": 1, "cancels": 0}, {"shared": 0, "watched": 1, "checks": 2, "signal": 1, "cancels": 0}, {"shared": 0, "watched": 0, "checks": 0, "signal": 1, "cancels": 0}, {"shared": 0, "watched": 0, "checks": 0, "signal": 0, "cancels": 0}, {"shared": 2, "watched": 2, "checks": 4, "signal": 0, "cancels": 0}, {"shared": 3, "watched": 1, "checks": 2, "signal": 0, "cancels": 2}, {"shared": 3, "watched": 0, "checks": 0, "signal": 1, "cancels": 0}, {"shared": 3, "watched": 0, "checks": 0, "signal": 1, "cancels": 0}, {"shared": 0, "watched": 1, "checks": 2, "signal": 1, "cancels": 0}, {"shared": 0, "watched": 0, "checks": 0, "signal": 1, "cancels": 0}, {"shared": 0, "watched": 0, "checks": 0, "signal": 0, "cancels": 0}, {"shared": 2, "watched": 1, "checks": 4, "signal": 0, "cancels": 0}, {"shared": 4, "watched": 1, "checks": 4, "signal": 0, "cancels": 0}, {"shared": 4, "watched": 0, "checks": 0, "signal": 1, "cancels": 0}, {"shared": 4, "watched": 0, "checks": 0, "signal": 1, "cancels": 0}], "reads": [{"job": "Cwhole", "step": 1, "group": 0, "physical": 0, "logical": 1, "non_probe_reads": 2}, {"job": "Cwhole", "step": 1, "group": 0, "physical": 0, "logical": 0, "non_probe_reads": 4}, {"job": "Cwhole", "step": 2, "group": 0, "physical": 0, "logical": 1, "non_probe_reads": 2}, {"job": "Cwhole", "step": 2, "group": 0, "physical": 0, "logical": 2, "non_probe_reads": 2}, {"job": "Cwhole", "step": 5, "group": 0, "physical": 2, "logical": 0, "non_probe_reads": 2}, {"job": "Cwhole", "step": 8, "group": 0, "physical": 0, "logical": 1, "non_probe_reads": 2}, {"job": "Cwhole", "step": 8, "group": 0, "physical": 1, "logical": 2, "non_probe_reads": 2}, {"job": "Cwhole", "step": 9, "group": 0, "physical": 2, "logical": 3, "non_probe_reads": 2}, {"job": "Cwhole", "step": 12, "group": 0, "physical": 3, "logical": 0, "non_probe_reads": 2}, {"job": "Cwhole", "step": 15, "group": 0, "physical": 0, "logical": 1, "non_probe_reads": 2}, {"job": "Cwhole", "step": 15, "group": 0, "physical": 0, "logical": 2, "non_probe_reads": 2}, {"job": "Cwhole", "step": 16, "group": 0, "physical": 2, "logical": 3, "non_probe_reads": 2}, {"job": "Cwhole", "step": 16, "group": 0, "physical": 2, "logical": 4, "non_probe_reads": 2}]}, ids=["P","U","C"], titles=["逐次写入","只发末值","保留通知"];
+const at=id=>document.getElementById(id),slider=at("slide"),chart=at("chart");
+chart.innerHTML="<span class='row'>生产刻</span>";
+for(let i=1;i<=18;i++){
+ const b=document.createElement("button");b.textContent=i;b.title="第 "+i+" 刻";b.onclick=()=>show(i);chart.append(b);
+}
+ids.forEach((id,j)=>{
+ const label=document.createElement("b");label.className="row";label.textContent=titles[j];chart.append(label);
+ data[id].forEach((r,k)=>{
+  const el=document.createElement("span");el.className="point"+(r.signal?" on":"")+(r.signal===data.P[k].signal?"":" diff");
+  el.textContent=r.signal;el.dataset.tick=k+1;chart.append(el);
+ });
+});
+const notes={1:"A 先写入 1 件。B 在新安装的回调里把它转走，再取消本次生产。只发末值看不到这两次变化。",
+ 2:"两次投料留下 2 件。只发末值组在这一刻才首次触发比较器检查。",
+ 3:"三组都存着 2 件。只发末值组仍然输出 0，另两组已输出 1。",
+ 4:"只发末值组刚刚亮起。此时只看信号和库存，已经找不到前一刻的差异。",
+ 7:"三组都熄灭。第一个高电平在只发末值组短了一刻。",8:"A 写入后，B 先要求读取真实槽和模拟信号，再继续生产。此处必须在刻中提交。"};
+function show(k){
+ slider.value=k;at("tick").textContent="第 "+k+" 刻 / 18";
+ at("prev").disabled=k===1;at("next").disabled=k===18;
+ chart.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(+b.textContent===k)));
+ chart.querySelectorAll(".point").forEach(el=>el.classList.toggle("selected",+el.dataset.tick===k));
+ const r=data.C[k-1];
+ at("why").textContent=notes[k]||(r.cancels?"本刻有取消。回调中已经完成的动作仍然有效。":r.watched?"本刻接收槽发生变化。三组在刻末给出相同件数。":"本刻没有写入接收槽。信号仍可能受前面几刻的操作影响。");
+ at("rows").innerHTML=ids.map((id,j)=>{const p=data[id][k-1];return "<tr><td>"+titles[j]+"</td>"+[p.shared,p.watched,p.checks,p.signal].map(v=>"<td>"+v+"</td>").join("")+"</tr>"}).join("");
+ const reads=data.reads.filter(p=>p.step===k);
+ at("reads").textContent=reads.length?"保留通知组每次通知时的底层件数和可见件数分别为 "+reads.map(p=>p.physical+" 和 "+p.logical).join("、")+"。":"保留通知组在这一刻没有接收槽更新。";
+}
+slider.oninput=()=>show(+slider.value);at("prev").onclick=()=>show(+slider.value-1);at("next").onclick=()=>show(+slider.value+1);show(3);
+</script>
+</html>
