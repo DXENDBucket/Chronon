@@ -1,0 +1,9 @@
+snapshot,phase,a,b,shared,drain,signal,pending
+seed,0,6,6,0,0,0,0
+continuous,18,0,2,4,6,1,0
+first,7,4,5,0,3,0,0
+transfer,8,4,3,2,3,0,2
+fault,9,3,3,3,3,0,1
+cancel,9,3,3,3,3,0,1
+finish,18,0,2,4,6,1,0
+inspect,18,0,2,4,6,1,0

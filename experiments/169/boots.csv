@@ -1,0 +1,9 @@
+job,kind,start,end,selected,published,clean,rc,before
+seed,seed,-1,0,0,1,1,0,1
+continuous,advance,0,18,18,1,1,0,1
+first,advance,0,7,7,1,1,0,1
+transfer,advance,7,8,8,1,1,0,1
+fault,advance,8,9,8,0,0,1,1
+cancel,advance,8,9,9,1,1,0,1
+finish,advance,9,18,18,1,1,0,1
+inspect,inspect,18,18,18,0,1,0,1

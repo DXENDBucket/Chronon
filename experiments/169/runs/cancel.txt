@@ -1,0 +1,35 @@
+CHRONON module=alpha.First
+CHRONON module=bridge.Relay
+CHRONON module=beta.Second
+CHRONON modules=3
+CHRONON comparatorHook=1
+CHRONON tickHook=1
+CHRONON installed=3
+BARRIER_freeze
+SH arm=8 policy=C time=10
+BARRIER_arm
+SH tick=9 time=11 signal=0
+SH write=0/0/3
+SH notice=3 signal=0
+SH notice=3 signal=0
+SH overlay=0/2/3/4
+SH op=0/P0/3/3/3/3
+SH watch=0/1
+SH write=1/0/3
+SH overlay=1/2/3/0
+SH op=1/P0/3/3/3/3
+SH watch=1/1
+SH read=0/3
+SH gate=3
+SH op=0/X1/3/3/3/3
+SH read=1/3
+SH gate=3
+SH op=1/X1/3/3/3/3
+SH write=0/2/3
+SH op=0/E1/3/3/3/3
+SH write=1/2/3
+SH op=1/E1/3/3/3/3
+SH acquire=8/8/0/20
+SH packed=9/50529027/50529027
+SH done=9 signal=0
+BARRIER_saved
