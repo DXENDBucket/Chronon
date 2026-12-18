@@ -58,3 +58,18 @@ python -S -X utf8 .local/chronon-industrial/live.py
 ~~~
 
 `--scan` 可关闭空输入捷径。更多信息见[第 188 轮实服验证](../../experiments/188/README.md)。
+
+## 可选的增量备份
+
+第 191 轮的[独立工具](../../tools/restore191.py)对已停止的 Demo 5 做额外备份。它将多次封存中的相同内容存入共享数据包，保留整套历史文件。原版自然保存与启动器的完整副本均不变。请保留可信的程序安装、备份目录和每次返回的标识。不要删除旧的数据包，较新的备份可能仍引用它们。备份也包含玩家私有存档。
+
+在仓库根目录执行。下例将刚备份的世界恢复到一个全新的目录。恢复指定旧代时，把 `$key` 换成当时保存的标识。
+
+~~~powershell
+$key = python -S -X utf8 tools/restore191.py save .local/chronon-industrial .local/industrial-history
+$key
+python -S -X utf8 tools/restore191.py restore .local/chronon-industrial .local/industrial-history $key .local/industrial-restored
+python -S -X utf8 .local/industrial-restored/live.py --status
+~~~
+
+只在确认原服务器已退出后启动恢复出的副本。若发生错误，保留原安装与备份，重试时另选新目录。请勿自行删除 `session.open` 强行进入。此工具不保证断电持久性。见[实服恢复验证](../../experiments/191/README.md)。
