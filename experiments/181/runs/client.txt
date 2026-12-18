@@ -1,0 +1,4 @@
+Setting user: ChrononTest
+Connecting to 127.0.0.1, 25578
+[Chronon] port=0 line=99999999 pending=0 ready=0
+Stopping!

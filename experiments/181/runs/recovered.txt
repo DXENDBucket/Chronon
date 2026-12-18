@@ -1,0 +1,27 @@
+LIVE module=press provider=example.Press
+LIVE module=breaker provider=example.Breaker
+LIVE module=panel provider=example.Panel
+LIVE module=outlet provider=example.Outlet
+LIVE tickHook=1
+LIVE ready ports=4 input=2 output=2 pending=0 stored=0 records=0 players=0 mode=empty meanUs=0
+LIVE signal=668,0,0
+LIVE signal=668,1,0
+LIVE signal=668,2,0
+LIVE signal=668,3,1
+[Server] VERIFIED_GENERATION
+LIVE reply line=3 pending=0 ready=0
+LIVE reply ports=4 input=2 output=2 pending=0 stored=0 records=0 players=0 mode=empty meanUs=38164
+All dimensions are saved
+LIVE move=672,0,99999999,0,-1,-1,0,0
+LIVE move=672,1,1,0,-1,-1,0,0
+LIVE move=672,2,99999999,0,0,0,0,0
+LIVE move=672,3,3,0,0,0,0,0
+LIVE move=680,0,99999999,0,-1,-1,0,0
+LIVE move=680,1,1,0,-1,-1,0,0
+LIVE move=680,2,99999999,0,0,0,0,0
+LIVE move=680,3,3,0,0,0,0,0
+LIVE move=688,0,99999999,0,-1,-1,0,0
+LIVE move=688,1,1,0,-1,-1,0,0
+LIVE move=688,2,99999999,0,0,0,0,0
+LIVE move=688,3,3,0,0,0,0,0
+All dimensions are saved

@@ -1,0 +1,5 @@
+job,paid,sent,held,placed,stored
+play,2,1,1,1,0
+resume,2,2,0,1,1
+interrupted,3,3,0,1,2
+recovered,2,2,0,1,1
