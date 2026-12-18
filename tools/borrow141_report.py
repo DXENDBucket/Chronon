@@ -21,7 +21,7 @@ def boundaries(data):
         yield dict(name=name,units=n,slots=len(slots),occupied_last=slots[len(slots)-1][1])
 
 
-def verify(rows,config,packed,borrow):
+def verify(rows,config,packed,borrow,chunks=16):
     n,stacks,_=config
     cargo.verify(rows,config,"C")
     for r in rows:
@@ -37,8 +37,9 @@ def verify(rows,config,packed,borrow):
             check(r["exports"]==r["items"]==0,"unexpected exports")
         else:
             # The borrow may be earlier than a chunk capture on step 544.
-            low=extra if at_release else extra+r["encodes"]*(n//16)
-            check(low<=r["exports"]<=extra+r["encodes"]*(n//16) and
+            check(n%chunks==0,"occupancy")
+            low=extra if at_release else extra+r["encodes"]*(n//chunks)
+            check(low<=r["exports"]<=extra+r["encodes"]*(n//chunks) and
                   0<=r["items"]<=stacks*r["exports"],"export volume")
             if not at_release:
                 before=max(0,(k-1)//8-1)
@@ -55,7 +56,7 @@ def tables(root,driver,borrow=False):
     result=prior.tables(root,driver,policy=lambda job:"C")
     outputs=[]
     for job,c,rows,clock,enc,gc,_ in history.read(root,prior.driver(driver)):
-        outputs.append(dict(job=job,**verify(rows,c,job.endswith("C"),borrow)))
+        outputs.append(dict(job=job,**verify(rows,c,job.endswith("C"),borrow,getattr(driver,"CHUNKS",16))))
     return dict(**result,sinks=outputs)
 
 

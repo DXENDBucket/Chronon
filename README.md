@@ -20,6 +20,8 @@
 
 **给模组作者**　[Chronon 0.1.0-alpha.5 库](dist/chronon-neoforge-1.21.1-0.1.0-alpha.5.jar) · [压机迁移与调度 API](docs/scheduler.md) · [批量查询接入](docs/library.md)
 
+[实验 147　155,648 条生产线，紧凑库存能否改变交付瓶颈](experiments/147/README.md)
+
 [实验 146　比较器能否在不改槽位时看到物品](experiments/146/README.md)
 
 [实验 145　24 栈深桶能否一直用同步前缀交付和保存](experiments/145/README.md)
