@@ -10,16 +10,18 @@ ROOT=Path(__file__).resolve().parents[1]
 REPORTS=("cuts123","palette124","interval125","clock126","vanilla127","joint128","planes129","restore130")
 
 
-def verify(folder):
+def verify(folder,reports=REPORTS,first=123,extra=None):
+    if extra is None:
+        extra={128:"latency.html"}
     total=0
-    for n,stem in enumerate(REPORTS,123):
+    for n,stem in enumerate(reports,first):
         exp=ROOT/"experiments"/str(n)
         dest=folder/str(n)
         subprocess.run([sys.executable,"-S","-X","utf8",ROOT/"tools"/(stem+"_report.py"),
                         exp,"--output",dest],check=True,cwd=ROOT)
         expected={p.name for p in exp.glob("*.csv")}
-        if n==128:
-            expected.add("latency.html")
+        if n in extra:
+            expected.add(extra[n])
         actual={p.name for p in dest.iterdir()}
         if not expected or actual!=expected:
             raise ValueError(f"round {n}, missing {expected-actual}, extra {actual-expected}")

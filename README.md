@@ -2,6 +2,8 @@
 
 在固定的世界、规则和输入下，研究 Minecraft 服务端模拟延迟和可持续规模。100 μs 是明确负载下完整服务端 Tick 的长期挑战目标。每轮看相同工作下的耗时分布、资源代价与持续容量。
 
+**[Beyond Callbacks · 第 131 至 138 轮](docs/stage-131-138.md)** · [回放双模组交互](experiments/136/replay.html) · [跨宿主冷启](experiments/138/README.md) · [24 栈逐槽核验](experiments/135/README.md) · [77,824 条线](experiments/137/README.md) · [整阶段复算](tools/beyond_callbacks.py)
+
 **[Beyond Objects · 第 123 至 130 轮](docs/stage-123-130.md)** · [在原版服加载外部模组](experiments/127/README.md) · [24 栈交互曲线](experiments/128/latency.html) · [哪些世界看起来相同](experiments/129/observations.html) · [整阶段复算](tools/beyond_objects.py)
 
 [第 92 至 122 轮阶段总结](docs/stage-92-122.md) · [单栈整服配对](experiments/121/README.md) · [前次长测曲线](experiments/122/latency.html) · [长期瓶颈与预算](experiments/122/README.md)
