@@ -26,6 +26,8 @@
 
 **给模组作者**　[Chronon 0.1.0-alpha.5 库](dist/chronon-neoforge-1.21.1-0.1.0-alpha.5.jar) · [压机迁移与调度 API](docs/scheduler.md) · [批量查询接入](docs/library.md)
 
+[实验 165　耗尽后，零也是一种库存状态](experiments/165/README.md)
+
 [实验 164　在同一进程交换编码器](experiments/164/README.md)
 
 [实验 163　两个同库存的成品桶可以有不同名字](experiments/163/README.md)
