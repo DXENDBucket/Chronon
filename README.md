@@ -22,6 +22,8 @@
 
 **给模组作者**　[Chronon 0.1.0-alpha.5 库](dist/chronon-neoforge-1.21.1-0.1.0-alpha.5.jar) · [压机迁移与调度 API](docs/scheduler.md) · [批量查询接入](docs/library.md)
 
+[实验 151　两个生产者之间的第三个模组](experiments/151/README.md)
+
 [实验 150　每台仍发两次真实事件，交付能快多少](experiments/150/README.md)
 
 [实验 149　漏斗中下一件相同的圆石，必须真的换进来吗](experiments/149/README.md)

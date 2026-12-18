@@ -1,0 +1,110 @@
+CHRONON module=alpha.First
+CHRONON module=bridge.Relay
+CHRONON module=beta.Second
+CHRONON modules=3
+CHRONON comparatorHook=1
+CHRONON tickHook=1
+CHRONON installed=3
+BARRIER_freeze
+SH arm=0 policy=C time=4
+BARRIER_arm
+SH tick=1 time=5 signal=0
+SH write=0/0/5
+SH notice=1 signal=0
+SH notice=1 signal=0
+SH overlay=0/0/1/4
+SH op=0/P0/5/6/1/0
+SH watch=0/1
+SH write=1/0/5
+SH overlay=1/0/1/0
+SH op=1/P0/5/6/1/0
+SH watch=1/1
+SH read=0/1
+SH gate=1
+SH notice=0 signal=0
+SH notice=0 signal=0
+SH overlay=0/0/0/6
+SH write=0/3/1
+SH op=0/D/5/6/0/1
+SH op=0/X1/5/6/0/1
+SH read=1/1
+SH gate=1
+SH overlay=1/0/0/0
+SH write=1/3/1
+SH op=1/D/5/6/0/1
+SH op=1/X1/5/6/0/1
+SH op=0/E0/5/6/0/1
+SH op=1/E0/5/6/0/1
+SH acquire=8/8/0/24
+SH done=1 signal=0
+SH tick=2 time=6 signal=0
+SH write=0/0/4
+SH notice=1 signal=0
+SH notice=1 signal=0
+SH overlay=0/0/1/4
+SH op=0/P0/4/6/1/1
+SH write=1/0/4
+SH overlay=1/0/1/0
+SH op=1/P0/4/6/1/1
+SH read=0/1
+SH write=0/1/5
+SH notice=2 signal=0
+SH notice=2 signal=0
+SH overlay=0/0/2/4
+SH op=0/P1/4/5/2/1
+SH read=1/1
+SH write=1/1/5
+SH overlay=1/0/2/0
+SH op=1/P1/4/5/2/1
+SH write=0/2/2
+SH op=0/E1/4/5/2/1
+SH write=1/2/2
+SH op=1/E1/4/5/2/1
+SH acquire=0/0/0/16
+SH done=2 signal=0
+SH tick=3 time=7 signal=1
+SH read=0/2
+SH read=1/2
+SH op=0/E0/4/5/2/1
+SH op=1/E0/4/5/2/1
+SH acquire=0/0/0/8
+SH done=3 signal=1
+SH tick=4 time=8 signal=1
+SH read=0/2
+SH read=1/2
+SH op=0/E0/4/5/2/1
+SH op=1/E0/4/5/2/1
+SH acquire=0/0/0/8
+SH done=4 signal=1
+SH tick=5 time=9 signal=1
+SH read=0/2
+SH notice=0 signal=1
+SH notice=0 signal=1
+SH overlay=0/2/0/4
+SH write=0/3/3
+SH op=0/D/4/5/0/3
+SH read=1/2
+SH overlay=1/2/0/0
+SH write=1/3/3
+SH op=1/D/4/5/0/3
+SH write=0/2/0
+SH op=0/E1/4/5/0/3
+SH write=1/2/0
+SH op=1/E1/4/5/0/3
+SH acquire=0/0/0/12
+SH done=5 signal=1
+SH tick=6 time=10 signal=1
+SH read=0/0
+SH read=1/0
+SH op=0/E0/4/5/0/3
+SH op=1/E0/4/5/0/3
+SH acquire=0/0/0/8
+SH done=6 signal=1
+SH tick=7 time=11 signal=0
+SH read=0/0
+SH read=1/0
+SH op=0/E0/4/5/0/3
+SH op=1/E0/4/5/0/3
+SH acquire=0/0/0/8
+SH done=7 signal=0
+BARRIER_saved
