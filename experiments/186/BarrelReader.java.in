@@ -1,0 +1,21 @@
+/** Generated from the same version-pinned mapping as Adapter. No retained world references. */
+public final class BarrelReader implements chronon.live.Reader {
+    @Override public int units(Object world, Object address, Object expected) {
+        var level=(@Level@)world;
+        var pos=(@BlockPos@)address;
+        var obj=level.@isLoaded@(pos) ? level.@getBlockEntity@(pos) : null;
+        if (!(obj instanceof @BarrelBlockEntity@ box) || box.@getLootTable@()!=null ||
+                obj.getClass()!=@BarrelBlockEntity@.class) throw new IllegalStateException("unsafe barrel");
+        int total=0;
+        for (int i=0;i<27;i++) {
+            var stack=box.@getItem@(i);
+            if (stack.@isEmpty@()) continue;
+            if (stack.@item@()!=expected || !stack.@getComponentsPatch@().@plain@())
+                throw new IllegalStateException("unexpected stack");
+            int n=stack.@getCount@();
+            if (n<0 || n>64) throw new IllegalStateException("invalid quantity");
+            total+=n;
+        }
+        return total;
+    }
+}
