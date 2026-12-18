@@ -1,6 +1,6 @@
 # Chronon Loader · 独立服务端 Demo 1
 
-用原版客户端领取产物和搭建物流，请看 [Demo 3 生存工坊](workshop/README.md)。保留 [Demo 2 创造工坊](live/README.md) 和下文首次原型的脚本化回滚实验。
+使用原版客户端投料、加工、连接四个进出端口，请看 [Demo 4 双向工坊](foundry/README.md)。保留 [Demo 3 生存工坊](workshop/README.md)、[Demo 2 创造工坊](live/README.md) 和下文首次原型的脚本化回滚实验。
 
 在原版 Minecraft Java 1.21.1 独立服里载入三个只依赖 Chronon 接口编译的 Java 模组。两套压机共用各自的收货桶，其中一套带原版比较器。每组有两个生产者、一个转运者和 12 件物品。按指定游戏刻停机，再从新 JVM 继续。适用于本仓库隔离实验，不能打开任意存档或运行任意第三方 JAR。
 

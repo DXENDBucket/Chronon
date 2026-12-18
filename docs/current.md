@@ -4,6 +4,8 @@
 
 ## 最新证据
 
+[Beyond Observation · 第 181 至 185 轮](stage-181-185.md) · [Demo 4](../chronon-loader/foundry/README.md) · [实服交互比较](observation.html) · [离线复算](../tools/beyond_observation.py)
+
 [实验 185 · 同刻共享木桶读数与持续容量](../experiments/185/README.md)　8,192 个出货桶，32 个只读观察者，三次完整刻均值的中位数 141.019 → 6.677 ms。反射路径上重复观察在 16 个时持续积压，单个没有稳定收益。
 
 [实验 184 · 连续账本与原版自动保存](../experiments/184/README.md)　固定路由的三对全刻均值降低 25%–34%。自动保存账本 36 KB 缩至 142–146 B，整次保存没有同等收益，超预算次数反增。
@@ -14,23 +16,11 @@
 
 [实验 181 · 双向工坊、跨端口领取与整代恢复](../experiments/181/README.md)　玩家实际投圆石并从另一端取石头放置。生产端不再赠送原料。冷启动保持未领余额，整代校验拒绝混搭，只回到上次干净停服。
 
-[Beyond Representation · 第 176 至 180 轮](stage-176-180.md) · [Demo 3 生存工坊](../chronon-loader/workshop/README.md) · [百万线逐刻图](representation.html) · [离线复算](../tools/beyond_representation.py)
-
-[实验 180 · 满桶、撤桶与跨实现重启](../experiments/180/README.md)　三个 JVM 交替使用共享时钟和扫描，真实库存 189 件外部预填加 3 件成功交付，66 次拒绝零扣账，旧批次余量 125 件显式放弃。
-
-[实验 179 · 区域记录的有界并行准备](../experiments/179/README.md)　同一有序退出，三对受控十刻总耗时降约 40%–53%，末刻等待几乎消除。每次额外 37.875 MiB 缓冲，全程 P99 有一对变差。
-
-[实验 178 · 十万条同相位例外需要遍历吗](../experiments/178/README.md)　百万双栈线，连续与间隔两种十万条延迟八刻的集合，六对稳定期各省 345–393 μs/刻。合并旧记录的读写改善只在独立实验内验证。
-
-[实验 177 · 百万线生存工坊与冷启动](../experiments/177/README.md)　独立 Loader Demo 3 允许生存玩家经原版容器领取原生生产线的石头。两次停服累计发出 8、9 块，逐项核实去向。
-
-[实验 176 · 压缩字节差异来自哪里](../experiments/176/README.md)　240 对存档帧，按坐标比对标签完全相同，排列不同。准备时间主要落在 DEFLATE 输出流内。
-
-[上阶段](stage-172-175.md)保留 [61,440 条 24 栈长测](../experiments/175/README.md)和 [Demo 2 对照](../experiments/173/README.md)。
+[上一阶段](stage-176-180.md)保留[百万线同相位例外](../experiments/178/README.md)、[并行压缩](../experiments/179/README.md)和 [Demo 3](../chronon-loader/workshop/README.md)。[独立服与 NeoForge](stage-172-175.md)保留两档双栈和 [61,440 条 24 栈长测](../experiments/175/README.md)。
 
 ## 当前决定
 
-[Demo 3 的封闭配方](../chronon-loader/workshop/src/Batch.java)采用时钟偏移、归属表和交付计数，逐例扫描作对照。四个独立原生模组共享一个可选线的真实出口，生产与发货分账。原生输入仍是模拟配额，禁止把百万逻辑线等同于百万个原版容器、逐台回调或整合包。独立启动器要求正常关服，未实现跨文件崩溃回滚。NeoForge 受控并行压缩保留在实验内。保留实际文件中方块实体次序，未证明重排后重载等价。
+[Demo 4](../chronon-loader/foundry/README.md) 在原版独立服接受真实圆石，四组可改接的木桶和四个原生模组。以[原生账本](../chronon-loader/foundry/src/Ledger.java)保存进出、余额和在制品。异常时只能整代回滚到上次可用的完整备份。通用布局仍用稀疏表，默认先判空，可用 --scan 回退。固定路由的连续库存和无写入区间的共享观察仅在实验启用。遇到未声明操作、重入和可变引用先回到直接读取。区分一亿地址、测试服的一亿预付线和实际木桶。NeoForge 并行压缩保留在受控实验内，未证明重排后重载等价。
 
 优先降低完整服务端 Tick 延迟、提高持续容量。兼容现有模组生态排在其后。独立宿主和 NeoForge 适配层已用同一对原生模组交换过世界。保留标准 SPI，区分批处理内核、受控端口和真实宿主。只有读取与副作用都已知时才省掉逐项派发。直接交付和循环移交仅作实验对照。未实现旧模组适配层。AI 直接优化与迁移的实测对照仍待开展。见[迁移评估](research.md#模组迁移)。
 

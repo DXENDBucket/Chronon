@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chronon · 观察的代价</title>
+<style>
+:root{color-scheme:dark;background:#10161b;color:#eef5f8;font:16px/1.6 system-ui,"Microsoft YaHei",sans-serif}
+*{box-sizing:border-box}body{max-width:1140px;padding:32px 5vw;margin:auto}header,section{border-bottom:1px solid #34434b;padding:18px 0 25px}header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}a,header{color:#8af4d0}h1{font-size:clamp(30px,4vw,48px);letter-spacing:-.02em;line-height:1.2}h2{font-weight:600;font-size:19px}p,small{color:#b3c2cd}select{font:inherit;background:#1f2a34;border:1px solid #52626f;border-radius:6px;padding:7px}
+label{display:flex;flex-direction:column;gap:5px;font-size:15px;flex:1}nav{align-items:flex-end}#plot{display:grid;grid-template-columns:100px 1fr 112px;align-items:center;gap:16px 8px}#plot span.track{height:30px;display:flex;align-items:center;background:#202d36;position:relative}
+.track b{height:100%}.mark{position:absolute;top:-6px;bottom:-6px;border-right:2px dashed #ffa66b}#plot strong{text-align:right}
+.scroll{overflow:auto}table{border-collapse:collapse;width:100%;white-space:nowrap}th,td{padding:10px;border-bottom:1px solid #303c48;text-align:right;font-variant-numeric:tabular-nums}th{font-size:14px;color:#a9b7c2}th:first-child,td:first-child{text-align:left;padding-left:0}.key{display:flex;flex-wrap:wrap;gap:15px;font-size:14px;margin-top:18px}.key span:before{content:"";display:inline-block;width:12px;height:12px;margin-right:6px;background:var(--c)}footer{padding:20px 0}
+@media(max-width:660px){body{padding:12px;font-size:14px}#plot{grid-template-columns:78px 1fr 84px}label{min-width:41%}th,td{padding:7px}}
+</style>
+<header><b>CHRONON　/　181 – 185</b><span>Beyond Observation</span></header>
+<h1>观察世界，要付出多少时间？</h1>
+<nav><label>实服对照<select id="round"></select></label><label>负载<select id="scene"></select></label>
+<label>配对号<select id="pair"></select></label>
+<label>窗口<select id="part"><option value="all">全部刻</option><option value="due">每八刻的到期刻</option><option value="quiet">其余七刻</option></select></label></nav>
+<p id="explain"></p>
+<section><h2>每刻平均耗时</h2>
+<div id="plot"></div><div class="key" id="legend"></div>
+<p id="budget"></p></section>
+<section><h2>同一输入下的完整 Tick</h2>
+<div class="scroll"><table><thead><tr><th>方案</th><th>样本</th><th>P50</th><th>P95</th><th>P99</th><th>最慢</th><th>超 50 ms</th><th>分配 MB/刻</th></tr></thead><tbody id="stats"></tbody></table></div>
+<small>时间单位为 ms。展示独立进程实测值。每个窗口单独统计分位数，不把各阶段的分位数相加。</small></section>
+<section><h2>平均时间分解 · ms</h2><div class="scroll"><table><thead id="columns"></thead><tbody id="details"></tbody></table></div>
+<p>计时包含宿主、输入驱动、物品交互、账本发布和观察，扣除主动限速。发布指更新内存中的存档数据。其他列含时钟、调度和未进一步拆分的间隙。连续容量判定见第 185 轮报告。</p></section>
+<footer><a id="source">查看本轮方法与局限</a>　<a href="stage-181-185.md">阶段总结</a>　<a href="../chronon-loader/foundry/README.md">进入工坊</a></footer>
+<script>
+const D=@@DATA@@,el=id=>document.getElementById(id);
+const keys=['host_us','driver_us','world_us','publish_us','view_us','rest'],colors=['#829bc8','#ffbc80','#74ebc5','#dd99df','#f2e594','#62737f'];
+const labels=['宿主','外部投料','端口交互','账本发布','只读观察','其他'];
+function options(id,opts){el(id).innerHTML=Object.entries(opts).map(([key,v])=>'<option value="'+key+'">'+v+'</option>').join('')}
+function cells(arr,tag='td'){return '<tr>'+arr.map(x=>'<'+tag+'>'+x+'</'+tag+'>').join('')+'</tr>'}
+function ms(us){return (us/1000).toFixed(3)}
+function draw(){
+ const d=D[el('round').value],s=el('scene').value,g=el('pair').value,w=el('part').value;
+ const rows=Object.entries(d.arms).map(([k,title])=>[title,d.entries[[g+k,s,w].join('/')]]);
+ let max=1.08*Math.max(...rows.map(([k,v])=>v.mean_us)),bars='',table='',details='';
+ for(let [title,v] of rows){
+  let parts=keys.slice(0,-1).map(key=>v[key]);parts.push(Math.max(0,v.mean_us-parts.reduce((x,y)=>x+y,0)));
+  const stripe=parts.map((x,i)=>'<b title="'+labels[i]+' '+ms(x)+' ms" style="width:'+100*x/max+'%;background:'+colors[i]+'"></b>').join('');
+  bars+='<div>'+title+'</div><span class="track">'+stripe+(max>=50000?'<i class="mark" style="left:'+5000000/max+'%"></i>':'')+'</span><strong>'+ms(v.mean_us)+' ms</strong>';
+  table+=cells([title,v.n,...[v.p50_us,v.p95_us,v.p99_us,v.max_us].map(ms),v.over50,(v.alloc_B/1e6).toFixed(2)]);
+  details+=cells([title,...parts.map(ms)]);
+ }
+ el('plot').innerHTML=bars;el('stats').innerHTML=table;el('details').innerHTML=details;
+ el('budget').textContent=max>=50000?'橙色虚线标出 50 ms。持续积压仍需逐刻检查。':'横轴按本组选项自动缩放。平均耗时低于 50 ms，仍可能出现慢刻。';
+}
+function load(){
+ const id=el('round').value,d=D[id];options('scene',d.scenes);
+ options('pair',Object.fromEntries(d.groups.map(x=>[x,x])));el('explain').textContent=d.description;
+ el('source').href='../experiments/'+id+'/README.md';
+ if(id==='185')el('scene').value='16'; draw();
+}
+options('round',Object.fromEntries(Object.entries(D).map(([k,v])=>[k,k+' · '+v.title])));
+el('legend').innerHTML=labels.map((l,i)=>'<span style="--c:'+colors[i]+'">'+l+'</span>').join('');
+el('columns').innerHTML=cells(['方案',...labels],'th');
+el('round').value='185';el('round').onchange=load;
+for(let id of ['pair','scene','part'])el(id).onchange=draw;load();
+</script></html>
