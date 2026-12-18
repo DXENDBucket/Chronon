@@ -24,6 +24,8 @@
 
 **给模组作者**　[Chronon 0.1.0-alpha.5 库](dist/chronon-neoforge-1.21.1-0.1.0-alpha.5.jar) · [压机迁移与调度 API](docs/scheduler.md) · [批量查询接入](docs/library.md)
 
+[实验 157　每类方块实体只问一次，能否写出同一份 NBT](experiments/157/README.md)
+
 [实验 156　48 个区块，233,472 条同步线能否追回欠时](experiments/156/README.md)
 
 [实验 155　两次自然保存，24 栈能否按交付位置运行到底](experiments/155/README.md)
