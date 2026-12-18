@@ -34,6 +34,8 @@
 
 **给模组作者**　[Chronon 0.1.0-alpha.5 库](dist/chronon-neoforge-1.21.1-0.1.0-alpha.5.jar) · [压机迁移与调度 API](docs/scheduler.md) · [批量查询接入](docs/library.md)
 
+[实验 190　停服副本的分块去重与恢复](experiments/190/README.md)
+
 [实验 189　局部失效、同步增量与同刻改回](experiments/189/README.md)
 
 [实验 188　双料制砖工坊与跨口冷启动](experiments/188/README.md)

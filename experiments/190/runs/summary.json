@@ -1,0 +1,23 @@
+{
+  "sources": [
+    "c0df1cc8d65e57c82a5d994e33ab549fedba65ef21391198d98a3ea5228fe138",
+    "b42bbdc69be1c78b3db09f22241d77f8dd243bcd04b7edc5e7aad62502356119",
+    "333fe2fcd8bd1c7c42274dcb57db3806ba2fe4cd85f2bdd814b87e7b7e5782b2",
+    "0c4658a8c62ad86178510f59128121c844314d56bf67101bf451c43c77c00299",
+    "80814a583aa6544a346122b2eeb2e715c0856ff1ad4d067bcb44a0bf9ca52162",
+    "8f805fa9d6c7f7e54c6c999e35eeedcf945659dec91ac7ed11b3af39a033d923",
+    "3c357b9a4336e19bc5aa8de2c407f111336a0cf527adfa6de48436bc45ed869e",
+    "21deec6caba0eec86c7474dd82231fe2f4e5784c3c370a042bbcdcf016b6de4e"
+  ],
+  "python": "3.13.7",
+  "os": "Windows",
+  "release": "11",
+  "cases": [
+    "fixture",
+    "sealed"
+  ],
+  "files": [
+    "fca66e7d3a366396e62e279c1e5aaf30a9359052c8263e97a8d0cf1753d7ee20",
+    "6841922429f4ac0b30ae59f5168ddb7e76c08ce477685f9f66ec26668f82eaf4"
+  ]
+}

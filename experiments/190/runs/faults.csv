@@ -1,0 +1,11 @@
+fault,prior,rejected,exact
+payload,1,0,1
+manifest,1,0,1
+publish,1,0,1
+retry,0,0,1
+missing_base,0,1,0
+missing_current,0,1,0
+mixed_player,0,1,0
+mixed_region,0,1,0
+mixed_ledger,0,1,0
+mixed_manifest,0,1,0
