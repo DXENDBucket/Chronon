@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>24 栈深度实验 · Chronon</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#142c34;background:#eef2ee;font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:980px;margin:auto;padding:36px 22px}header,section{margin-bottom:20px}
+header{border-top:5px solid #163b41;padding-top:14px}.caps{font:650 13px monospace;letter-spacing:.15em}
+.row{display:flex;gap:12px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+h1{font-size:clamp(25px,4vw,38px);margin:12px 0 2px;line-height:1.35}p{margin:4px 0}
+.box{padding:18px;background:white;border:1px solid #c7d3d2;border-radius:8px}
+button,select{padding:7px 10px;font:inherit;cursor:pointer;background:#fff;color:inherit;border:1px solid #bac8c7;border-radius:5px}
+button:hover,select:hover{border-color:#126759}button:disabled{opacity:.45}.legend{display:flex;gap:16px;flex-wrap:wrap}.side{font-size:13px;color:#49606a}
+.P{color:#455699}.C{color:#087664}strong{font-weight:650}
+#plot{height:265px;display:flex;gap:3px;align-items:stretch;background:linear-gradient(0deg,transparent calc(100% - 1px),#e5ebee 0) 0 0/100% 25%;margin-top:5px}
+#plot button{flex:1;min-width:0;position:relative;display:flex;gap:1px;align-items:end;padding:0 2px;background:transparent;border:none;border-radius:0}
+#plot button[aria-pressed=true]{background:#faebc6;box-shadow:inset 0 3px #daa33b}
+#plot button:hover{background:#e3ecea}
+#plot i{display:block;width:50%;pointer-events:none;background:#5467b0;min-height:1px}
+#plot i+i{background:#13997e}#axis{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));text-align:center;font:12px/1.8 system-ui}
+input{accent-color:#176558;width:100%;margin:10px 0 0}.controls{display:flex;align-items:center;gap:12px}
+#depth{font-size:22px;font-weight:680}table{width:100%;border-collapse:collapse;text-align:right;margin:8px 0 12px}
+td,th{padding:6px 7px;border-bottom:1px solid #d8e1e2}td:first-child,th:first-child{text-align:left}tr.hot{background:#fff6e0;font-weight:bold}
+a{color:#155574}footer{border-top:1px solid #afc1c4;padding-top:12px}
+@media(max-width:560px){body{font-size:13px}main{padding:15px 9px}.box{padding:11px 8px}#plot{gap:1px;height:185px}#plot button{padding:0 1px}#axis{font-size:10px}.side{font-size:12px}td,th{padding:6px 2px;font-size:12px}#depth{font-size:18px}.controls{gap:6px}.row{gap:6px}}
+</style>
+<main>
+<header>
+<div class="row caps"><span>CHRONON　/　159</span><span>BEYOND SERIALIZATION</span></div>
+<h1>桶越深，存一次区块要付出多少？</h1>
+<p>61,440 条生产线同步交付，连续装满 24 栈。每区块包含 3,840 条线，共 15,360 个方块实体。</p>
+</header>
+<section class="box">
+<div class="row"><div class="legend"><strong class="P">■ P　原生标签树</strong><strong class="C">■ C　四个样本</strong></div>
+<select id="metric" aria-label="对比指标"><option value="0">主线程分配 / 区块</option><option value="1">构造耗时 / 区块</option><option value="2">实际导出的成品槽 / 区块</option><option value="3">写入列表的成品槽 / 区块</option><option value="4">本段慢刻</option></select></div>
+<div class="row side" style="margin-top:12px"><span id="top"></span><span>从零起算 · 选择任一列查看这一栈</span></div>
+<div id="plot" role="group" aria-label="24 组交付过程"></div>
+<div id="axis"></div>
+<input type="range" min="1" max="24" value="24" id="range" aria-label="正在填充的栈">
+</section>
+<section class="box">
+<div class="row"><div class="controls"><button id="prev" aria-label="上一栈">←</button><span id="depth"></span><button id="next" aria-label="下一栈">→</button></div><span id="step" class="side"></span></div>
+<table><thead><tr><th>本段实测</th><th class="P">原生标签树</th><th class="C">四个样本</th></tr></thead><tbody id="cells"></tbody></table>
+<p id="reading" aria-live="polite"></p>
+<p class="side">每个保存时点按位置保留完整标签。C 只向四类方块实体各取一个原生样本，在同次调用中按原顺序填入坐标并生成列表字节。若内容不同，这个前提会失效。</p>
+</section>
+<footer class="side">
+<p>横轴按产物深度分组，每段含 64 次交付。从第 16 刻起每 512 刻一组，末组至第 12,296 刻排空。这里包含部分预热及收尾，正式延迟统计另见报告。每段全部目标区块编码均计入，区块编码次数与时点允许随调度变化。主线程分配覆盖构造整个区块标签期间，墙钟包含暂停和同步。</p>
+<p>仅一对独立 JVM。<a href="../experiments/159/README.md">实服结果与关服读盘</a> · <a href="../experiments/159/layers.csv">逐段数据</a> · <a href="../tools/serialization_view.py">重建图表</a></p>
+</footer>
+</main>
+<script>
+const series={"C":[{"allocated":175912896.0,"encode_ms":296.288002,"encodes":48.0,"full":0.0,"list_B":96583920.0,"physical_slots":48.0,"published_slots":184320.0,"slow":2.0},{"allocated":122062488.0,"encode_ms":193.243201,"encodes":32.0,"full":1.0,"list_B":69673120.0,"physical_slots":64.0,"published_slots":245760.0,"slow":1.0},{"allocated":191034024.0,"encode_ms":278.818707,"encodes":48.0,"full":2.0,"list_B":112435440.0,"physical_slots":144.0,"published_slots":552960.0,"slow":1.0},{"allocated":132649304.0,"encode_ms":269.963409,"encodes":32.0,"full":3.0,"list_B":80240800.0,"physical_slots":128.0,"published_slots":491520.0,"slow":3.0},{"allocated":206939656.0,"encode_ms":467.832403,"encodes":48.0,"full":4.0,"list_B":128286960.0,"physical_slots":240.0,"published_slots":921600.0,"slow":5.0},{"allocated":143253080.0,"encode_ms":370.107598,"encodes":32.0,"full":5.0,"list_B":90808480.0,"physical_slots":192.0,"published_slots":737280.0,"slow":2.0},{"allocated":222820160.0,"encode_ms":504.948398,"encodes":48.0,"full":6.0,"list_B":144138480.0,"physical_slots":336.0,"published_slots":1290240.0,"slow":3.0},{"allocated":230752424.0,"encode_ms":328.786307,"encodes":48.0,"full":7.0,"list_B":152064240.0,"physical_slots":384.0,"published_slots":1474560.0,"slow":1.0},{"allocated":159133288.0,"encode_ms":318.597203,"encodes":32.0,"full":8.0,"list_B":106660000.0,"physical_slots":288.0,"published_slots":1105920.0,"slow":1.0},{"allocated":246622152.0,"encode_ms":417.216703,"encodes":48.0,"full":9.0,"list_B":167915760.0,"physical_slots":480.0,"published_slots":1843200.0,"slow":1.0},{"allocated":169755992.0,"encode_ms":351.310305,"encodes":32.0,"full":10.0,"list_B":117227680.0,"physical_slots":352.0,"published_slots":1351680.0,"slow":2.0},{"allocated":262619016.0,"encode_ms":480.995997,"encodes":48.0,"full":11.0,"list_B":183767280.0,"physical_slots":576.0,"published_slots":2211840.0,"slow":2.0},{"allocated":180367432.0,"encode_ms":193.678298,"encodes":32.0,"full":12.0,"list_B":127795360.0,"physical_slots":416.0,"published_slots":1597440.0,"slow":0.0},{"allocated":278492280.0,"encode_ms":429.643995,"encodes":48.0,"full":13.0,"list_B":199618800.0,"physical_slots":672.0,"published_slots":2580480.0,"slow":1.0},{"allocated":190954072.0,"encode_ms":484.641205,"encodes":32.0,"full":14.0,"list_B":138363040.0,"physical_slots":480.0,"published_slots":1843200.0,"slow":3.0},{"allocated":294376416.0,"encode_ms":567.545497,"encodes":48.0,"full":15.0,"list_B":215470320.0,"physical_slots":768.0,"published_slots":2949120.0,"slow":3.0},{"allocated":251899912.0,"encode_ms":333.6635,"encodes":40.0,"full":16.0,"list_B":186163400.0,"physical_slots":680.0,"published_slots":2611200.0,"slow":1.0},{"allocated":258065448.0,"encode_ms":446.401706,"encodes":40.0,"full":17.0,"list_B":192272840.0,"physical_slots":717.0,"published_slots":2753280.0,"slow":1.0},{"allocated":316098120.0,"encode_ms":398.531098,"encodes":48.0,"full":18.0,"list_B":237177840.0,"physical_slots":912.0,"published_slots":3502080.0,"slow":2.0},{"allocated":217424496.0,"encode_ms":159.996404,"encodes":32.0,"full":19.0,"list_B":164782240.0,"physical_slots":640.0,"published_slots":2457600.0,"slow":0.0},{"allocated":334044760.0,"encode_ms":324.896099,"encodes":48.0,"full":20.0,"list_B":255099120.0,"physical_slots":1008.0,"published_slots":3870720.0,"slow":0.0},{"allocated":227989848.0,"encode_ms":193.870601,"encodes":32.0,"full":21.0,"list_B":175349920.0,"physical_slots":704.0,"published_slots":2703360.0,"slow":1.0},{"allocated":350031144.0,"encode_ms":241.658408,"encodes":48.0,"full":22.0,"list_B":270950640.0,"physical_slots":1104.0,"published_slots":4239360.0,"slow":0.0},{"allocated":238647640.0,"encode_ms":150.120203,"encodes":32.0,"full":23.0,"list_B":185917600.0,"physical_slots":768.0,"published_slots":2949120.0,"slow":1.0}],"P":[{"allocated":957075024.0,"encode_ms":516.256501,"encodes":48.0,"full":0.0,"list_B":0.0,"physical_slots":184320.0,"published_slots":184320.0,"slow":6.0},{"allocated":671459352.0,"encode_ms":257.32041,"encodes":32.0,"full":1.0,"list_B":0.0,"physical_slots":245760.0,"published_slots":245760.0,"slow":0.0},{"allocated":1051424992.0,"encode_ms":365.676901,"encodes":48.0,"full":2.0,"list_B":0.0,"physical_slots":552960.0,"published_slots":552960.0,"slow":3.0},{"allocated":730441176.0,"encode_ms":241.983597,"encodes":32.0,"full":3.0,"list_B":0.0,"physical_slots":491520.0,"published_slots":491520.0,"slow":0.0},{"allocated":1139898568.0,"encode_ms":377.634602,"encodes":48.0,"full":4.0,"list_B":0.0,"physical_slots":921600.0,"published_slots":921600.0,"slow":3.0},{"allocated":789423592.0,"encode_ms":266.727597,"encodes":32.0,"full":5.0,"list_B":0.0,"physical_slots":737280.0,"published_slots":737280.0,"slow":3.0},{"allocated":1228372784.0,"encode_ms":454.874602,"encodes":48.0,"full":6.0,"list_B":0.0,"physical_slots":1290240.0,"published_slots":1290240.0,"slow":4.0},{"allocated":927936008.0,"encode_ms":308.224606,"encodes":35.0,"full":7.0,"list_B":0.0,"physical_slots":1075200.0,"published_slots":1075200.0,"slow":2.0},{"allocated":1234548000.0,"encode_ms":374.283392,"encodes":45.0,"full":8.0,"list_B":0.0,"physical_slots":1555200.0,"published_slots":1555200.0,"slow":2.0},{"allocated":1349698288.0,"encode_ms":393.307501,"encodes":48.0,"full":9.0,"list_B":0.0,"physical_slots":1843200.0,"published_slots":1843200.0,"slow":0.0},{"allocated":946709992.0,"encode_ms":279.789401,"encodes":32.0,"full":10.0,"list_B":0.0,"physical_slots":1351680.0,"published_slots":1351680.0,"slow":0.0},{"allocated":1464454360.0,"encode_ms":583.398695,"encodes":48.0,"full":11.0,"list_B":0.0,"physical_slots":2211840.0,"published_slots":2211840.0,"slow":3.0},{"allocated":1005716888.0,"encode_ms":266.062301,"encodes":32.0,"full":12.0,"list_B":0.0,"physical_slots":1597440.0,"published_slots":1597440.0,"slow":0.0},{"allocated":1552812216.0,"encode_ms":454.2402,"encodes":48.0,"full":13.0,"list_B":0.0,"physical_slots":2580480.0,"published_slots":2580480.0,"slow":1.0},{"allocated":1064699320.0,"encode_ms":646.343105,"encodes":32.0,"full":14.0,"list_B":0.0,"physical_slots":1843200.0,"published_slots":1843200.0,"slow":3.0},{"allocated":1660455096.0,"encode_ms":467.482912,"encodes":48.0,"full":15.0,"list_B":0.0,"physical_slots":2949120.0,"published_slots":2949120.0,"slow":0.0},{"allocated":1242996472.0,"encode_ms":441.133004,"encodes":35.0,"full":16.0,"list_B":0.0,"physical_slots":2284800.0,"published_slots":2284800.0,"slow":2.0},{"allocated":1638702656.0,"encode_ms":550.808199,"encodes":45.0,"full":17.0,"list_B":0.0,"physical_slots":3106560.0,"published_slots":3106560.0,"slow":1.0},{"allocated":1786335272.0,"encode_ms":611.741403,"encodes":48.0,"full":18.0,"list_B":0.0,"physical_slots":3502080.0,"published_slots":3502080.0,"slow":1.0},{"allocated":1224934896.0,"encode_ms":490.723398,"encodes":32.0,"full":19.0,"list_B":0.0,"physical_slots":2457600.0,"published_slots":2457600.0,"slow":2.0},{"allocated":1881639104.0,"encode_ms":543.921908,"encodes":48.0,"full":20.0,"list_B":0.0,"physical_slots":3870720.0,"published_slots":3870720.0,"slow":4.0},{"allocated":1283917280.0,"encode_ms":345.999802,"encodes":32.0,"full":21.0,"list_B":0.0,"physical_slots":2703360.0,"published_slots":2703360.0,"slow":0.0},{"allocated":1998129344.0,"encode_ms":567.476599,"encodes":48.0,"full":22.0,"list_B":0.0,"physical_slots":4239360.0,"published_slots":4239360.0,"slow":1.0},{"allocated":1361577456.0,"encode_ms":375.644793,"encodes":32.0,"full":23.0,"list_B":0.0,"physical_slots":2949120.0,"published_slots":2949120.0,"slow":3.0}]}
+const at=id=>document.getElementById(id),slider=at('range'),metric=at('metric')
+const names=['主线程分配 / 区块','构造耗时 / 区块','导出成品槽 / 区块','写入成品槽 / 区块','超过 50 ms 的刻','实际编码区块数']
+const units=[' MB',' ms','','','','']
+const rate=(s,m)=>m>=4?[s.slow,s.encodes][m-4]:s.encodes?[s.allocated/1e6,s.encode_ms,s.physical_slots,s.published_slots][m]/s.encodes:null
+const fmt=(s,m)=>{const v=rate(s,m);return v===null?'—':v.toLocaleString('zh-CN',{maximumFractionDigits:2})+units[m]}
+function graph(){
+ const m=Number(metric.value),p=at('plot'),axis=at('axis')
+ const bound=Math.max(1,Math.ceil(Math.max(...Object.values(series).flatMap(a=>a.map(s=>rate(s,m)||0)))))
+ at('top').textContent='上限 '+bound.toLocaleString('zh-CN')+units[m]
+ p.replaceChildren();axis.replaceChildren()
+ for(let i=0;i<24;i++){
+  const btn=document.createElement('button'),tick=document.createElement('span')
+  btn.title='第 '+(i+1)+' 栈　P '+fmt(series.P[i],m)+'　C '+fmt(series.C[i],m)
+  btn.setAttribute('aria-label',btn.title);btn.onclick=()=>seek(i+1)
+  for(const s of [series.P[i],series.C[i]]){
+   const bar=document.createElement('i'),val=rate(s,m)
+   if(!val)bar.style.visibility='hidden'
+   bar.style.height=100*(val||0)/bound+'%';btn.append(bar)
+  }
+  tick.textContent=i===0||(i+1)%4===0?i+1:''
+  p.append(btn);axis.append(tick)
+ }
+ draw()
+}
+function seek(t){slider.value=t;draw()}
+function draw(){
+ const i=Number(slider.value)-1,m=Number(metric.value),k=i*512+16
+ const pair=[series.P[i],series.C[i]]
+ Array.from(at('plot').children).forEach((b,n)=>b.setAttribute('aria-pressed',n===i))
+ at('depth').textContent='第 '+(i+1)+' 栈'
+ at('step').textContent='第 '+k+' – '+Math.min(k+511,12296)+' 刻'
+ at('prev').disabled=!i;at('next').disabled=i===23
+ at('cells').innerHTML=names.map((name,j)=>'<tr class="'+(j===m?'hot':'')+'"><td>'+name+'</td>'+pair.map(s=>'<td>'+fmt(s,j)+'</td>').join('')+'</tr>').join('')
+ const [a,b]=pair.map(s=>rate(s,0))
+ at('reading').textContent=a&&b?'本段每次区块编码的主线程分配'+(a>=b?'减少 ':'增加 ')+Math.abs(a-b).toFixed(2)+' MB。候选实际生成的方块实体列表正文平均 '+(pair[1].list_B/1e6/pair[1].encodes).toFixed(2)+' MB。':'这一段缺少可配对的编码。'
+}
+metric.onchange=graph;slider.oninput=draw;at('prev').onclick=()=>seek(+slider.value-1);at('next').onclick=()=>seek(+slider.value+1)
+graph()
+</script>
+</html>

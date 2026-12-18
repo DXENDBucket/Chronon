@@ -1,0 +1,3 @@
+job,encodes,encode_ms,per_cut_us,section_ms,encode_cpu_ms,allocated_B,encoded_list_B,per_cut_B,gc_min_ms,gc_max_ms,slow_with_encode,slow_without_pause,slow_outside_interval
+0A159C,960,8052.955645,8388.495463541667,6867.40428,6921.875,5342994448,3766568640,5565619.22,186.153,197.195,32,31,2
+0A159P,960,9900.110026,10312.614610416667,9292.886606,8562.5,29867024248,0,31111483.59,928.284,1035.104,39,21,0
