@@ -1,0 +1,3 @@
+unclean shutdown
+mixed or changed generation
+all files matched including playerdata

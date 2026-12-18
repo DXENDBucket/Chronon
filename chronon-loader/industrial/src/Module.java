@@ -1,0 +1,15 @@
+package chronon.live;
+
+/** API 5. Deterministic, trusted declarations. Only the adapter can touch world objects. */
+public interface Module {
+    void install(Plan plan);
+    interface Gate { boolean veto(int port,boolean powered); }
+    interface Observer { void after(int port,long tick,int line,int before,int sent,int taken,int after); }
+    interface Plan {
+        void kiln(String raw,String fuel,String fired);
+        void mill(String fired,String product);
+        void interlock(Gate callback);
+        void observe(Observer callback);
+        void port(int x,int y,int z);
+    }
+}
