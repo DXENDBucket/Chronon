@@ -20,6 +20,8 @@
 
 **给模组作者**　[Chronon 0.1.0-alpha.5 库](dist/chronon-neoforge-1.21.1-0.1.0-alpha.5.jar) · [压机迁移与调度 API](docs/scheduler.md) · [批量查询接入](docs/library.md)
 
+[实验 140　模拟、保存和增量同步能否共用一份槽数据](experiments/140/README.md)
+
 [实验 139　两个模组同刻写同一槽，比较器会发现少写了哪一步](experiments/139/README.md)
 
 [实验 138　两个独立模组能否跨宿主交换执行到一半的世界](experiments/138/README.md)

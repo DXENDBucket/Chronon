@@ -1,0 +1,76 @@
+{
+  "python": "3.13.7",
+  "sources": {
+    "tools/projection140.py": "076097b80b14004a101705fa81034ca3d86faf16f45cab84b53dd634fbfe41ea",
+    "tools/projection140_runs.py": "1521bb63077fe29aca61634c9ba3ca3309cda3e0b268e0a9d9e88311e157f9ad",
+    "experiments/136/runs/Cwhole.txt": "631a49111f4efb2977ad82ae4c876df9d44e4f6cfc33fb2a6fa6bd6f75374bb5"
+  },
+  "frames": "2b41020d77038539af17e8ad4d9c93d0813ecac3b5b55e4a02b0cf3858ee2edb",
+  "probes": [
+    {
+      "probe": "out_of_order",
+      "expected": "gap",
+      "observed": "gap"
+    },
+    {
+      "probe": "damaged_body",
+      "expected": "crc",
+      "observed": "crc"
+    },
+    {
+      "probe": "duplicate",
+      "expected": "stale",
+      "observed": "stale"
+    },
+    {
+      "probe": "delayed_save",
+      "expected": "stale",
+      "observed": "stale"
+    },
+    {
+      "probe": "snapshot_after_live_reversal",
+      "expected": 0,
+      "observed": 0
+    },
+    {
+      "probe": "rollback_old_branch",
+      "expected": "stale",
+      "observed": "stale"
+    },
+    {
+      "probe": "unsafe_epoch_reuse_old_kind",
+      "expected": 1,
+      "observed": 1
+    },
+    {
+      "probe": "fresh_epoch_new_kind",
+      "expected": 2,
+      "observed": 2
+    },
+    {
+      "probe": "reconnect_without_base",
+      "expected": "gap",
+      "observed": "gap"
+    },
+    {
+      "probe": "stale_reconnect",
+      "expected": "stale",
+      "observed": "stale"
+    },
+    {
+      "probe": "detached_copy",
+      "expected": 1,
+      "observed": 1
+    },
+    {
+      "probe": "aba_prefix",
+      "expected": 0,
+      "observed": 0
+    },
+    {
+      "probe": "aba_final",
+      "expected": 1,
+      "observed": 1
+    }
+  ]
+}

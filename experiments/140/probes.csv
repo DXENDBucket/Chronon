@@ -1,0 +1,14 @@
+probe,expected,observed
+out_of_order,gap,gap
+damaged_body,crc,crc
+duplicate,stale,stale
+delayed_save,stale,stale
+snapshot_after_live_reversal,0,0
+rollback_old_branch,stale,stale
+unsafe_epoch_reuse_old_kind,1,1
+fresh_epoch_new_kind,2,2
+reconnect_without_base,gap,gap
+stale_reconnect,stale,stale
+detached_copy,1,1
+aba_prefix,0,0
+aba_final,1,1
