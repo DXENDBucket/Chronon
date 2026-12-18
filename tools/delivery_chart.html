@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>155,648 条线的同一刻 · Chronon</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#183442;background:#f6f5f0;font:15px/1.5 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{margin:auto;max-width:1060px;padding:26px 24px}header,.row,.controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap}header,.row{justify-content:space-between}header{border-bottom:2px solid;padding-bottom:16px}
+h1{font-size:clamp(23px,3vw,34px);letter-spacing:-.04em;margin:4px 0}h2{font-size:18px;line-height:1.5;margin:0}
+p{margin:4px 0}.kicker{font:bold 13px monospace;letter-spacing:.13em}.sub,footer,.label{color:#50626a;font-size:13px}strong{font-weight:660}
+select,button{font:inherit;color:inherit;padding:7px 11px;border:1px solid #acbabd;border-radius:5px;background:white;cursor:pointer;max-width:100%}
+button:hover,select:hover{border-color:#225875;background:#f0faf7}button:disabled{opacity:.45;cursor:default}
+.controls{padding:13px 0}.switch{margin-left:auto}
+.summary{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+article{padding:12px 16px;background:#fff;border-top:4px solid var(--ink);color:var(--ink)}
+article b{font-size:clamp(22px,3vw,30px);letter-spacing:-.05em}article span{display:inline-block;color:#2d404d;margin-right:14px}
+.P{--ink:#365783}.C{--ink:#007966}section{margin-top:18px}
+canvas{display:block;width:100%;cursor:crosshair;touch-action:pan-y}#rail{height:84px}#zoom{height:205px}
+input{accent-color:#183442;width:100%;cursor:pointer;margin:6px 0}
+figure{margin:10px 0;padding:6px 8px 2px;background:white;border:1px solid #d4dede}
+table{width:100%;border-collapse:collapse;font-size:14px;text-align:right;margin:9px 0;line-height:1.45}
+td,th{padding:5px 8px;border-bottom:1px solid #dee3e1}td:first-child,th:first-child{text-align:left}
+th{font-weight:600}tr:first-child td{font-weight:bold}#step{font:600 20px monospace}.orange{color:#a9490d}.C,.P{color:var(--ink)}
+footer{margin-top:16px;padding-top:10px;border-top:1px solid}a{color:#215787}
+@media(max-width:640px){main{padding:14px 10px}article{padding:7px 8px}.controls{gap:6px}.switch{margin-left:0}
+body,button,select{font-size:13px}.label,.sub,footer{font-size:12px}
+td,th{font-size:12px;padding:5px 1px}.summary{gap:6px}article span{margin:0 4px 0 0}button,select{padding:6px}article strong{display:block}#zoom{height:166px}}
+</style>
+<main>
+<header>
+<div><div class="kicker">CHRONON　/　20 TPS</div><h1>155,648 条线的同一刻</h1>
+<p class="sub">双栈实服 · 32 个区块 · 每 8 刻同步交付 · 每进程 880 个正式刻</p></div>
+<div class="controls"><select id="round" aria-label="实验轮次"><option value="154">154　输入和冷却</option><option value="150">150　联合推进</option><option value="147">147　输出桶</option></select>
+<select id="pair" aria-label="独立配对"><option value="0">第一对</option><option value="1">第二对</option><option value="2">第三对</option></select></div></header>
+<div class="controls"><strong id="description"></strong><span class="sub switch">下列指标涵盖全部正式刻</span></div>
+<div class="summary" id="cards"></div>
+<section>
+<div class="row"><h2>整刻耗时 <span class="sub">/ ms</span></h2><span class="sub">上方 P　下方 C　点击总览定位</span></div>
+<figure><canvas id="rail" aria-label="全部正式刻对齐总览"></canvas></figure>
+<div class="row sub"><span>121</span><span>拖动滑块或用方向键选刻</span><span>1,000</span></div>
+<input id="slider" type="range" min="121" max="1000" value="504" aria-label="选取刻号">
+<div class="controls"><button id="prev" aria-label="前一刻">←</button><span id="step"></span><button id="next" aria-label="后一刻">→</button>
+<strong id="phase"></strong><div class="controls switch" style="padding:0"><button id="peak">P 峰值</button><button id="end">清空</button><button id="fill">补料</button><button id="burst">147 编码尖峰</button></div></div>
+<div class="row"><span><strong class="P">■ P</strong>　<strong class="C">■ C</strong>　<strong class="orange">■ 其中的目标区块编码</strong></span><span class="sub" id="range"></span></div>
+<figure><canvas id="zoom" aria-label="局部逐刻对照及编码时间"></canvas></figure>
+<div class="row"><h2 id="explain"></h2><span class="sub">同一序号，独立 JVM</span></div>
+<table><thead><tr><th>指标 / ms</th><th class="P" id="pname"></th><th class="C" id="cname"></th></tr></thead><tbody id="values"></tbody></table>
+<p class="sub" id="remark"></p>
+</section>
+<footer><p>虚线标出 50 ms。总览每行独立显示同一纵轴，局部纵轴按窗口调整。编码已计入整刻。GC 范围来自 JVM 暂停日志与计时器对齐的交集和包络，表示重叠时间界，不能直接解释成可节省的 CPU 时间。未记录到重叠也不能排除其他干扰。</p>
+<p>仅在同一轮内比较 P 与 C。不同轮的基线、探针和进程环境有变化。复核
+<a href="../experiments/147/README.md">147</a> · <a href="../experiments/150/README.md">150</a> · <a href="../experiments/154/README.md">154</a> · <a href="../tools/delivery_chart.py">生成脚本</a></p></footer>
+</main>
+<script>
+const records=@DATA@;
+const at=id=>document.getElementById(id), slider=at('slider'), round=at('round'), pair=at('pair')
+const labels={147:['逐项输出','紧凑输出','每次新增成品是否必须写槽'],150:['分开执行','联合推进','压机和漏斗能否共用一次转换'],154:['联合推进','交付位置视图','能否省掉大部分原料与时钟写入']}
+const colors=['#365783','#007966'],fmt=x=>(x/1e6).toFixed(2),clamp=(x,a,b)=>Math.max(a,Math.min(x,b))
+let data,first,count
+function select(){
+ const prefix=pair.value+'A'+round.value,names=labels[round.value]
+ data=['P','C'].map(a=>records[prefix+a])
+ at('description').textContent=names[2]
+ at('cards').innerHTML=data.map((rows,i)=>{
+  const wall=rows.map(r=>r[0]).sort((a,b)=>a-b),a='PC'[i]
+  at(i?'cname':'pname').textContent=prefix+a
+  return '<article class="'+a+'"><strong>'+a+'　'+names[i]+'</strong><div><b>'+fmt(wall.reduce((x,y)=>x+y,0)/wall.length)+'</b> ms 均值</div><span>P99　'+fmt(wall[Math.ceil(.99*wall.length)-1])+'</span><span>超时　'+wall.filter(t=>t>5e7).length+' 刻</span></article>'
+ }).join('')
+ draw()
+}
+function panel(id){
+ const el=at(id),g=el.getContext('2d'),w=el.clientWidth,h=el.clientHeight,d=window.devicePixelRatio||1
+ el.width=Math.round(d*w); el.height=Math.round(d*h);g.scale(d,d);g.font='11px system-ui'
+ return {g,w,h}
+}
+function draw(){
+ const k=Number(slider.value),index=k-121,rows=data.map(r=>r[index])
+ at('step').textContent='#'+k;at('prev').disabled=k===121;at('next').disabled=k===1000
+ at('phase').textContent=k===504?'清空上桶并交付':k===512?'补料并交付':k%8?'普通刻':'同步交付'
+ const {g,w,h}=panel('zoom')
+ count=w<520?14:26; first=clamp(index-Math.floor(count/2),0,880-count)
+ const max=Math.max(75,25*Math.ceil(Math.max(...data.flatMap(a=>a.slice(first,first+count).map(r=>r[0])))/25e6))
+ const dx=(w-34)/count,scale=(h-31)/max,base=h-21
+ at('range').textContent=(first+121)+' – '+(first+120+count)+' 刻'
+ g.fillStyle='#e6ebea';g.fillRect(34+dx*(index-first),0,dx,h)
+ for(const y of [0,50,max]){
+  g.beginPath();g.strokeStyle=y===50?'#904625':'#d4dcdf';g.setLineDash(y===50?[4,3]:[]);g.moveTo(32,base-y*scale);g.lineTo(w,base-y*scale);g.stroke()
+  g.fillStyle='#46565d';g.textAlign='right';g.fillText(y,28,base-y*scale+3)
+ }
+ for(let i=0;i<count;i++){
+  const s=first+i,x=34+i*dx
+  data.forEach((a,j)=>{
+   const r=a[s],left=x+dx*(.08+.44*j)
+   for(const [t,color] of [[r[0],colors[j]],[r[2],'#dc8238']]){
+    if(!t)continue
+    const bh=Math.max(t/1e6*scale,1);g.fillStyle=color;g.fillRect(left,base-bh,.39*dx,bh)
+   }
+  })
+  if(s===index||((s+121)%4===0&&Math.abs(s-index)>1&&i<count-1)){
+   g.textAlign='center';g.fillStyle='#1c3d48';g.fillText(s+121,x+dx*.5,h-6)
+  }
+ }
+ const r=panel('rail'),u=r.w/880,v=r.h/2,bound=Math.max(...data.flatMap(a=>a.map(t=>t[0])))
+ r.g.fillStyle='#dce6e5';r.g.fillRect(first*u,0,count*u,r.h)
+ data.forEach((a,j)=>a.forEach((t,i)=>{
+  const bar=Math.max(1,t[0]/bound*(v-3));r.g.fillStyle=colors[j];r.g.fillRect(i*u,(j+1)*v-bar,Math.max(u,.7),bar)
+ }))
+ r.g.fillStyle='#ba510c';r.g.fillRect(index*u,0,2,r.h)
+ const limits=(r,i)=>r[i+1]===0?'—':fmt(r[i])+'–'+fmt(r[i+1])
+ at('values').innerHTML=[['整刻',r=>fmt(r[0])],['主线程 CPU',r=>fmt(r[4])],['方块实体段',r=>fmt(r[1])],['目标编码',r=>fmt(r[2])+'（'+r[3]+' 块）'],['GC ∩ 整刻',r=>limits(r,5)],['GC ∩ 编码',r=>limits(r,7)]].map(([l,f])=>'<tr><td>'+l+'</td>'+rows.map(t=>'<td>'+f(t)+'</td>').join('')+'</tr>').join('')
+ const delta=rows[0][0]-rows[1][0]
+ at('explain').textContent='本刻 C '+(delta>=0?'快 ':'慢 ')+fmt(Math.abs(delta))+' ms'
+ at('remark').textContent=k===504?'清空的是上游原料桶，管线中仍有在途物品。':k===512?'向 155,648 个原料桶各加入 64 件，补料工作计入本刻。':k%8?'这一刻没有成品交付。区块编码、暂停和同步仍会计入实测值。':'两边本刻各交付 155,648 件。单个时点的差值不能证明某一段代码的收益。'
+}
+function go(k){slider.value=clamp(k,121,1000);draw()}
+slider.oninput=draw;pair.onchange=round.onchange=select
+at('prev').onclick=()=>go(+slider.value-1);at('next').onclick=()=>go(+slider.value+1)
+at('end').onclick=()=>go(504);at('fill').onclick=()=>go(512)
+at('peak').onclick=()=>go(121+data[0].reduce((best,r,i,a)=>r[0]>a[best][0]?i:best,0))
+at('burst').onclick=()=>{round.value='147';pair.value='1';slider.value=243;select()}
+at('rail').onclick=e=>go(121+Math.floor(880*e.offsetX/e.target.clientWidth))
+at('zoom').onclick=e=>go(121+first+clamp(Math.floor(count*(e.offsetX-34)/(e.target.clientWidth-34)),0,count-1))
+window.onresize=draw;select()
+</script>
+</html>

@@ -1,0 +1,4 @@
+job,lines,chunks,layers,completed,span_ms,per_sec,longest_positive_debt_ticks,late_without_encode,target_peak,target_completed,pressure
+0A156C,147456,48,48,16220160,44005.254701,368596.0,14,2,45,240,0
+1A156C,196608,48,64,21626880,44011.2811,491394.0,7,2,28,247,0
+2A156C,233472,48,76,25681920,43998.9656,583693.7,22,1,28,245,0
