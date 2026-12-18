@@ -24,6 +24,8 @@
 
 **给模组作者**　[Chronon 0.1.0-alpha.5 库](dist/chronon-neoforge-1.21.1-0.1.0-alpha.5.jar) · [压机迁移与调度 API](docs/scheduler.md) · [批量查询接入](docs/library.md)
 
+[实验 162　两个库存字与待执行的比较器](experiments/162/README.md)
+
 [实验 161　56 区块与 272,384 条双栈线](experiments/161/README.md)
 
 [实验 160　48 区块的三档双栈对照](experiments/160/README.md)
