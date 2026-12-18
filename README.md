@@ -30,6 +30,8 @@
 
 **给模组作者**　[Chronon 0.1.0-alpha.5 库](dist/chronon-neoforge-1.21.1-0.1.0-alpha.5.jar) · [压机迁移与调度 API](docs/scheduler.md) · [批量查询接入](docs/library.md)
 
+[实验 176　压缩字节差异来自哪里](experiments/176/README.md)
+
 [实验 175　在同一进程内交替 24 栈供料](experiments/175/README.md)
 
 [实验 174　固定写入仍要等多久](experiments/174/README.md)
