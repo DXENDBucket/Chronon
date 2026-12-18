@@ -1,0 +1,5 @@
+job,cobble,slate,coal,placed,stored,held
+play,1,1,2,1,0,1
+resume,1,1,2,1,1,0
+interrupted,1,2,3,1,2,0
+recovered,1,1,2,1,1,0
