@@ -26,6 +26,8 @@
 
 **给模组作者**　[Chronon 0.1.0-alpha.5 库](dist/chronon-neoforge-1.21.1-0.1.0-alpha.5.jar) · [压机迁移与调度 API](docs/scheduler.md) · [批量查询接入](docs/library.md)
 
+[实验 170　最后两个在途物品能否仍按有序流交付](experiments/170/README.md)
+
 [实验 169　可独立启动的 Loader 和 Engine](experiments/169/README.md)
 
 [实验 168　24 栈，23 次补料都快，普通交付反而更慢](experiments/168/README.md)
