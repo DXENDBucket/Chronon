@@ -28,6 +28,8 @@
 
 **给模组作者**　[Chronon 0.1.0-alpha.5 库](dist/chronon-neoforge-1.21.1-0.1.0-alpha.5.jar) · [压机迁移与调度 API](docs/scheduler.md) · [批量查询接入](docs/library.md)
 
+[实验 172　原版玩家进入独立工坊](experiments/172/README.md)
+
 [实验 171　最后九刻，少了 490 万次派发，多了写入等待](experiments/171/README.md)
 
 [实验 170　最后两个在途物品能否仍按有序流交付](experiments/170/README.md)

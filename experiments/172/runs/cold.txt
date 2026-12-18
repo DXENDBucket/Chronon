@@ -1,0 +1,24 @@
+LIVE module=press provider=example.Press
+LIVE module=breaker provider=example.Breaker
+LIVE module=panel provider=example.Panel
+LIVE tickHook=1
+LIVE ready physical=0 veto=0 players=0 mspt=0.000 mode=shared lines=311296 stacks=2 phase=302/1033 selected=155648 exceptions=2 produced=11206642 archived=0 complete=false
+LIVE event=760,1,cancel,0,0
+LIVE signals=760,1,0
+LIVE reply physical=0 veto=1 players=0 mspt=66.833 mode=shared lines=311296 stacks=2 phase=303/1033 selected=155648 exceptions=2 produced=11206642 archived=0 complete=false
+LIVE reply line=155648 age=229 Counts[reserve=64, supply=35, hopper=1, press=1, product=27]
+LIVE reply line=155649 age=303 Counts[reserve=64, supply=26, hopper=1, press=1, product=36]
+LIVE event=768,1,cancel,0,0
+LIVE event=776,1,cancel,0,0
+LIVE reply line=155648 age=229 Counts[reserve=64, supply=35, hopper=1, press=1, product=27]
+LIVE reply line=155649 age=320 Counts[reserve=64, supply=24, hopper=1, press=1, product=38]
+LIVE event=784,0,finish,7,8
+LIVE event=784,1,cancel,0,0
+LIVE reply physical=1 veto=4 players=0 mspt=8.496 mode=shared lines=311296 stacks=2 phase=327/1033 selected=155648 exceptions=2 produced=12140528 archived=0 complete=false
+LIVE event=792,1,cancel,0,0
+LIVE event=800,1,cancel,0,0
+LIVE event=808,1,cancel,0,0
+LIVE reply line=155648 age=260 Counts[reserve=64, supply=31, hopper=1, press=1, product=31]
+LIVE reply line=155649 age=351 Counts[reserve=64, supply=20, hopper=1, press=1, product=42]
+All dimensions are saved
+All dimensions are saved

@@ -1,0 +1,133 @@
+LIVE module=press provider=example.Press
+LIVE module=breaker provider=example.Breaker
+LIVE module=panel provider=example.Panel
+LIVE tickHook=1
+LIVE ready physical=0 veto=0 players=0 mspt=0.000 idle
+LIVE signals=11,0,0
+LIVE event=16,1,cancel,0,0
+LIVE event=24,1,cancel,0,0
+LIVE event=32,1,cancel,0,0
+LIVE event=40,1,cancel,0,0
+LIVE event=48,1,cancel,0,0
+LIVE event=56,1,cancel,0,0
+LIVE event=64,1,cancel,0,0
+LIVE event=72,1,cancel,0,0
+LIVE event=80,1,cancel,0,0
+LIVE event=88,1,cancel,0,0
+LIVE event=96,1,cancel,0,0
+LIVE event=104,1,cancel,0,0
+LIVE event=112,1,cancel,0,0
+LIVE event=120,1,cancel,0,0
+LIVE event=128,1,cancel,0,0
+LIVE event=136,1,cancel,0,0
+LIVE event=144,1,cancel,0,0
+LIVE event=152,1,cancel,0,0
+LIVE event=160,1,cancel,0,0
+LIVE event=168,1,cancel,0,0
+LIVE event=176,1,cancel,0,0
+LIVE event=184,1,cancel,0,0
+LIVE event=192,1,cancel,0,0
+LIVE event=200,1,cancel,0,0
+LIVE event=208,1,cancel,0,0
+LIVE event=216,1,cancel,0,0
+LIVE event=224,1,cancel,0,0
+LIVE event=232,1,cancel,0,0
+LIVE event=240,1,cancel,0,0
+LIVE event=248,1,cancel,0,0
+LIVE event=256,1,cancel,0,0
+LIVE event=264,1,cancel,0,0
+LIVE event=272,1,cancel,0,0
+LIVE event=280,1,cancel,0,0
+LIVE event=288,1,cancel,0,0
+LIVE event=296,1,cancel,0,0
+LIVE event=304,1,cancel,0,0
+LIVE event=312,1,cancel,0,0
+LIVE event=320,1,cancel,0,0
+LIVE event=328,1,cancel,0,0
+LIVE event=336,1,cancel,0,0
+ChrononTest joined the game
+LIVE event=344,1,cancel,0,0
+LIVE event=352,1,cancel,0,0
+LIVE event=360,1,cancel,0,0
+LIVE event=368,1,cancel,0,0
+LIVE event=376,1,cancel,0,0
+LIVE event=384,1,cancel,0,0
+LIVE event=392,1,cancel,0,0
+LIVE event=400,1,cancel,0,0
+LIVE event=408,1,cancel,0,0
+LIVE event=416,1,cancel,0,0
+LIVE event=424,1,cancel,0,0
+LIVE event=432,1,cancel,0,0
+LIVE event=440,1,cancel,0,0
+LIVE event=448,1,cancel,0,0
+LIVE event=456,1,cancel,0,0
+LIVE reply physical=0 veto=56 players=1 mspt=3.760 mode=shared lines=311296 stacks=2 phase=0/1033 selected=0 exceptions=0 produced=0 archived=0 complete=false
+LIVE reply Active batch retained
+LIVE event=464,1,cancel,0,0
+LIVE event=472,1,cancel,0,0
+LIVE event=480,1,cancel,0,0
+LIVE event=488,1,cancel,0,0
+LIVE event=496,1,cancel,0,0
+LIVE event=504,1,cancel,0,0
+LIVE event=512,1,cancel,0,0
+LIVE event=520,1,cancel,0,0
+[Server] PROOF_HOLD
+LIVE event=528,0,cancel,0,0
+LIVE event=528,1,cancel,0,0
+LIVE reply line=0 age=49 Counts[reserve=64, supply=57, hopper=1, press=1, product=5]
+LIVE reply line=1 age=72 Counts[reserve=64, supply=55, hopper=1, press=1, product=7]
+LIVE reply physical=0 veto=66 players=1 mspt=2.256 mode=shared lines=311296 stacks=2 phase=72/1033 selected=0 exceptions=1 produced=2179070 archived=0 complete=false
+LIVE event=536,0,cancel,0,0
+LIVE event=536,1,cancel,0,0
+LIVE event=544,0,cancel,0,0
+LIVE event=544,1,cancel,0,0
+LIVE reply line=0 age=49 Counts[reserve=64, supply=57, hopper=1, press=1, product=5]
+LIVE reply line=1 age=87 Counts[reserve=64, supply=53, hopper=1, press=1, product=9]
+LIVE event=552,0,finish,0,1
+LIVE event=552,1,cancel,0,0
+LIVE signals=554,1,0
+[Server] PROOF_RESUME
+LIVE event=560,0,finish,1,2
+LIVE event=560,1,cancel,0,0
+LIVE event=568,0,finish,2,3
+LIVE event=568,1,cancel,0,0
+LIVE event=576,0,finish,3,4
+LIVE event=576,1,cancel,0,0
+LIVE event=584,1,cancel,0,0
+LIVE event=592,1,cancel,0,0
+LIVE event=600,1,cancel,0,0
+[Server] PROOF_OPEN
+LIVE event=608,0,finish,4,5
+LIVE event=608,1,cancel,0,0
+LIVE event=616,0,finish,5,6
+LIVE event=616,1,cancel,0,0
+LIVE event=624,0,finish,6,7
+LIVE event=624,1,cancel,0,0
+[Server] PROOF_STILL_OPEN
+LIVE event=632,1,cancel,0,0
+LIVE event=640,1,cancel,0,0
+LIVE event=648,1,cancel,0,0
+LIVE event=656,1,cancel,0,0
+[Server] PROOF_CLOSED
+LIVE reply line=155648 age=202 Counts[reserve=64, supply=38, hopper=1, press=1, product=24]
+LIVE event=664,1,cancel,0,0
+LIVE event=672,1,cancel,0,0
+LIVE event=680,1,cancel,0,0
+LIVE event=688,1,cancel,0,0
+LIVE event=696,1,cancel,0,0
+[Server] PROOF_SECOND_HOLD
+LIVE reply physical=7 veto=89 players=1 mspt=2.869 mode=shared lines=311296 stacks=2 phase=246/1033 selected=155648 exceptions=2 produced=9027577 archived=0 complete=false
+LIVE reply line=155648 age=229 Counts[reserve=64, supply=35, hopper=1, press=1, product=27]
+LIVE reply line=155649 age=246 Counts[reserve=64, supply=33, hopper=1, press=1, product=29]
+All dimensions are saved
+LIVE event=704,1,cancel,0,0
+LIVE event=712,1,cancel,0,0
+LIVE event=720,1,cancel,0,0
+ChrononTest left the game
+LIVE event=728,1,cancel,0,0
+LIVE event=736,1,cancel,0,0
+LIVE event=744,1,cancel,0,0
+LIVE event=752,1,cancel,0,0
+LIVE reply physical=7 veto=96 players=0 mspt=21.692 mode=shared lines=311296 stacks=2 phase=299/1033 selected=155648 exceptions=2 produced=11206642 archived=0 complete=false
+All dimensions are saved
+All dimensions are saved
