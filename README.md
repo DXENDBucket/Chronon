@@ -2,6 +2,8 @@
 
 在固定的世界、规则和输入下，研究 Minecraft 服务端模拟延迟和可持续规模。100 μs 是明确负载下完整服务端 Tick 的长期挑战目标。每轮看相同工作下的耗时分布、资源代价与持续容量。
 
+**[Beyond Delivery · 第 149 至 156 轮](docs/stage-149-156.md)** · [18 个进程逐刻对照](docs/delivery.html) · [155,648 条同步线](experiments/154/README.md) · [24 栈自然保存](experiments/155/README.md) · [233,472 条线](experiments/156/README.md) · [三模组转运](experiments/151/README.md) · [整阶段复算](tools/beyond_delivery.py)
+
 **[Beyond Inventories · 第 139 至 148 轮](docs/stage-139-148.md)** · [回放消失的一刻](experiments/146/pulse.html) · [24 栈直接保存](experiments/145/README.md) · [155,648 条生产线](experiments/147/README.md) · [在线写回证明](experiments/148/proof.md) · [整阶段复算](tools/beyond_inventories.py)
 
 **[Beyond Callbacks · 第 131 至 138 轮](docs/stage-131-138.md)** · [回放双模组交互](experiments/136/replay.html) · [跨宿主冷启](experiments/138/README.md) · [24 栈逐槽核验](experiments/135/README.md) · [77,824 条线](experiments/137/README.md) · [整阶段复算](tools/beyond_callbacks.py)
