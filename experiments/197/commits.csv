@@ -1,0 +1,7 @@
+job,port,line,give,take,coal,cobble,slate,kiln,mill,bricks,slateBricks
+play,0,99999999,0,1,0,1,0,0,0,0,0
+play,4,99999999,0,3,1,1,0,0,0,0,0
+play,4,99999999,1,0,0,0,0,0,0,0,0
+play,3,3,0,2,0,0,1,0,0,0,0
+play,3,3,0,3,1,0,1,0,0,0,0
+resume,0,3,2,0,0,0,0,0,0,0,0

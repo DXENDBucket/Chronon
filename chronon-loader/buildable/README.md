@@ -59,10 +59,19 @@ OPEN 可以尝试转移，POWER 表示核心受红石供电，CHUNK 表示周围
 从仓库安装需要已接受 EULA 的本地测试宿主、服务端和映射、JDK 21 与 Python 3.11 以上。使用全新的目录。完成后独立启动，无需源码目录。传入 `--scan` 可禁用输入判空捷径。
 
 ~~~powershell
-python -S -X utf8 tools/loader_buildable.py .local/chronon-buildable
+python -S -X utf8 tools/loader_direct.py .local/chronon-buildable
 python -S -X utf8 .local/chronon-buildable/live.py --prepare
 python -S -X utf8 .local/chronon-buildable/live.py --status
 python -S -X utf8 .local/chronon-buildable/live.py
 ~~~
 
-[实服记录与边界](../../experiments/194/README.md)
+[生存建造记录](../../experiments/194/README.md) · [直接调用复测](../../experiments/197/README.md) · [自然保存反例](../../experiments/195/README.md)
+
+本安装默认使用固定版本的直接调用。需要复现反射对照时，用 `tools/loader_buildable.py` 安装到另一个新目录。两者均不使用封闭实验的跨刻读桶、供电缓存或固定路由。
+
+可选的增量备份只能在正常停服后进行。恢复需要相同的安装、一个尚不存在的新目录和完整的历史数据包。保留独立完整备份。
+
+~~~powershell
+$key = python -S -X utf8 tools/cut195.py save .local/chronon-buildable .local/factory-history
+python -S -X utf8 tools/cut195.py restore .local/chronon-buildable .local/factory-history $key .local/factory-restored
+~~~

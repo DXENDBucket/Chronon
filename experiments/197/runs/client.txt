@@ -1,0 +1,9 @@
+Setting user: ChrononTest
+Connecting to 127.0.0.1, 25581
+[Chronon] port=0 line=99999999 coal,rawStone,rawSlate,kiln,mill,bricks,slateBricks=0,0,0,0,0,0,0
+[Chronon] bound=4 at=3,-60,5 line=4
+[Chronon] port=4 line=99999999 coal,rawStone,rawSlate,kiln,mill,bricks,slateBricks=0,1,0,0,0,0,0
+[Chronon] unbound=4 retained=99999999
+[Chronon] bound=4 at=3,-60,5 line=4
+[Chronon] port=4 line=99999999 coal,rawStone,rawSlate,kiln,mill,bricks,slateBricks=0,0,0,0,0,1,0
+Stopping!

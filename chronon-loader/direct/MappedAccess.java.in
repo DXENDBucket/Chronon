@@ -1,0 +1,53 @@
+/** Compiled against the pinned vanilla server. No reference is cached across a veto or write. */
+public final class MappedAccess implements chronon.live.Access {
+    public Object dispatcher(Object server) {
+        return ((net.minecraft.server.MinecraftServer)server).@getCommands@().@getDispatcher@();
+    }
+    public long time(Object level) { return ((@Level@)level).@getGameTime@(); }
+
+    public String state(Object level,Object[] corners,Object center,Object in,Object out,Object gold) {
+        var world=(@Level@)level;
+        for(Object corner:corners) if(!world.@isLoaded@((@BlockPos@)corner)) return "CHUNK";
+        var pos=(@BlockPos@)center;
+        if(world.@getBlockState@(pos).@getBlock@()!=gold) return "CORE";
+        // All chunks crossing this footprint have just been checked.
+        if(!allowed(world.@getBlockEntity@((@BlockPos@)in)) ||
+           !allowed(world.@getBlockEntity@((@BlockPos@)out))) return "BARREL";
+        return world.@hasNeighborSignal@(pos) ? "POWER" : "OPEN";
+    }
+    public Object resolve(Object level,Object address) {
+        var world=(@Level@)level;
+        var pos=(@BlockPos@)address;
+        return world.@isLoaded@(pos)?world.@getBlockEntity@(pos):null;
+    }
+    public boolean allowed(Object box) {
+        return box instanceof @BarrelBlockEntity@ barrel && barrel.@getLootTable@()==null;
+    }
+    public boolean vacant(Object box) {
+        return box.getClass()==@BarrelBlockEntity@.class && ((@Container@)box).@vacant@();
+    }
+    public int count(Object box,int slot,Object expected) {
+        var s=((@Container@)box).@getItem@(slot);
+        if(s.@isEmpty@()) return 0;
+        return s.@item@()==expected && s.@getComponentsPatch@().@plain@()?s.@getCount@():-1;
+    }
+    public int ingredient(Object box,int slot,Object[] raw) {
+        var s=((@Container@)box).@getItem@(slot);
+        if(s.@isEmpty@() || !s.@getComponentsPatch@().@plain@()) return 0;
+        var item=s.@item@();
+        for(int i=1;i<=3;i++) if(item==raw[i]) {
+            int n=s.@getCount@();
+            return n>=1 && n<=64 ? (n<<2)|i : i;
+        }
+        return 0;
+    }
+    public void write(Object box,int slot,Object kind,int value) {
+        ((@Container@)box).@setItem@(slot,new @ItemStack@((@ItemLike@)kind,value));
+    }
+    public void publish(Object storage,Object resource,int[] ledger,int[] docks) {
+        var tag=new @CompoundTag@();
+        tag.@putIntArray@("ledger",ledger);
+        tag.@putIntArray@("docks",docks);
+        ((@CommandStorage@)storage).@set@((@ResourceLocation@)resource,tag);
+    }
+}
