@@ -1,0 +1,13 @@
+Setting user: ChrononTest
+Connecting to 127.0.0.1, 25589
+[Chronon] outlet=0 store 0 99999999 1 [0,0,0]
+[Chronon] outlet=3 store 0 99999999 1 [0,0,0]
+[Chronon] bound=4 at=19,-60,5 line=4
+[Chronon] port=4 line=0 coal,rawStone,rawSlate,kiln,mill,bricks,slateBricks=0,1,0,0,0,0,0
+[Chronon] outlet=4 ship 0 99999999 stone [0,0,0]
+[Chronon] mode=4 in
+[Chronon] mode=4 out
+[Chronon] bank=0 slot=99999999 stone,slate,cap=1,0,1
+[Chronon] bank=0 slot=99999999 stone,slate,cap=0,1,1
+[Chronon] port=4 line=4 coal,rawStone,rawSlate,kiln,mill,bricks,slateBricks=0,0,0,0,0,0,0
+Stopping!

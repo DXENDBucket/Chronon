@@ -1,0 +1,54 @@
+LIVE module=kiln provider=example.Kiln
+LIVE module=mill provider=example.Mill
+LIVE module=breaker provider=example.Breaker
+LIVE module=panel provider=example.Panel
+LIVE module=outlet provider=example.Outlet
+LIVE module=cable provider=example.Cable
+LIVE module=warehouse provider=example.Warehouse
+LIVE tickHook=1
+LIVE ready ports=5 in=1,1,2 out=1,1 active=0 records=0 players=0 mode=empty cells=0 put=1,1 pick=1,1 meanUs=0
+LIVE signal=1173,0,1
+LIVE signal=1173,1,0
+LIVE signal=1173,2,0
+LIVE signal=1173,3,1
+LIVE move=1176,0,3,0,0,0,0,0,0,0,0,0,0,0,OPEN
+LIVE depot=1176,0,0,99999999,0,2,0,0,0,0,1,1,1,1
+LIVE move=1176,1,1,0,-1,-1,0,0,0,0,0,0,0,0,POWER
+LIVE move=1176,2,2,0,0,0,0,0,0,0,0,0,0,0,OPEN
+LIVE move=1176,3,3,0,0,0,0,0,0,0,0,0,0,0,OPEN
+LIVE depot=1176,3,0,99999999,0,2,0,0,0,0,1,1,1,1
+LIVE move=1176,4,4,0,0,0,0,0,0,0,0,0,0,0,OPEN
+LIVE depot=1176,4,0,99999999,0,1,0,0,0,0,1,1,1,1
+LIVE pipes=1176,1,25,121,0,0,0,1,0,0
+LIVE move=1184,0,3,0,0,0,0,0,0,0,0,0,0,0,OPEN
+LIVE depot=1184,0,0,99999999,0,2,0,0,0,0,1,1,1,1
+LIVE move=1184,1,1,0,-1,-1,0,0,0,0,0,0,0,0,POWER
+LIVE move=1184,2,2,0,0,0,0,0,0,0,0,0,0,0,OPEN
+LIVE move=1184,3,3,0,0,0,0,0,0,0,0,0,0,0,OPEN
+LIVE depot=1184,3,0,99999999,0,2,0,0,0,0,1,1,1,1
+LIVE move=1184,4,4,0,0,0,0,0,0,0,0,0,0,0,OPEN
+LIVE depot=1184,4,0,99999999,0,1,0,0,0,0,1,1,1,1
+LIVE pipes=1184,1,25,121,0,0,0,1,0,0
+LIVE move=1192,0,3,0,0,0,0,0,0,0,0,0,0,0,OPEN
+LIVE depot=1192,0,0,99999999,0,2,0,0,0,0,1,1,1,1
+LIVE move=1192,1,1,0,-1,-1,0,0,0,0,0,0,0,0,POWER
+LIVE move=1192,2,2,0,0,0,0,0,0,0,0,0,0,0,OPEN
+LIVE move=1192,3,3,0,0,0,0,0,0,0,0,0,0,0,OPEN
+LIVE depot=1192,3,0,99999999,0,2,0,0,0,0,1,1,1,1
+LIVE move=1192,4,4,0,0,0,0,0,0,0,0,0,0,0,OPEN
+LIVE depot=1192,4,0,99999999,0,1,0,0,0,0,1,1,1,1
+LIVE pipes=1192,1,25,121,0,0,0,1,0,0
+[Server] VERIFIED_ONCE
+LIVE reply bank=0 slot=99999999 stone,slate,cap=0,0,0
+LIVE reply ports=5 in=1,1,2 out=1,1 active=0 records=0 players=0 mode=empty cells=0 put=1,1 pick=1,1 meanUs=11563
+All dimensions are saved
+LIVE move=1200,0,3,0,0,0,0,0,0,0,0,0,0,0,OPEN
+LIVE depot=1200,0,0,99999999,0,2,0,0,0,0,1,1,1,1
+LIVE move=1200,1,1,0,-1,-1,0,0,0,0,0,0,0,0,POWER
+LIVE move=1200,2,2,0,0,0,0,0,0,0,0,0,0,0,OPEN
+LIVE move=1200,3,3,0,0,0,0,0,0,0,0,0,0,0,OPEN
+LIVE depot=1200,3,0,99999999,0,2,0,0,0,0,1,1,1,1
+LIVE move=1200,4,4,0,0,0,0,0,0,0,0,0,0,0,OPEN
+LIVE depot=1200,4,0,99999999,0,1,0,0,0,0,1,1,1,1
+LIVE pipes=1200,1,25,121,0,0,0,1,0,0
+All dimensions are saved

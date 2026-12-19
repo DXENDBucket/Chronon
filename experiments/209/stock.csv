@@ -1,0 +1,4 @@
+job,ports,cobble,slate,fuel,putStone,putSlate,placed,stored,bins,ledger_B,docks_B,stock_B
+play,5,1,1,2,1,1,1,0,1,52,132,128
+resume,5,1,1,2,1,1,1,1,0,52,132,108
+reopen,5,1,1,2,1,1,1,1,0,52,132,108

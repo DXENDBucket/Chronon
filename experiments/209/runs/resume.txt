@@ -1,0 +1,58 @@
+LIVE module=kiln provider=example.Kiln
+LIVE module=mill provider=example.Mill
+LIVE module=breaker provider=example.Breaker
+LIVE module=panel provider=example.Panel
+LIVE module=outlet provider=example.Outlet
+LIVE module=cable provider=example.Cable
+LIVE module=warehouse provider=example.Warehouse
+LIVE tickHook=1
+LIVE ready ports=5 in=1,1,2 out=1,1 active=0 records=0 players=0 mode=scan cells=1 put=1,1 pick=1,0 meanUs=0
+LIVE signal=1141,0,0
+LIVE signal=1141,1,0
+LIVE signal=1141,2,0
+LIVE signal=1141,3,1
+LIVE move=1144,0,0,0,0,0,0,0,0,0,0,0,0,0,OPEN
+LIVE depot=1144,0,0,99999999,1,0,0,1,1,1,1,1,1,0
+LIVE move=1144,1,1,0,-1,-1,0,0,0,0,0,0,0,0,POWER
+LIVE move=1144,2,2,0,0,0,0,0,0,0,0,0,0,0,OPEN
+LIVE move=1144,3,3,0,-3,0,0,0,0,0,0,0,0,0,OPEN
+LIVE depot=1144,3,0,99999999,0,2,0,1,1,1,1,1,1,0
+LIVE move=1144,4,4,0,0,0,0,0,0,0,0,0,0,0,OPEN
+LIVE depot=1144,4,0,99999999,0,1,0,1,1,1,1,1,1,0
+LIVE pipes=1144,1,25,121,0,0,0,1,1,0
+[Server] VERIFIED_RELOADED
+LIVE reply mode=0 out
+LIVE reply port=0 line=3 coal,rawStone,rawSlate,kiln,mill,bricks,slateBricks=0,0,0,0,0,0,0
+LIVE reply outlet=0 ship 0 99999999 slate [0,1,1]
+LIVE move=1152,0,3,0,2,0,0,0,0,0,0,0,0,0,OPEN
+LIVE depot=1152,0,0,99999999,0,2,0,0,0,0,1,1,1,1
+LIVE move=1152,1,1,0,-1,-1,0,0,0,0,0,0,0,0,POWER
+LIVE move=1152,2,2,0,0,0,0,0,0,0,0,0,0,0,OPEN
+LIVE move=1152,3,3,0,0,0,0,0,0,0,0,0,0,0,OPEN
+LIVE depot=1152,3,0,99999999,0,2,0,0,0,0,1,1,1,1
+LIVE move=1152,4,4,0,0,0,0,0,0,0,0,0,0,0,OPEN
+LIVE depot=1152,4,0,99999999,0,1,0,0,0,0,1,1,1,1
+LIVE pipes=1152,1,25,121,0,0,1,1,0,0
+LIVE signal=1154,0,1
+LIVE move=1160,0,3,0,0,0,0,0,0,0,0,0,0,0,OPEN
+LIVE depot=1160,0,0,99999999,0,2,0,0,0,0,1,1,1,1
+LIVE move=1160,1,1,0,-1,-1,0,0,0,0,0,0,0,0,POWER
+LIVE move=1160,2,2,0,0,0,0,0,0,0,0,0,0,0,OPEN
+LIVE move=1160,3,3,0,0,0,0,0,0,0,0,0,0,0,OPEN
+LIVE depot=1160,3,0,99999999,0,2,0,0,0,0,1,1,1,1
+LIVE move=1160,4,4,0,0,0,0,0,0,0,0,0,0,0,OPEN
+LIVE depot=1160,4,0,99999999,0,1,0,0,0,0,1,1,1,1
+LIVE pipes=1160,1,25,121,0,0,0,1,0,0
+LIVE reply groups=1 copper=25 probes=121 overflow=false lastWave: in=0 out=0 veto=1 blocked=0 offline=0
+LIVE reply ports=5 in=1,1,2 out=1,1 active=0 records=0 players=0 mode=scan cells=0 put=1,1 pick=1,1 meanUs=8348
+All dimensions are saved
+LIVE move=1168,0,3,0,0,0,0,0,0,0,0,0,0,0,OPEN
+LIVE depot=1168,0,0,99999999,0,2,0,0,0,0,1,1,1,1
+LIVE move=1168,1,1,0,-1,-1,0,0,0,0,0,0,0,0,POWER
+LIVE move=1168,2,2,0,0,0,0,0,0,0,0,0,0,0,OPEN
+LIVE move=1168,3,3,0,0,0,0,0,0,0,0,0,0,0,OPEN
+LIVE depot=1168,3,0,99999999,0,2,0,0,0,0,1,1,1,1
+LIVE move=1168,4,4,0,0,0,0,0,0,0,0,0,0,0,OPEN
+LIVE depot=1168,4,0,99999999,0,1,0,0,0,0,1,1,1,1
+LIVE pipes=1168,1,25,121,0,0,0,1,0,0
+All dimensions are saved
