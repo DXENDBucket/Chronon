@@ -1,0 +1,37 @@
+// Every returned value is consumed at the end of the terminal-only interval.
+    final chronon.fuse.Plan plan=chronon.fuse.Plan.load(java.nio.file.Path.of("fuse"),
+        System.getProperty("joint","J"));
+    private Engine current;
+    private int scene;
+    long proof;
+
+    public int total(int i) {
+        if(!valid[i]) {
+            stock[i]=current.game.units(current.ports[i]);
+            valid[i]=true;
+            queries++;
+        }
+        return stock[i];
+    }
+
+    public void relay(boolean undo) { relay(current,scene,undo); }
+
+    void inspect(Engine e) {
+        long start=System.nanoTime();
+        Ledger.require(current==null);
+        current=e;
+        try {
+            scene=(e.step-1)/128;
+            subscribers=FAN[scene];
+            queries=edits=0;
+            moveNs=proof=0;
+            plan.inspect(subscribers,scene==7,this);
+            answer=plan.answer;
+            intermediate=plan.intermediate;
+            for(int v=0;v<subscribers;v++)
+                proof=Long.rotateLeft(proof,7)^plan.result(v);
+            viewNs=System.nanoTime()-start-moveNs;
+        } finally {
+            current=null;
+        }
+    }
