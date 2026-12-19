@@ -1,0 +1,8 @@
+ChrononTest joined the game
+ChrononTwo joined the game
+Teleported ChrononTest to 12.500000, -60.000000, 3.500000
+Teleported ChrononTwo to 10.500000, -60.000000, 3.500000
+READY 520
+LIVE measured 768
+ChrononTwo left the game
+ChrononTest left the game
