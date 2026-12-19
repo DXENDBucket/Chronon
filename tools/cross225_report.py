@@ -6,6 +6,7 @@ import re
 import cells224_report as prev
 from cells224_report import check,write,cli,metadata,names,summarize,one,validated
 import cross225_runs as d
+from coverage225 import Index
 
 
 def mask(second,shared):
@@ -79,8 +80,18 @@ def report(root,out):
         data=gzip.decompress((path/(j+"-cells.bin.gz")).read_bytes())
         diff=list(compare(j,data,result[-1]))
         tables["diff"].extend(diff)
+        # Independent integer row-span implementation. Check against the frozen
+        # geometry, then record the actual observations without assuming a deadline.
+        runtime=Index()
+        runtime.move(0,(12.5,3.5))
         for w in range(6):
             window=diff[w*128:(w+1)*128]
+            target=points[w if len(points)>1 else 0]
+            changes=runtime.move(1,target)
+            frame=runtime.frame()
+            check(frame==MODELS[LABEL[target]][0],"incremental model")
+            same=sum(frame==data[k*2048:(k+1)*2048] for k in range(w*128,(w+1)*128))
+            tables["delta"].append(dict(job=j,window=w,target=LABEL[target],**changes,matching=same))
             tables["windows"].append(dict(job=j,window=w,target=window[0]["target"],
                 shared=sum(not v["shared"] for v in window),separate=sum(not v["separate"] for v in window),
                 other=sum(not v["other"] for v in window),

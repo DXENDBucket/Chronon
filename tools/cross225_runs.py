@@ -49,6 +49,7 @@ def sample(home,out,j,port,args):
         info=prev.sample(home,out,j,port,args)
     log=(home/"trial.log").read_text(encoding="utf8",errors="replace")
     observations=re.findall(r"ChrononTwo has the following entity data: (\[[\d.\-d, ]+\])",log)
+    base.check(len(observations)==len(path)+2,"missing position evidence")
     (out/(j+"-pos.txt")).write_text("".join(s+"\n" for s in observations),encoding="ascii",newline="\n")
     return info
 
