@@ -1,0 +1,34 @@
+{
+  "profile": "1.21.1-Chronon-Demo10",
+  "installer": "fe5f54f813454af6949b3b9b6595765b763fec64fe61c5d5384a0a9a34d6f3ad",
+  "entry": "ad21b494aee3554793f538034099a5cc61b82dd04366cab19c84b70f84001aec",
+  "server": "f8cb760ee4a8c69701d7926da908c97e6837fc010bd2d51eee884c715f29a7a8",
+  "demo": 9,
+  "client": {
+    "jar": "30c73b1c5da787909b2f73340419fdf13b9def88",
+    "version": "d94fe37c585b32cc6b495ea6702fa5229a704185",
+    "libraries": 55,
+    "assets": "50752437fc06162c9a4688a42a88313f3578c23b",
+    "loadingFrames": 70,
+    "replies": [
+      "grid=0 recipe=auto charge=0/16 supply=0(0)/0(0)",
+      "line=0 coal,rawStone,rawSlate,kiln,mill,bricks,slateBricks=0,0,0,0,0,0,0",
+      "grid=0 recipe=stone charge=0/16 supply=0(0)/0(0)",
+      "bank=0 slot=7 stone,slate,cap=0,0,0",
+      "bank=4 slot=7 stone,slate,cap=0,0,0",
+      "grid=0 recipe=stone charge=0/16 supply=0(0)/0(0)"
+    ],
+    "framebuffer": "c1a9a4828497ff3063013b4ee6e4ae5d00e359c20d4689aba2d754b97f9d2489"
+  },
+  "checked": [
+    "same GLFW window",
+    "loading",
+    "join",
+    "chat",
+    "cancel",
+    "grid",
+    "recipe",
+    "stock",
+    "cold"
+  ]
+}

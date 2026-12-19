@@ -11,8 +11,8 @@ import static java.nio.charset.StandardCharsets.UTF_8;
 
 /** One pinned vanilla version. Generate a new profile only from verified, unmodified metadata. */
 final class Install {
-    static final String ID="1.21.1-Chronon-Demo9.1";
-    static final String LIB="dev/chronon/chronon-client/0.9.1/chronon-client-0.9.1.jar";
+    static final String ID="1.21.1-Chronon-Demo"+Glass.DEMO;
+    static final String LIB="dev/chronon/chronon-client/0.10.0/chronon-client-0.10.0.jar";
     private static final String META="02bb3d186d882ba9780d45aad8da0a8a2d1aedddec9aadd60f3c1bdf7cc827fb";
     private static final String GAME="499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99";
     private static final String JSON_URL="https://piston-meta.mojang.com/v1/packages/44d9cc2011ee7a1372c8cb372903982de2ca9c90/1.21.1.json";
@@ -68,9 +68,9 @@ final class Install {
         var s=new String(metadata,UTF_8);
         s=edit(s,"\"id\": \"1.21.1\"","\"id\": \""+ID+"\"");
         s=edit(s,"\"mainClass\": \"net.minecraft.client.main.Main\"","\"mainClass\": \"dev.chronon.client.Bootstrap\"");
-        s=edit(s,"\"${version_type}\"","\"Chronon Demo 9\"");
+        s=edit(s,"\"${version_type}\"","\"Chronon Demo "+Glass.DEMO+"\"");
         String library="""
-            {"name":"dev.chronon:chronon-client:0.9.1","downloads":{"artifact":{
+            {"name":"dev.chronon:chronon-client:0.10.0","downloads":{"artifact":{
             "path":"%s","sha1":"%s","size":%d,"url":""}}},
             """.formatted(LIB,digest(boot,"SHA-1"),boot.length);
         return edit(s,"\"libraries\": [","\"libraries\": ["+library).getBytes(UTF_8);

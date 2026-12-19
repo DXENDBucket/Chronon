@@ -36,7 +36,7 @@ final class Hourglass extends JPanel {
         g.setColor(new Color(54,55,59)); g.fillRect(h,30,1,h-60);
         g.setFont(LABEL); g.setColor(new Color(171,173,181));
         g.drawString("C H R O N O N    /    L O A D E R",218,48);
-        g.drawString("09",getWidth()-44,48);
+        g.drawString(Glass.DEMO,getWidth()-44,48);
         g.setColor(PAPER);
         g.setFont(new Font(Font.SANS_SERIF,Font.BOLD,48));
         g.drawString("Chronon",215,109);

@@ -1,0 +1,52 @@
+{
+  "profile": "1.21.1-Chronon-Demo10",
+  "installer": "fe5f54f813454af6949b3b9b6595765b763fec64fe61c5d5384a0a9a34d6f3ad",
+  "entry": "ad21b494aee3554793f538034099a5cc61b82dd04366cab19c84b70f84001aec",
+  "server": "da38d3d59e251e5d8d97979a854661abe8861012a1ab37d2541b4336a2cb71e1",
+  "demo": 10,
+  "client": {
+    "jar": "30c73b1c5da787909b2f73340419fdf13b9def88",
+    "version": "d94fe37c585b32cc6b495ea6702fa5229a704185",
+    "libraries": 55,
+    "assets": "50752437fc06162c9a4688a42a88313f3578c23b",
+    "loadingFrames": 94,
+    "replies": [
+      "grid=0 recipe=auto charge=0/16 supply=0(0)/0(0)",
+      "line=0 coal,rawStone,rawSlate,kiln,mill,bricks,slateBricks=0,0,0,0,0,0,0",
+      "dispatch=0 off",
+      "grid=0 recipe=stone charge=0/16 supply=0(0)/0(0)",
+      "dispatch=0 split 0 4 7 8 a=0,0,0 b=0,0,0 next=0",
+      "grid=0 recipe=stone charge=0/16 supply=3(0)/0(0)",
+      "grid=0 recipe=stone charge=12/16 supply=3(4)/0(12)",
+      "line=0 coal,rawStone,rawSlate,kiln,mill,bricks,slateBricks=0,0,2,0,0,0,0",
+      "dispatch=0 split 0 4 7 8 a=2,0,8 b=1,0,8 next=4",
+      "bank=0 slot=7 stone,slate,cap=2,0,8",
+      "bank=4 slot=7 stone,slate,cap=1,0,8",
+      "grid=2 recipe=auto charge=0/16 supply=2(0)/2(0)",
+      "line=2 coal,rawStone,rawSlate,kiln,mill,bricks,slateBricks=0,0,0,0,0,0,0",
+      "dispatch=2 off",
+      "dispatch=2 collect 0 4 7 stone a=2,0,8 b=1,0,8 next=0",
+      "bank=0 slot=7 stone,slate,cap=0,0,0",
+      "bank=4 slot=7 stone,slate,cap=0,0,0",
+      "outlet=2 direct",
+      "grid=0 recipe=stone charge=12/16 supply=3(4)/0(12)"
+    ],
+    "framebuffer": "3ec5089c042e7dca0fae3bcaf9764d70d21f96793167c58a72b6ec9c625f3919"
+  },
+  "checked": [
+    "same GLFW window",
+    "loading",
+    "join",
+    "chat",
+    "cancel",
+    "grid",
+    "recipe",
+    "stock",
+    "cold",
+    "split",
+    "supply",
+    "collect",
+    "direct",
+    "3 physical stone bricks"
+  ]
+}

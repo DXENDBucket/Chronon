@@ -2,7 +2,7 @@
 
 在固定的世界、规则和输入下，研究 Minecraft 服务端模拟延迟和可持续规模。100 μs 是明确负载下完整服务端 Tick 的长期挑战目标。每轮看相同工作下的耗时分布、资源代价与持续容量。
 
-**[安装 Chronon 客户端 · Java 21](dist/chronon-installer-1.21.1-demo9.jar)** · [Windows 双击入口](dist/Install%20Chronon.cmd) · [安装、预览与卸载](chronon-loader/client/README.md)
+**[安装 Chronon 客户端 · Demo 10 · Java 21](dist/chronon-installer-1.21.1-demo10.jar)** · [Windows 双击入口](dist/Install%20Chronon%20Demo10.cmd) · [按 K 打开工坊](chronon-loader/client/README.md) · [准备专用服](chronon-loader/factory/README.md) · [保留的 9.1 安装器](dist/chronon-installer-1.21.1-demo9.jar)
 
 **[Beyond Tick · 第 214 至 218 轮](docs/stage-214-218.md)** · [启动 Chronon Loader Demo 9](chronon-loader/power/README.md) · [逐刻对照](docs/tick.html) · [完整循环](experiments/214/README.md) · [原版计划刻](experiments/215/README.md) · [百万读者](experiments/217/README.md) · [供电工坊](experiments/218/README.md) · [阶段复算](tools/beyond_tick.py)
 
@@ -47,6 +47,10 @@
 **给模组作者**　[Chronon 0.1.0-alpha.5 库](dist/chronon-neoforge-1.21.1-0.1.0-alpha.5.jar) · [压机迁移与调度 API](docs/scheduler.md) · [批量查询接入](docs/library.md)
 
 [实验 222　Demo 10 · 跨区块双仓配送](experiments/222/README.md) · [安装和扩建工坊](chronon-loader/factory/README.md)
+
+[实验 221　Demo 10 · 客户端工坊控制与实物提货](experiments/221/README.md)
+
+[实验 219　玩家覆盖、模拟范围和刻间工作](experiments/219/README.md) · [逐窗对照](docs/chunks.html)
 
 [实验 218　双电源工坊与原版调度交叉验证](experiments/218/README.md)
 

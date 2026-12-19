@@ -1,0 +1,23 @@
+{
+  "profile": "1.21.1-Chronon-Demo10",
+  "installer": "fe5f54f813454af6949b3b9b6595765b763fec64fe61c5d5384a0a9a34d6f3ad",
+  "entry": "ad21b494aee3554793f538034099a5cc61b82dd04366cab19c84b70f84001aec",
+  "server": "54e9a91bd9bb3064f98b48348f45d16a6ca070a2fada790756070428c9ff98a5",
+  "demo": "vanilla",
+  "client": {
+    "jar": "30c73b1c5da787909b2f73340419fdf13b9def88",
+    "version": "d94fe37c585b32cc6b495ea6702fa5229a704185",
+    "libraries": 55,
+    "assets": "50752437fc06162c9a4688a42a88313f3578c23b",
+    "loadingFrames": 89,
+    "replies": [],
+    "framebuffer": "fe0c386d0049ba81cb3f0a4d31c224d225e84cecba440783009a7b46efe9154f"
+  },
+  "checked": [
+    "same GLFW window",
+    "loading",
+    "join",
+    "chat",
+    "unsupported command tree"
+  ]
+}

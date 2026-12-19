@@ -6,6 +6,7 @@ import java.awt.image.*;
 
 /** The 640-unit composition from docs/identity/hourglass.html. One renderer per surface. */
 public final class Glass {
+    static final String DEMO="10";
     private static final int[][] SHAPES={
         {0,-231,174,-150,0,-69,-174,-150},
         {-134,-117,0,-55,134,-117,134,-82,94,-82,94,-56,56,-56,56,-30,-56,-30,-56,-56,-94,-56,-94,-82,-134,-82}
@@ -191,7 +192,7 @@ public final class Glass {
             g.setFont(row==0?BRAND:SMALL);
             g.drawString(row==0?"C H R O N O N":"MINECRAFT  1.21.1",34,y);
             g.setFont(SMALL);
-            String text=row==0?"LOADER  /  09":percent+"%";
+            String text=row==0?"LOADER  /  "+DEMO:percent+"%";
             g.drawString(text,right-g.getFontMetrics().stringWidth(text),y);
             if(row==1) {
                 g.fillRect(34,bottom,(right-34)*percent/100,3);

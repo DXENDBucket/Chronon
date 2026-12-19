@@ -4,7 +4,11 @@
 
 ## 最新证据
 
-[实验 222 · Demo 10 跨区块双仓配送](../experiments/222/README.md)　11 份独立模组，实服控制台扩到第三个区块。断缆、拆桶、阻塞、恢复与两次冷启共 48 波，核对七件实物仅交付一次。第 219、220 轮的玩家覆盖和保存扫描另行采集。
+[实验 222 · Demo 10 跨区块双仓配送](../experiments/222/README.md)　11 份独立模组，实服控制台扩到第三个区块。断缆、拆桶、阻塞、恢复与两次冷启共 48 波，核对七件实物仅交付一次。
+
+[实验 221 · 游戏内工坊](../experiments/221/README.md)　真实客户端回执与两仓实物交付，停服重开继续使用电源和配送配置。
+
+[实验 219 · 第二名玩家站在哪里](../experiments/219/README.md) · [逐窗对照](chunks.html)　18 个 JVM、13,824 个完整实服间隔。双人重合与远隔时每刻分别执行 163 和 326 个区块。正常单人稳定段每刻检查 1,521 次保存资格，冲刺时为零。候选、附近询问、居住时间与方块模拟必须分开核对。
 
 [Beyond Tick · 第 214 至 218 轮](stage-214-218.md) · [玩 Demo 9](../chronon-loader/power/README.md) · [逐刻对照](tick.html) · [复算](../tools/beyond_tick.py)
 
@@ -26,7 +30,7 @@
 
 [Demo 10 双仓工坊](../chronon-loader/factory/README.md) 用 [loader_factory.py](../tools/loader_factory.py) 单独安装，端口 25581。主仓和次仓在该端口实际轮到时读取并选出一仓。每波只试一次，保留红石、取消和阻塞。已验证正常停服快照恢复，未承诺断电后跨系统事务。旧工坊继续使用各自的版本和存档。
 
-**[安装 Chronon 客户端 · Java 21](../dist/chronon-installer-1.21.1-demo9.jar)** · [Windows 双击入口](../dist/Install%20Chronon.cmd) · [安装、预览与卸载](../chronon-loader/client/README.md)。安装器写入独立版本 1.21.1-Chronon-Demo9.1 和 0.9.1 启动库，保留旧实例。首次资源加载在同一 GLFW 窗口内显示[时子沙漏](../chronon-loader/client/loading.mp4)和真实进度。窗口仍由 Minecraft 创建，模拟仍在专用服。没有修改玩家现有实例或代替启动器的登录。
+**[安装 Demo 10 客户端 · Java 21](../dist/chronon-installer-1.21.1-demo10.jar)** · [Windows 双击入口](../dist/Install%20Chronon%20Demo10.cmd) · [安装与操作](../chronon-loader/client/README.md)。安装器写入独立版本 1.21.1-Chronon-Demo10 和 0.10.0 启动库，保留 [Demo 9.1 安装器](../dist/chronon-installer-1.21.1-demo9.jar)。同一 GLFW 窗口保留[沙漏加载画面](../chronon-loader/client/loading.mp4)。进服按 K 读取与配置工坊，按回执更新。各次读取可能跨刻，超时不重试写入。窗口由 Minecraft 创建，模拟仍在专用服。
 
 [Demo 9](../chronon-loader/power/README.md) 由 [loader_power.py](../tools/loader_power.py) 安装到新目录。九个原生模组。专用本机生存世界，与 [Demo 8](../chronon-loader/depot/README.md) 分离。原版管理玩家、实物、漏斗和红石，Chronon 管理已收原料、能源、配方、加工与仓储。只在单独的 [runtime 安装](../tools/loader_runtime.py) 允许 --wave 接管区块内方块与流体计划刻，优先级和保存遍历反例禁止把它设为默认。
 

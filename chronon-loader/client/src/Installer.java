@@ -115,7 +115,7 @@ public final class Installer {
         }.execute();
     }
     private void open() {
-        window=new JFrame("Chronon Loader  /  Demo 9");
+        window=new JFrame("Chronon Loader  /  Demo "+Glass.DEMO);
         window.setIconImage(Hourglass.icon());
         window.setContentPane(main);
         window.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
