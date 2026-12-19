@@ -1,0 +1,5 @@
+difficulty=normal
+simulation-distance=5
+spawn-animals=true
+spawn-monsters=true
+view-distance=8
