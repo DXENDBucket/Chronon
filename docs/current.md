@@ -4,6 +4,8 @@
 
 ## 最新证据
 
+[实验 214 · 两次 Tick 之间的真实工作](../experiments/214/README.md)　1,024 端口，去限速空服 0.870 ms，20 TPS 空服 1.546 ms，在线静止 3.576 ms，持续查仓 3.048 ms。72 次持续请求全部在旧计时外。
+
 [Beyond Visibility · 第 207 至 213 轮](stage-207-213.md) · [玩 Demo 8](../chronon-loader/depot/README.md) · [逐刻对照](visibility.html) · [复算](../tools/beyond_visibility.py)
 
 [实验 213 · 持续查仓与刻间工作](../experiments/213/README.md)　1,024 个端口，78 个原版客户端回执与实时库存相符。在线稳定段均值中位数 3.53 ms。72 次连续查询都在主刻外处理。
@@ -48,7 +50,7 @@
 
 Beyond Tick 与 Demo 9 收尾后，优先做[客户端安装器与启动界面](roadmap.md#beyond-tick-和-demo-9-收尾后优先做客户端安装器)。保留用户已有的 NeoForge 实例。
 
-[阶段路线图与可复制目标](roadmap.md)　把刻间实际执行和主动限速分开后，主循环还有哪些可以避免的工作？
+[阶段路线图与可复制目标](roadmap.md)　保留完整主循环，能否接管原版方块和流体的局部预约？
 
 先对 213 同一份入库快照补在线静止组，拆命令生效、主刻、刻间任务与实际 park，校准 GC/JIT。207 的 390 ms 开闸慢刻仍待解释。保留按 32 刻开窗的持续容量和完整输入进度。
 

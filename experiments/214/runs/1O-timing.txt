@@ -1,0 +1,57 @@
+ChrononTest joined the game
+Teleported ChrononTest to 12.500000, -60.000000, 3.500000
+LIVE reply bank=0 slot=99999999 stone,slate,cap=320,0,512
+REQUEST 1541 0 2146600 false
+READY 520
+LIVE reply bank=0 slot=99999999 stone,slate,cap=312,0,512
+REQUEST 1614 15 349200 false
+LIVE reply bank=0 slot=99999999 stone,slate,cap=300,0,512
+REQUEST 1636 37 250000 false
+LIVE reply bank=0 slot=99999999 stone,slate,cap=288,0,512
+REQUEST 1657 58 289600 false
+LIVE reply bank=0 slot=99999999 stone,slate,cap=280,0,512
+REQUEST 1679 80 270700 false
+LIVE reply bank=0 slot=99999999 stone,slate,cap=268,0,512
+REQUEST 1701 102 246500 false
+LIVE reply bank=0 slot=99999999 stone,slate,cap=256,0,512
+REQUEST 1722 123 275900 false
+LIVE reply bank=0 slot=99999999 stone,slate,cap=244,0,512
+REQUEST 1745 146 258500 false
+LIVE reply bank=0 slot=99999999 stone,slate,cap=236,0,512
+REQUEST 1766 167 185200 false
+LIVE reply bank=0 slot=99999999 stone,slate,cap=224,0,512
+REQUEST 1788 189 190600 false
+LIVE reply bank=0 slot=99999999 stone,slate,cap=212,0,512
+REQUEST 1809 210 338600 false
+LIVE reply bank=0 slot=99999999 stone,slate,cap=204,0,512
+REQUEST 1831 232 210400 false
+LIVE reply bank=0 slot=99999999 stone,slate,cap=192,0,512
+REQUEST 1853 254 218100 false
+LIVE reply bank=0 slot=99999999 stone,slate,cap=180,0,512
+REQUEST 1875 276 366000 false
+LIVE reply bank=0 slot=99999999 stone,slate,cap=168,0,512
+REQUEST 1896 297 246200 false
+LIVE reply bank=0 slot=99999999 stone,slate,cap=160,0,512
+REQUEST 1919 320 287400 false
+LIVE reply bank=0 slot=99999999 stone,slate,cap=148,0,512
+REQUEST 1940 341 256900 false
+LIVE reply bank=0 slot=99999999 stone,slate,cap=136,0,512
+REQUEST 1961 362 277000 false
+LIVE reply bank=0 slot=99999999 stone,slate,cap=124,0,512
+REQUEST 1984 385 240200 false
+LIVE reply bank=0 slot=99999999 stone,slate,cap=116,0,512
+REQUEST 2006 407 165700 false
+LIVE reply bank=0 slot=99999999 stone,slate,cap=104,0,512
+REQUEST 2027 428 203300 false
+LIVE reply bank=0 slot=99999999 stone,slate,cap=92,0,512
+REQUEST 2049 450 188400 false
+LIVE reply bank=0 slot=99999999 stone,slate,cap=84,0,512
+REQUEST 2070 471 332600 false
+LIVE reply bank=0 slot=99999999 stone,slate,cap=72,0,512
+REQUEST 2092 493 173700 false
+LIVE reply bank=0 slot=99999999 stone,slate,cap=60,0,512
+REQUEST 2114 515 180100 false
+LIVE measured 768
+LIVE reply bank=0 slot=99999999 stone,slate,cap=0,0,0
+REQUEST 2388 768 413200 false
+ChrononTest left the game

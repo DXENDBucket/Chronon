@@ -42,6 +42,8 @@
 
 **给模组作者**　[Chronon 0.1.0-alpha.5 库](dist/chronon-neoforge-1.21.1-0.1.0-alpha.5.jar) · [压机迁移与调度 API](docs/scheduler.md) · [批量查询接入](docs/library.md)
 
+[实验 214　两次 Tick 之间的真实工作](experiments/214/README.md)
+
 [实验 213　持续查仓与刻间工作](experiments/213/README.md)
 
 [实验 212　分仓与合仓的存储和实物交付](experiments/212/README.md)

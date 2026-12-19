@@ -1,0 +1,15 @@
+0 net/minecraft/server/MinecraftServer v_()V
+1 bph b(Ljava/util/function/BooleanSupplier;)V
+2 net/minecraft/server/MinecraftServer b(Laln;)V
+3 aqs d()Z
+4 bph A()V
+5 vt b(Lzg;Lwg;Z)V
+6 net/minecraft/server/MinecraftServer b(ZZZ)Z
+7 aqv m()V
+8 dcw T()V
+9 aqs t()V
+10 aqb b(Ljava/util/function/BooleanSupplier;)V
+11 art c()V
+12 bph i(Ljava/lang/Runnable;)V
+13 wd decode(Lio/netty/channel/ChannelHandlerContext;Lio/netty/buffer/ByteBuf;Ljava/util/List;)V
+14 we encode(Lio/netty/channel/ChannelHandlerContext;Ljava/lang/Object;Lio/netty/buffer/ByteBuf;)V
