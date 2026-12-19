@@ -4,6 +4,8 @@
 
 **[安装 Chronon 客户端 · Demo 10 · Java 21](dist/chronon-installer-1.21.1-demo10.jar)** · [Windows 双击入口](dist/Install%20Chronon%20Demo10.cmd) · [按 K 打开工坊](chronon-loader/client/README.md) · [准备专用服](chronon-loader/factory/README.md) · [保留的 9.1 安装器](dist/chronon-installer-1.21.1-demo9.jar)
 
+**[Beyond Chunks · 第 219 至 225 轮](docs/stage-219-225.md)** · [客户端实拍](experiments/221/demo10/workshop.png) · [双仓实服](experiments/222/README.md) · [多人延迟](docs/chunks.html) · [逐格查看共同激活](docs/witness.html) · [阶段复算](tools/beyond_chunks.py)
+
 **[Beyond Tick · 第 214 至 218 轮](docs/stage-214-218.md)** · [启动 Chronon Loader Demo 9](chronon-loader/power/README.md) · [逐刻对照](docs/tick.html) · [完整循环](experiments/214/README.md) · [原版计划刻](experiments/215/README.md) · [百万读者](experiments/217/README.md) · [供电工坊](experiments/218/README.md) · [阶段复算](tools/beyond_tick.py)
 
 **[Beyond Visibility · 第 207 至 213 轮](docs/stage-207-213.md)** · [启动 Chronon Loader Demo 8](chronon-loader/depot/README.md) · [逐刻对照](docs/visibility.html) · [玩家查仓与 40,960 件出库](experiments/213/README.md) · [受控写入](experiments/211/README.md) · [玩家在线成本](experiments/207/README.md) · [整阶段复算](tools/beyond_visibility.py)
@@ -46,9 +48,17 @@
 
 **给模组作者**　[Chronon 0.1.0-alpha.5 库](dist/chronon-neoforge-1.21.1-0.1.0-alpha.5.jar) · [压机迁移与调度 API](docs/scheduler.md) · [批量查询接入](docs/library.md)
 
+[实验 225　两个玩家能否共同激活一个区块](experiments/225/README.md) · [实服逐格回放](docs/witness.html)
+
+[实验 224　模拟和自然刷怪的覆盖范围](experiments/224/README.md)
+
+[实验 223　哪些区块可以省去本刻的模拟资格查询](experiments/223/README.md)
+
 [实验 222　Demo 10 · 跨区块双仓配送](experiments/222/README.md) · [安装和扩建工坊](chronon-loader/factory/README.md)
 
 [实验 221　Demo 10 · 客户端工坊控制与实物提货](experiments/221/README.md)
+
+[实验 220　冲刺预算、保存资格和卸载回调](experiments/220/README.md)
 
 [实验 219　玩家覆盖、模拟范围和刻间工作](experiments/219/README.md) · [逐窗对照](docs/chunks.html)
 
