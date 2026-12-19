@@ -22,6 +22,8 @@
 
 ## 当前决定
 
+**[安装 Chronon 客户端 · Java 21](../dist/chronon-installer-1.21.1-demo9.jar)** · [Windows 双击入口](../dist/Install%20Chronon.cmd) · [安装、预览与卸载](../chronon-loader/client/README.md)。安装器写入独立版本和启动库，启动时显示时子沙漏，模拟仍在专用服。没有修改玩家现有实例或代替启动器的登录。
+
 [Demo 9](../chronon-loader/power/README.md) 由 [loader_power.py](../tools/loader_power.py) 安装到新目录。九个原生模组。专用本机生存世界，与 [Demo 8](../chronon-loader/depot/README.md) 分离。原版管理玩家、实物、漏斗和红石，Chronon 管理已收原料、能源、配方、加工与仓储。只在单独的 [runtime 安装](../tools/loader_runtime.py) 允许 --wave 接管区块内方块与流体计划刻，优先级和保存遍历反例禁止把它设为默认。
 
 100 μs 始终针对改造后完整服务端。优先看起点到下一起点、只扣主动限速的 loop，保留 tick 和分段对照。记录刻间任务、排队、编解码和回执。不能把扣掉主动等待的主线程墙钟等同全部线程 CPU 时间。
@@ -45,8 +47,6 @@
 差分日志仅在隔离回放中生效。研究读取器必须联合读取旧快照和已提交帧。原版、备份和其他模组在导出前看不到新状态。没有持久化的独立确认下界，无法发现完整尾帧丢失。禁止把日志确认当成原版存档更新，保留旧快照与日志，验证导出前不做切换。
 
 ## 下一个问题
-
-Beyond Tick 与 Demo 9 收尾后，优先做[客户端安装器与启动界面](roadmap.md#beyond-tick-和-demo-9-收尾后优先做客户端安装器)。保留用户已有的 NeoForge 实例。
 
 [阶段路线图与可复制目标](roadmap.md)　拆开玩家在场的区块模拟与区块维护成本。
 
