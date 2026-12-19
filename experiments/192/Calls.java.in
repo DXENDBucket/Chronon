@@ -1,0 +1,35 @@
+// Bound to the same classes and public methods used by Adapter's reflective path.
+    public Object resolve(Object world,Object address) {
+        var level=(@Level@)world;
+        var pos=(@BlockPos@)address;
+        return level.@isLoaded@(pos)?level.@getBlockEntity@(pos):null;
+    }
+
+    public boolean hold(Object world,Object address) {
+        var level=(@Level@)world;
+        var pos=(@BlockPos@)address;
+        return !level.@isLoaded@(pos) || level.@hasNeighborSignal@(pos);
+    }
+
+    public boolean allowed(Object obj) {
+        return obj instanceof @BarrelBlockEntity@ box && box.@getLootTable@()==null;
+    }
+
+    public int count(Object obj,int slot,Object expected) {
+        var s=((@Container@)obj).@getItem@(slot);
+        if (s.@isEmpty@()) return 0;
+        if (s.@item@()!=expected || !s.@getComponentsPatch@().@plain@()) return -1;
+        return s.@getCount@();
+    }
+
+    public void write(Object obj,int slot,Object kind,int amount) {
+        ((@Container@)obj).@setItem@(slot,new @ItemStack@((@ItemLike@)kind,amount));
+    }
+
+    public void publish(Object storage,Object resource,int[] data) {
+        var tag=new @CompoundTag@();
+        tag.@putIntArray@("ledger",data);
+        ((@CommandStorage@)storage).@set@((@ResourceLocation@)resource,tag);
+    }
+
+    public long time(Object world) { return ((@Level@)world).@getGameTime@(); }
