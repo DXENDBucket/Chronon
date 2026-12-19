@@ -1,0 +1,20 @@
+    // Keep the first eight stages intact. All branches start with the same in-flight cut.
+    static final int[] PAIRS={1,1,1,512,256,64,4096,2048,512,512,1,1};
+    static final int[] REPEAT={1,2,8,1,2,8,1,2,8,8,2,2};
+    static final int[] FANS={8192,8192,8192,8192,8192,8192,8192,8192,8192,8192,65536,1048576};
+    int branch;
+
+    public void accept(Invalidation.Handle handle) {
+        // Runtime permutation of disjoint pairs, then repeated real single-item moves.
+        int shift=(r.step*101+17)&4095;
+        int stride=(r.step*38+43)&4095;
+        int repeat=branch<0?1:REPEAT[branch];
+        for (int k=0;k<pairs;k++) {
+            int from=branch<0?0:2*((shift+k*stride)&4095);
+            for (int j=0;j<repeat;j++) {
+                boolean flip=undo^(branch==9 && (j&1)!=0);
+                handle.transfer(from+(flip?1:0),from+(flip?0:1));
+            }
+        }
+    }
+

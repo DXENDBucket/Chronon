@@ -1,0 +1,38 @@
+    /** A terminal quantity at a closed write barrier. No input-order callbacks within the barrier. */
+    public void replaced(int lane,int next) {
+        check();
+        require(lane>=0 && lane<SIZE && next>=0 && next<=27*64,"invalid replacement");
+        if (!ready) return;
+        int old=live[lane];
+        long w=weight[lane];
+        base+=2L*(next-old)*w;
+        int lo=Math.min(old,next),hi=Math.min(Math.max(old,next),LIMIT);
+        long change=next>old?w:-w;
+        for (int t=lo+1;t<=hi;t++) level[t]+=change;
+        live[lane]=next;
+    }
+
+    private static final boolean COPY=Boolean.getBoolean("copy217");
+
+    // The first full period starts AFTER the last possible barrier. All slots are still published.
+    private void repeatTail(int fan) {
+        int width=threshold.length;
+        require(mode.equals("D") && callbacks==2+width && ready,"no stable period");
+        long factor=1,block=0,offset=0;
+        for (int i=0;i<width;i++) {
+            factor*=FACTOR;
+            block=block*FACTOR+results[2+i]+i;
+            offset=offset*FACTOR+1;
+        }
+        for (int dest=callbacks;dest<fan;) {
+            int count=Math.min(dest-2,fan-dest);
+            System.arraycopy(results,2,results,dest,count);
+            dest+=count;
+        }
+        while (callbacks+width<=fan) {
+            answer=answer*factor+block+offset*callbacks;
+            callbacks+=width;
+        }
+        for (;callbacks<fan;callbacks++) answer=answer*FACTOR+results[callbacks]+callbacks;
+    }
+

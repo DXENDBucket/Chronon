@@ -42,6 +42,8 @@
 
 **给模组作者**　[Chronon 0.1.0-alpha.5 库](dist/chronon-neoforge-1.21.1-0.1.0-alpha.5.jar) · [压机迁移与调度 API](docs/scheduler.md) · [批量查询接入](docs/library.md)
 
+[实验 217　多件写入与百万读者的有序发布](experiments/217/README.md)
+
 [实验 216　Demo 9 · 双电源铜管工坊](experiments/216/README.md)
 
 [实验 215　原版方块和流体计划刻的有序队列](experiments/215/README.md)

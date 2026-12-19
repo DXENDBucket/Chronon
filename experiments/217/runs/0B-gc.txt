@@ -1,0 +1,3 @@
+[10435300ns][gc] Using G1
+[525231699ns][gc] GC(0) Pause Young (Normal) (G1 Evacuation Pause) 34M->13M(512M) 3.286ms
+[1582065300ns][gc] GC(1) Pause Young (Normal) (G1 Evacuation Pause) 47M->14M(512M) 2.021ms

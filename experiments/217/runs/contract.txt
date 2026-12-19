@@ -1,0 +1,2 @@
+ranges=256 thresholds=16 modes=WDLB staleAmount=D staleAddress=WDLB periods=11 copy=false
+ranges=256 thresholds=16 modes=WDLB staleAmount=D staleAddress=WDLB periods=11 copy=true

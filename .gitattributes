@@ -6,3 +6,6 @@ experiments/**/results/** -text
 experiments/10/control/*.csv -text
 gradlew.bat text eol=crlf
 *.jar binary
+# These hashed source fragments include the separator before the next generated Java method.
+experiments/217/Commands.java.in whitespace=-blank-at-eof
+experiments/217/Replace.java.in whitespace=-blank-at-eof
