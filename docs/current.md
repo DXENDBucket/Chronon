@@ -4,6 +4,8 @@
 
 ## 最新证据
 
+[实验 215 · 原版方块和流体计划刻的有序队列](../experiments/215/README.md)　19,984 项顺序预约每刻省 1.99–2.98 ms。交错优先级三组 P99 均恶化。保存和惰性遍历需精确还原 Java 堆。
+
 [实验 214 · 两次 Tick 之间的真实工作](../experiments/214/README.md)　1,024 端口，去限速空服 0.870 ms，20 TPS 空服 1.546 ms，在线静止 3.576 ms，持续查仓 3.048 ms。72 次持续请求全部在旧计时外。
 
 [Beyond Visibility · 第 207 至 213 轮](stage-207-213.md) · [玩 Demo 8](../chronon-loader/depot/README.md) · [逐刻对照](visibility.html) · [复算](../tools/beyond_visibility.py)
@@ -50,7 +52,7 @@
 
 Beyond Tick 与 Demo 9 收尾后，优先做[客户端安装器与启动界面](roadmap.md#beyond-tick-和-demo-9-收尾后优先做客户端安装器)。保留用户已有的 NeoForge 实例。
 
-[阶段路线图与可复制目标](roadmap.md)　保留完整主循环，能否接管原版方块和流体的局部预约？
+[阶段路线图与可复制目标](roadmap.md)　把原版队列带回可玩的工业系统，实际命中多少？
 
 先对 213 同一份入库快照补在线静止组，拆命令生效、主刻、刻间任务与实际 park，校准 GC/JIT。207 的 390 ms 开闸慢刻仍待解释。保留按 32 刻开窗的持续容量和完整输入进度。
 
