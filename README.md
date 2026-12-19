@@ -2,6 +2,8 @@
 
 在固定的世界、规则和输入下，研究 Minecraft 服务端模拟延迟和可持续规模。100 μs 是明确负载下完整服务端 Tick 的长期挑战目标。每轮看相同工作下的耗时分布、资源代价与持续容量。
 
+**[Beyond Visibility · 第 207 至 213 轮](docs/stage-207-213.md)** · [启动 Chronon Loader Demo 8](chronon-loader/depot/README.md) · [逐刻对照](docs/visibility.html) · [玩家查仓与 40,960 件出库](experiments/213/README.md) · [受控写入](experiments/211/README.md) · [玩家在线成本](experiments/207/README.md) · [整阶段复算](tools/beyond_visibility.py)
+
 **[Beyond Host · 第 200 至 206 轮](docs/stage-200-206.md)** · [启动 Chronon Loader Demo 7](chronon-loader/network/README.md) · [逐刻对照](docs/host.html) · [1,024 端口在线实测](experiments/206/README.md) · [跨模组执行](experiments/204/README.md) · [玩家存档错代](experiments/203/README.md) · [宿主成本](experiments/200/README.md) · [整阶段复算](tools/beyond_host.py)
 
 **[Beyond Ownership · 第 192 至 199 轮](docs/stage-192-199.md)** · [启动 Chronon Loader Demo 6](chronon-loader/buildable/README.md) · [逐刻对照](docs/ownership.html) · [库存归属](experiments/193/README.md) · [存档错代](experiments/195/README.md) · [生产工坊](experiments/198/README.md) · [压力上限](experiments/199/README.md) · [整阶段复算](tools/beyond_ownership.py)
