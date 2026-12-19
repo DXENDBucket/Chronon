@@ -22,7 +22,7 @@
 
 ## 当前决定
 
-**[安装 Chronon 客户端 · Java 21](../dist/chronon-installer-1.21.1-demo9.jar)** · [Windows 双击入口](../dist/Install%20Chronon.cmd) · [安装、预览与卸载](../chronon-loader/client/README.md)。安装器写入独立版本和启动库，启动时显示时子沙漏，模拟仍在专用服。没有修改玩家现有实例或代替启动器的登录。
+**[安装 Chronon 客户端 · Java 21](../dist/chronon-installer-1.21.1-demo9.jar)** · [Windows 双击入口](../dist/Install%20Chronon.cmd) · [安装、预览与卸载](../chronon-loader/client/README.md)。安装器写入独立版本 1.21.1-Chronon-Demo9.1 和 0.9.1 启动库，保留旧实例。首次资源加载在同一 GLFW 窗口内显示[时子沙漏](../chronon-loader/client/loading.mp4)和真实进度。窗口仍由 Minecraft 创建，模拟仍在专用服。没有修改玩家现有实例或代替启动器的登录。
 
 [Demo 9](../chronon-loader/power/README.md) 由 [loader_power.py](../tools/loader_power.py) 安装到新目录。九个原生模组。专用本机生存世界，与 [Demo 8](../chronon-loader/depot/README.md) 分离。原版管理玩家、实物、漏斗和红石，Chronon 管理已收原料、能源、配方、加工与仓储。只在单独的 [runtime 安装](../tools/loader_runtime.py) 允许 --wave 接管区块内方块与流体计划刻，优先级和保存遍历反例禁止把它设为默认。
 

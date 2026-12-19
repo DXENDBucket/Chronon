@@ -12,6 +12,19 @@ ROOT=Path(__file__).resolve().parents[1]
 SRC=ROOT/"chronon-loader/client/src"
 RELEASE=ROOT/"dist/chronon-installer-1.21.1-demo9.jar"
 PREFIX="dev/chronon/client/"
+GAME=Path.home()/".gradle/caches/neoformruntime/artifacts/minecraft_1.21.1_client.jar"
+GAME_SHA256="499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99"
+ADAPTERS=("ChrononQueue","ChrononOverlay")
+
+
+def relocate(data):
+    # Java source referencing Mojang's unnamed types must compile in the unnamed package.
+    # Move only our two classes into our own package. Never edit or include game classes.
+    def utf(name):
+        return b"\x01"+len(name).to_bytes(2,"big")+name.encode("ascii")
+    for name in ADAPTERS:
+        data=data.replace(utf(name),utf(PREFIX+name))
+    return data
 
 
 def jar(files):
@@ -25,13 +38,19 @@ def jar(files):
     return out.getvalue()
 
 
-def build(jdk):
+def build(jdk,client=GAME):
+    if hashlib.sha256(client.read_bytes()).hexdigest()!=GAME_SHA256:
+        raise ValueError("expected the original Minecraft Java 1.21.1 client")
     with tempfile.TemporaryDirectory() as t:
         subprocess.run([jdk/"bin/javac","-proc:none","--release","21","-encoding","UTF-8","-g:none",
-                        "-d",t,*sorted(SRC.glob("*.java"))],check=True)
+                        "-cp",client,"-d",t,*sorted(SRC.glob("*.java")),
+                        *sorted((SRC.parent/"minecraft").glob("*.java"))],check=True)
         classes={PREFIX+p.name:p.read_bytes() for p in (Path(t)/PREFIX).glob("*.class")}
-        boot=jar({name:data for name,data in classes.items() if not name.startswith(PREFIX+"Install")})
-        return jar({name:data for name,data in classes.items() if not name.startswith(PREFIX+"Bootstrap")}|
+        def selected(names):
+            return {PREFIX+k+".class":classes[PREFIX+k+".class"] for k in names}
+        adapters={PREFIX+k+".class":relocate((Path(t)/(k+".class")).read_bytes()) for k in ADAPTERS}
+        boot=jar(selected(["Bootstrap","Glass"])|adapters)
+        return jar(selected(["Installer","Installer$1","Install","Hourglass","Glass"])|
                    {"chronon-client.jar":boot,"META-INF/MANIFEST.MF":
                     b"Manifest-Version: 1.0\r\nMain-Class: dev.chronon.client.Installer\r\n\r\n"})
 
@@ -40,10 +59,11 @@ if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--jdk",type=Path,default=Path(os.environ.get("JDK21",os.environ.get("JAVA_HOME",
                                                            "C:/Program Files/Java/jdk-21"))))
+    p.add_argument("--client",type=Path,default=GAME)
     p.add_argument("--output",type=Path,default=RELEASE)
     p.add_argument("--check",action="store_true")
     args=p.parse_args()
-    data=build(args.jdk)
+    data=build(args.jdk,args.client)
     if args.check:
         if data!=args.output.read_bytes(): raise ValueError("different installer")
     else:

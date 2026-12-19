@@ -16,8 +16,8 @@ import loader_runtime
 import power216_runs as qa
 from power216_runs import lab,client,check
 
-ID="1.21.1-Chronon-Demo9"
-LIB="dev/chronon/chronon-client/0.9.0/chronon-client-0.9.0.jar"
+ID="1.21.1-Chronon-Demo9.1"
+LIB="dev/chronon/chronon-client/0.9.1/chronon-client-0.9.1.jar"
 
 
 def install(root,jar,version,package):
@@ -29,9 +29,12 @@ def install(root,jar,version,package):
     shutil.copyfile(version,base/"1.21.1.json")
     check(client.sha1(jar)==client.CLIENT and client.sha1(version)==qa.VERSION,"pinned game")
     target=root/"versions"/ID
+    previous=root/"versions/1.21.1-Chronon-Demo9/fixture"
+    previous.parent.mkdir()
+    previous.write_bytes(b"original Demo 9")
     marker=root/"launcher_profiles.json"
     marker.write_bytes(b"do not parse or replace")
-    cmd=[lab.BIN/"java","-Dstderr.encoding=UTF-8","-Duser.home="+str(root.parent/"empty"),"-jar",package,"--install",root,"--offline"]
+    cmd=[lab.BIN/"java","-Dstderr.encoding=UTF-8","-Dstdout.encoding=UTF-8","-Duser.home="+str(root.parent/"empty"),"-jar",package,"--install",root,"--offline"]
     def reject(reason):
         run=subprocess.run(cmd,stdout=subprocess.PIPE,stderr=subprocess.PIPE)
         check(run.returncode!=0 and reason.encode("utf8") in run.stderr,"refuse "+reason)
@@ -45,6 +48,7 @@ def install(root,jar,version,package):
     check(not target.exists() and not library.exists(),"tampered metadata")
     shutil.copyfile(version,v)
     subprocess.run(cmd,check=True)
+    check(previous.read_bytes()==b"original Demo 9","replaced previous version")
     digests=lab.manifest(root)
     reject("已有 "+ID)
     check(lab.manifest(root)==digests and marker.read_bytes()==b"do not parse or replace","mutated install")
@@ -59,7 +63,7 @@ def install(root,jar,version,package):
     check(expected==spec and client.sha1(target/(ID+".jar"))==client.CLIENT,"profile")
     entry=extra["downloads"]["artifact"]
     check(entry["path"]==LIB and entry["sha1"]==client.sha1(library) and
-          entry["size"]==library.stat().st_size and extra["name"]=="dev.chronon:chronon-client:0.9.0","library")
+          entry["size"]==library.stat().st_size and extra["name"]=="dev.chronon:chronon-client:0.9.1","library")
     with ZipFile(package) as archive:
         check(library.read_bytes()==archive.read("chronon-client.jar"),"client entry")
     # A manual uninstall moves the entire profile aside. Never discard launcher-owned data.
@@ -77,7 +81,7 @@ def install(root,jar,version,package):
     return profile
 
 
-def splash(c):
+def floating_splash(c):
     seen=[]
     @ct.WINFUNCTYPE(w.BOOL,w.HWND,w.LPARAM)
     def visit(hwnd,unused):
@@ -116,12 +120,30 @@ def play(root,profile,home,mc,port):
     with qa.Live(home,port,"join","--wave") as s:
         check("LIVE wave constructors=2" in s.read(),"hook")
         with c:
-            until=time.monotonic()+15
-            while not splash(c):
-                check(not c.exited(50) and time.monotonic()<until,"splash")
+            logfile=folder/"logs/latest.log"
+            until=time.monotonic()+150
+            handle=None
+            in_game=False
+            while True:
+                check(not c.exited(90) and time.monotonic()<until,"game startup timed out")
+                check(not floating_splash(c),"unexpected separate splash window")
+                hwnd=c.window()
+                if hwnd:
+                    if handle is None: handle=hwnd.value
+                    check(handle==hwnd.value,"game window replaced")
+                if not logfile.exists(): continue
+                log=logfile.read_text(encoding="utf8",errors="replace")
+                check("Chronon overlay disabled" not in log and "Chronon display unavailable" not in log,"overlay")
+                if "Chronon loading in game " in log and "Chronon loading complete frames=" not in log:
+                    in_game=in_game or bool(hwnd)
+                if "Chronon loading complete frames=" in log:
+                    frames=int(log.split("Chronon loading complete frames=")[1].splitlines()[0])
+                    check(in_game and frames>=2,"no animated loading overlay")
+                    break
+            print("Native loading frames",frames,flush=True)
             s.wait("ChrononTest joined the game",timeout=160)
             time.sleep(4)
-            check(c.window() and not splash(c),"game window")
+            check(c.window() and c.window().value==handle and not floating_splash(c),"game window")
             qa.issue(s,c,"grid 0","grid=0 recipe=auto")
             qa.issue(s,c,"recipe 0 stone","grid=0 recipe=stone")
             time.sleep(1)
@@ -144,7 +166,7 @@ def run(args):
         subprocess.run(qa.invoke(home,"--prepare"),check=True)
         result=play(root,profile,home,args.minecraft,args.port)
         print(json.dumps(dict(profile=ID,installer=lab.digest(args.installer),entry=lab.digest(root/"libraries"/LIB),
-                              server=server["chronon.jar"],client=result,checked=["splash","join","grid","recipe","cold"]),
+                              server=server["chronon.jar"],client=result,checked=["same GLFW window","loading","join","grid","recipe","cold"]),
                          indent=2))
 
 
