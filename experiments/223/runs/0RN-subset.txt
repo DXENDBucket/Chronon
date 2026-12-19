@@ -1,0 +1,4 @@
+aqs trace
+aqb trace
+apz trace
+measured 768
