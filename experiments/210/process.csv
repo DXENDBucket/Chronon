@@ -1,0 +1,9 @@
+mode,stage,processes,old,new,lost_reply,applied_once
+normal,held,9,7,2,1,9
+normal,barrel,8,6,2,1,8
+normal,player,8,6,2,1,8
+normal,cold,8,6,2,1,8
+sprint,held,9,7,2,1,9
+sprint,barrel,8,6,2,1,8
+sprint,player,8,6,2,1,8
+sprint,cold,8,6,2,1,8

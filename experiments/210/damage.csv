@@ -1,0 +1,11 @@
+mode,stage,referenced_objects,missing_rejected,prefixes_rejected,receipt_prefixes_rejected
+normal,raw,5,5,2045,92
+normal,held,5,5,2056,92
+normal,barrel,5,5,2367,92
+normal,player,5,5,2143,92
+normal,cold,5,5,2156,92
+sprint,raw,5,5,2045,92
+sprint,held,5,5,2055,92
+sprint,barrel,5,5,2367,92
+sprint,player,5,5,2147,92
+sprint,cold,5,5,2162,92

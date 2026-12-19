@@ -1,0 +1,13 @@
+mode,fault,local_receipt,with_external_player_receipt
+normal,missing_witness,refuse,refuse
+normal,tail_lost_witness_survived,refuse,refuse
+normal,witness_rewound,barrel,refuse
+normal,witness_and_tail_rewound,barrel,refuse
+normal,same_ordinal_fork,barrel,refuse
+normal,inherited_page_missing,refuse,refuse
+sprint,missing_witness,refuse,refuse
+sprint,tail_lost_witness_survived,refuse,refuse
+sprint,witness_rewound,barrel,refuse
+sprint,witness_and_tail_rewound,barrel,refuse
+sprint,same_ordinal_fork,barrel,refuse
+sprint,inherited_page_missing,refuse,refuse

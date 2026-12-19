@@ -1,0 +1,3 @@
+mode,initial_holder,claim,duplicate,competing_claim,transfer,stale_retry,final_p1,final_p2
+normal,barrel,p1,already,refused,p1-to-p2,refused,0,1
+sprint,barrel,p1,already,refused,p1-to-p2,refused,0,1

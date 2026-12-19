@@ -1,0 +1,9 @@
+mode,coverage,outcome,new_commit,player,barrel,surplus
+normal,all,correct,1,1,0,0
+normal,declared_unknown,stop,0,-,-,-
+normal,missed_container,wrong,1,1,1,1
+normal,missed_both,wrong,1,0,1,0
+sprint,all,correct,1,1,0,0
+sprint,declared_unknown,stop,0,-,-,-
+sprint,missed_container,wrong,1,1,1,1
+sprint,missed_both,wrong,1,0,1,0

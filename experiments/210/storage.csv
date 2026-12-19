@@ -1,0 +1,11 @@
+mode,stage,epoch,changed,full_B,objects,prepared_B,witness_B,stored_B
+normal,raw,1,3,1849,5,2045,92,2045
+normal,held,2,3,1860,5,2056,92,4101
+normal,barrel,3,2,2171,4,2364,92,6465
+normal,player,4,2,1947,4,1992,92,8457
+normal,cold,5,2,1960,4,2005,92,10459
+sprint,raw,1,3,1849,5,2045,92,2045
+sprint,held,2,3,1859,5,2055,92,4100
+sprint,barrel,3,2,2171,4,2364,92,6464
+sprint,player,4,2,1951,4,1996,92,8460
+sprint,cold,5,2,1966,4,2011,92,10468

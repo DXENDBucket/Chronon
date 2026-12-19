@@ -1,0 +1,13 @@
+{
+  "base": "9e4fff6c2e3531b4925d74e0bfdcb9366710c33f",
+  "python": "3.13.7",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "sources": {
+    "tools/epoch210_runs.py": "053cdb73ecf37fbb920138ae9878b85c516028fe9f7884df9730f4e1033d8e69",
+    "tools/epoch210.py": "ebd1d0f8c85bb534724c83397a7649cd4edffb0912bb046f947c05e4195a7f56",
+    "tools/epoch203_report.py": "3328ad476337f36ff6281b6aa9a95f4c18eb8478f83321da3df6e26c3928163a",
+    "experiments/203/runs/normal/meta.json": "0376e938f7d69fecbd449944488488906c8164586b242309ce03fab4adf9b036",
+    "experiments/203/runs/sprint/meta.json": "b94e619b545d81ee2a2b06a4d4961ef51d3abaa9899aead519e4dffbfdc7fb93"
+  },
+  "process": "cddf9b0f04e18080f050f969511ac9c7b0754f97214aa0f0742261e7a15a8858"
+}
