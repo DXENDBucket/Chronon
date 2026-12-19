@@ -1,0 +1,37 @@
+LIVE module=kiln provider=example.Kiln
+LIVE module=mill provider=example.Mill
+LIVE module=breaker provider=example.Breaker
+LIVE module=panel provider=example.Panel
+LIVE module=outlet provider=example.Outlet
+LIVE tickHook=1
+LIVE ready ports=5 in=1,1,2 out=1,0 active=0 records=1 players=0 mode=scan meanUs=0
+LIVE signal=1061,0,0
+LIVE signal=1061,1,0
+LIVE signal=1061,2,0
+LIVE signal=1061,3,1
+LIVE move=1064,0,99999999,0,-1,-1,0,0,0,0,0,0,0,0,POWER
+LIVE move=1064,1,1,0,-1,-1,0,0,0,0,0,0,0,0,POWER
+LIVE move=1064,2,2,0,0,0,0,0,0,0,0,0,0,0,OPEN
+LIVE move=1064,3,3,1,-3,0,0,0,0,0,0,0,1,0,OPEN
+LIVE move=1064,4,99999999,0,0,0,0,0,0,0,0,0,0,0,OPEN
+[Server] VERIFIED_RELOADED
+LIVE reply port=0 line=3 coal,rawStone,rawSlate,kiln,mill,bricks,slateBricks=0,0,0,0,0,0,1
+LIVE move=1072,0,3,1,2,0,0,0,0,0,0,0,0,0,OPEN
+LIVE move=1072,1,1,0,-1,-1,0,0,0,0,0,0,0,0,POWER
+LIVE move=1072,2,2,0,0,0,0,0,0,0,0,0,0,0,OPEN
+LIVE move=1072,3,3,0,0,0,0,0,0,0,0,0,0,0,OPEN
+LIVE move=1072,4,99999999,0,0,0,0,0,0,0,0,0,0,0,OPEN
+LIVE signal=1074,0,1
+LIVE move=1080,0,3,0,0,0,0,0,0,0,0,0,0,0,OPEN
+LIVE move=1080,1,1,0,-1,-1,0,0,0,0,0,0,0,0,POWER
+LIVE move=1080,2,2,0,0,0,0,0,0,0,0,0,0,0,OPEN
+LIVE move=1080,3,3,0,0,0,0,0,0,0,0,0,0,0,OPEN
+LIVE move=1080,4,99999999,0,0,0,0,0,0,0,0,0,0,0,OPEN
+LIVE move=1088,0,3,0,0,0,0,0,0,0,0,0,0,0,OPEN
+LIVE move=1088,1,1,0,-1,-1,0,0,0,0,0,0,0,0,POWER
+LIVE move=1088,2,2,0,0,0,0,0,0,0,0,0,0,0,OPEN
+LIVE move=1088,3,3,0,0,0,0,0,0,0,0,0,0,0,OPEN
+LIVE move=1088,4,99999999,0,0,0,0,0,0,0,0,0,0,0,OPEN
+LIVE reply ports=5 in=1,1,2 out=1,1 active=0 records=0 players=0 mode=scan meanUs=7282
+All dimensions are saved
+All dimensions are saved
