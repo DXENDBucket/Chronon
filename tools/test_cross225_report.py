@@ -1,3 +1,4 @@
+import csv
 from pathlib import Path
 import tempfile
 import unittest
@@ -75,6 +76,16 @@ class Cross(unittest.TestCase):
             r.report(r.d.EXP,target)
             for f in target.glob("*.csv"):
                 self.assertEqual(f.read_bytes(),(r.d.EXP/f.name).read_bytes(),f.name)
+            with (target/"windows.csv").open() as f:
+                windows=list(csv.DictReader(f))
+            self.assertEqual(len(windows),18)
+            self.assertTrue(all(w["separate"]==w["neither"]==w["updates"]==w["builds"]=="0" for w in windows))
+            self.assertEqual([int(w["other"]) for w in windows],[0]*13+[2,2,2,3,2])
+            with (target/"moved.csv").open() as f:
+                moved=list(csv.DictReader(f))
+            self.assertEqual(len(moved),33)
+            self.assertEqual({(int(v["x"]),int(v["z"])) for v in moved if v["simulation"]=="1"},
+                             {(19,1),(19,11),(18,12),(19,12)})
 
 
 if __name__=="__main__":

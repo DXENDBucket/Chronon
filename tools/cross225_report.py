@@ -70,6 +70,7 @@ def report(root,out):
         for k,(x,y) in enumerate(zip(joint,local,strict=True)):
             if x!=y:
                 tables["witness"].append(dict(target=label,x=k%64-16,z=k//64-16,shared=x,separate=y))
+    static={}
     for j,points in d.PATHS.items():
         check((path/(j+"-profile.txt")).read_text().splitlines()==[
             "difficulty=peaceful","simulation-distance=5","spawn-animals=false","spawn-monsters=false",
@@ -78,6 +79,7 @@ def report(root,out):
         result,trace=one(path,j,second_positions=points)
         summarize(tables,j,result,default_space=False)
         data=gzip.decompress((path/(j+"-cells.bin.gz")).read_bytes())
+        if len(points)==1: static[LABEL[points[0]]]=data[-2048:]
         diff=list(compare(j,data,result[-1]))
         tables["diff"].extend(diff)
         # Independent integer row-span implementation. Check against the frozen
@@ -100,6 +102,9 @@ def report(root,out):
                 tail_simulated=window[-1]["simulated"],tail_inhabited=window[-1]["inhabited"],
                 updates=sum(t["updates"] for t in trace[w*128:(w+1)*128]),
                 builds=sum(t["builds"] for t in trace[w*128:(w+1)*128])))
+    for k,(a,b) in enumerate(zip(static["A"],static["B"],strict=True)):
+        if a!=b:
+            tables["moved"].append(dict(x=k%64-16,z=k//64-16,a=a,b=b,simulation=int(bool((a^b)&16))))
     write(tables,out)
 
 

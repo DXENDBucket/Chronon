@@ -1,0 +1,4 @@
+aqs verify
+aqb verify
+apz verify
+measured 768
