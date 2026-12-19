@@ -4,6 +4,8 @@
 
 ## 最新证据
 
+[实验 222 · Demo 10 跨区块双仓配送](../experiments/222/README.md)　11 份独立模组，实服控制台扩到第三个区块。断缆、拆桶、阻塞、恢复与两次冷启共 48 波，核对七件实物仅交付一次。第 219、220 轮的玩家覆盖和保存扫描另行采集。
+
 [Beyond Tick · 第 214 至 218 轮](stage-214-218.md) · [玩 Demo 9](../chronon-loader/power/README.md) · [逐刻对照](tick.html) · [复算](../tools/beyond_tick.py)
 
 [实验 218 · 双电源工坊与原版调度交叉验证](../experiments/218/README.md)　512 台发电机和 1,024 个端口。40,960 件冷启提货，20,736 次比较器预约，逐刻核对回调顺序和电平。
@@ -21,6 +23,8 @@
 [Beyond Host](stage-200-206.md)保留 [Demo 7](../chronon-loader/network/README.md)、真实管线、联合观察、JFR 和保存对照。[Beyond Ownership](stage-192-199.md)覆盖直接访问、封闭所有权、存档错代和 8,192 对桶的逐项容量。[Beyond Polling](stage-186-191.md)保留 [Demo 5](../chronon-loader/industrial/README.md)、无写入的共享观察与恢复对照。更早的[一亿线](stage-181-185.md)、[百万线](stage-176-180.md)、[双栈与 24 栈长测](stage-172-175.md)仍可复算。
 
 ## 当前决定
+
+[Demo 10 双仓工坊](../chronon-loader/factory/README.md) 用 [loader_factory.py](../tools/loader_factory.py) 单独安装，端口 25581。主仓和次仓在该端口实际轮到时读取并选出一仓。每波只试一次，保留红石、取消和阻塞。已验证正常停服快照恢复，未承诺断电后跨系统事务。旧工坊继续使用各自的版本和存档。
 
 **[安装 Chronon 客户端 · Java 21](../dist/chronon-installer-1.21.1-demo9.jar)** · [Windows 双击入口](../dist/Install%20Chronon.cmd) · [安装、预览与卸载](../chronon-loader/client/README.md)。安装器写入独立版本 1.21.1-Chronon-Demo9.1 和 0.9.1 启动库，保留旧实例。首次资源加载在同一 GLFW 窗口内显示[时子沙漏](../chronon-loader/client/loading.mp4)和真实进度。窗口仍由 Minecraft 创建，模拟仍在专用服。没有修改玩家现有实例或代替启动器的登录。
 
