@@ -1,0 +1,4 @@
+Setting user: ChrononTest
+Connecting to 127.0.0.1, 25590
+[Chronon] #0 @ 1,1,1 -> 0 both net=1 POWER 0,0,0,0,0,0,0 cmp=0
+Stopping!

@@ -1,0 +1,80 @@
+LIVE module=kiln provider=example.Kiln
+LIVE module=mill provider=example.Mill
+LIVE module=breaker provider=example.Breaker
+LIVE module=panel provider=example.Panel
+LIVE module=outlet provider=example.Outlet
+LIVE module=cable provider=example.Cable
+SCOPE hook blocks
+SCOPE hook level
+SCOPE hook ticks
+SCOPE hook player
+SCOPE hook drive
+SCOPE hook autosave
+SCOPE hook root
+SCOPE hook status
+SCOPE hook children
+LIVE tickHook=1
+SCOPE hook use
+SCOPE hook players
+SCOPE hook net
+SCOPE hook func
+SCOPE hook distance
+SCOPE hook source
+SCOPE hook chunks
+SCOPE hook scheduled
+SCOPE hook entities
+SCOPE hook mapSave
+SCOPE hook unload
+SCOPE hook save
+SCOPE hook near
+SCOPE hook updates
+SCOPE hook entityMap
+SCOPE hook broadcast
+SCOPE hook census
+SCOPE hook spawns
+LIVE ready ports=1024 in=0,0,0 out=0,0 active=0 records=0 players=0 mode=empty meanUs=0
+SCOPE hook decoder
+SCOPE hook encoder
+SCOPE hook session
+SCOPE hook chunkSend
+ChrononTest joined the game
+SCOPE hook track
+Teleported ChrononTest to 12.500000, -60.000000, 3.500000
+LIVE reply #0 @ 1,1,1 -> 0 both net=1 POWER 0,0,0,0,0,0,0 cmp=0
+SCOPE phase 640
+[Server] LEVER_0_false
+[Server] LEVER_1_true
+[Server] LEVER_2_false
+[Server] LEVER_3_true
+[Server] LEVER_4_false
+[Server] LEVER_5_true
+[Server] LEVER_6_false
+[Server] LEVER_7_true
+[Server] LEVER_8_false
+[Server] LEVER_9_true
+[Server] LEVER_10_false
+[Server] LEVER_11_true
+[Server] LEVER_12_false
+[Server] LEVER_13_true
+[Server] LEVER_14_false
+[Server] LEVER_15_true
+[Server] LEVER_16_false
+[Server] LEVER_17_true
+[Server] LEVER_18_false
+[Server] LEVER_19_true
+[Server] LEVER_20_false
+[Server] LEVER_21_true
+[Server] LEVER_22_false
+[Server] LEVER_23_true
+[Server] LEVER_24_false
+[Server] LEVER_25_true
+[Server] LEVER_26_false
+[Server] LEVER_27_true
+[Server] LEVER_28_false
+[Server] LEVER_29_true
+[Server] LEVER_30_false
+LIVE measured 768
+LIVE reply ports=1024 in=20480,20480,40960 out=20480,20480 active=0 records=0 players=1 mode=empty meanUs=1904
+All dimensions are saved
+ChrononTest left the game
+All dimensions are saved

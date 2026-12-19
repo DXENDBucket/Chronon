@@ -40,6 +40,8 @@
 
 **给模组作者**　[Chronon 0.1.0-alpha.5 库](dist/chronon-neoforge-1.21.1-0.1.0-alpha.5.jar) · [压机迁移与调度 API](docs/scheduler.md) · [批量查询接入](docs/library.md)
 
+[实验 207　有玩家以后的区块和连接成本](experiments/207/README.md)
+
 [实验 206　铜管网络的实物规模与在线成本](experiments/206/README.md)
 
 [实验 205　首次广播与运行时等待](experiments/205/README.md)

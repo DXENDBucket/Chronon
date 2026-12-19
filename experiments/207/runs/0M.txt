@@ -1,0 +1,52 @@
+LIVE module=kiln provider=example.Kiln
+LIVE module=mill provider=example.Mill
+LIVE module=breaker provider=example.Breaker
+LIVE module=panel provider=example.Panel
+LIVE module=outlet provider=example.Outlet
+LIVE module=cable provider=example.Cable
+SCOPE hook blocks
+SCOPE hook level
+SCOPE hook ticks
+SCOPE hook player
+SCOPE hook drive
+SCOPE hook autosave
+SCOPE hook root
+SCOPE hook status
+SCOPE hook children
+LIVE tickHook=1
+SCOPE hook use
+SCOPE hook players
+SCOPE hook net
+SCOPE hook func
+SCOPE hook distance
+SCOPE hook source
+SCOPE hook chunks
+SCOPE hook scheduled
+SCOPE hook entities
+SCOPE hook mapSave
+SCOPE hook unload
+SCOPE hook save
+SCOPE hook near
+SCOPE hook updates
+SCOPE hook entityMap
+SCOPE hook broadcast
+SCOPE hook census
+SCOPE hook spawns
+LIVE ready ports=1024 in=0,0,0 out=0,0 active=0 records=0 players=0 mode=empty meanUs=0
+SCOPE hook decoder
+SCOPE hook encoder
+SCOPE hook session
+SCOPE hook chunkSend
+ChrononTwo joined the game
+SCOPE hook track
+ChrononTest joined the game
+Teleported ChrononTest to 12.500000, -60.000000, 3.500000
+Teleported ChrononTwo to 10.500000, -60.000000, 3.500000
+LIVE reply #0 @ 1,1,1 -> 0 both net=1 POWER 0,0,0,0,0,0,0 cmp=0
+SCOPE phase 640
+LIVE measured 768
+LIVE reply ports=1024 in=20480,20480,40960 out=20480,20480 active=0 records=0 players=2 mode=empty meanUs=1849
+All dimensions are saved
+ChrononTwo left the game
+ChrononTest left the game
+All dimensions are saved
