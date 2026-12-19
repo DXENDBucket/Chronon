@@ -33,6 +33,14 @@ def predict(xs,simulation,radius):
     return (len(ticking),sum(coordinate(*p) for p in ticking)&MASK,len(allowed),len(active))
 
 
+def gates(xs,view,sim):
+    # Fit prompted by 0V. The entity-loaded square can restrict the set
+    # before distance to the player or the block-ticking test is evaluated.
+    count,key,near,inhabited=predict(xs,view,view+1)
+    simulated=predict(xs,min(view,sim+1),view+1)[-1]
+    return count,key,near,inhabited,simulated
+
+
 def spatial(job,a,data):
     if not people(a) or not data: return
     view,sim=d.distances(a)
@@ -40,6 +48,13 @@ def spatial(job,a,data):
         pos=([d.SECOND[a]]+list(d.MOVES))[i] if a=="T" else d.SECOND.get(a)
         xs=[12.5]+([] if pos is None else [pos+0.5])
         window=data[i*128:(i+1)*128]
+        expected=gates(xs,view,sim)
+        def layered(t):
+            return (t["ticking"],t["footprint"]&MASK,t["near"],t["inhabited"],t["simulated"])==expected
+        yield dict(job=job,window=i,model="gates",view=view,sim=sim,x2=xs[-1] if pos else "",
+                   expected=expected[0],near=expected[2],inhabited=expected[3],active=expected[4],
+                   matches=sum(map(layered,window)),last32=sum(map(layered,window[-32:])),
+                   actual_last=window[-1]["ticking"],active_last=window[-1]["simulated"])
         # Hypotheses, not filters. Publish mismatches including transitions and
         # changes to client or server distance caps rather than excluding samples.
         for model,radius in (("view",view+1),("simulation",sim+1),("union",max(view,sim)+1)):
@@ -47,9 +62,29 @@ def spatial(job,a,data):
             def matches(t):
                 return (t["ticking"],t["footprint"]&MASK,t["near"],t["simulated"])==expected
             yield dict(job=job,window=i,model=model,view=view,sim=sim,x2=xs[-1] if pos else "",
-                       expected=expected[0],near=expected[2],active=expected[3],
+                       expected=expected[0],near=expected[2],inhabited="",active=expected[3],
                        matches=sum(map(matches,window)),last32=sum(map(matches,window[-32:])),
                        actual_last=window[-1]["ticking"],active_last=window[-1]["simulated"])
+
+
+def transitions(job,loop,data):
+    """Offsets are from signal to the driver, not from packet delivery to Minecraft."""
+    for i,x in enumerate(d.MOVES,1):
+        start=i*128
+        cells=data[start:start+128]
+        times=loop[start:start+128]
+        model=predict([12.5,x+0.5],6,7)
+        wrong=[n for n,c in enumerate(cells,1)
+               if (c["ticking"],c["footprint"]&MASK,c["near"],c["simulated"])!=model]
+        row=dict(job=job,gate=start,target=x+0.5,misses=len(wrong),
+                 last_mismatch=max(wrong,default=0),tail_matching=128-max(wrong,default=0),
+                 max_loop_us=max(t["span"]-t["idle"]-t["yield_ns"] for t in times)/1000)
+        for k in ("promoted","ready","sent","dropped","submitted","unloading"):
+            events=[n for n,c in enumerate(cells,1) if c[k]]
+            row[k]=sum(c[k] for c in cells)
+            row[k+"_first"]=min(events,default=0)
+            row[k+"_last"]=max(events,default=0)
+        yield row
 
 
 def people(a):
@@ -125,6 +160,7 @@ def summarize(tables,j,result):
     prev.tables_for(tables,j,rows,loop)
     if not data: return
     if people(j[-1]): tables["spatial"].extend(spatial(j,j[-1],data))
+    if j.endswith("T"): tables["transitions"].extend(transitions(j,loop,data))
     for name,l,h in (*SCENES,*[(f"w{i}",128*i,128*i+128) for i in range(6)]):
         scan=data[l:h]
         times=loop[l:h]
