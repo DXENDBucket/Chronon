@@ -36,6 +36,8 @@
 
 **给模组作者**　[Chronon 0.1.0-alpha.5 库](dist/chronon-neoforge-1.21.1-0.1.0-alpha.5.jar) · [压机迁移与调度 API](docs/scheduler.md) · [批量查询接入](docs/library.md)
 
+[实验 193　逐槽库存、紧凑表示和可变引用](experiments/193/README.md)
+
 [实验 192　生产路径直接调用](experiments/192/README.md)
 
 [实验 191　增量备份与真实工坊冷启动](experiments/191/README.md)
