@@ -1,0 +1,17 @@
+LOOP site 8
+LOOP site 7
+LOOP site 6
+LOOP site 0
+LOOP site 2
+LOOP site 12
+LOOP site 1
+LOOP site 4
+LOOP site 11
+LOOP site 5
+LOOP site 3
+LOOP site 9
+LOOP site 10
+LOOP measured 768
+AUDIT server block
+AUDIT signal
+CLOCK uptimeMs=9425

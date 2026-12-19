@@ -1,0 +1,24 @@
+[13125000ns][gc] Using G1
+[450982700ns][gc] GC(0) Pause Young (Normal) (G1 Evacuation Pause) 64M->36M(1024M) 10.579ms
+[1286553600ns][gc] GC(1) Pause Young (Normal) (G1 Evacuation Pause) 78M->36M(1024M) 4.396ms
+[1794387100ns][gc] GC(2) Pause Young (Normal) (G1 Evacuation Pause) 102M->56M(1024M) 3.412ms
+[2597510200ns][gc] GC(3) Pause Young (Concurrent Start) (Metadata GC Threshold) 73M->58M(1024M) 3.003ms
+[2597633800ns][gc] GC(4) Concurrent Mark Cycle
+[2606539500ns][gc] GC(4) Pause Remark 60M->58M(1024M) 1.900ms
+[2610063200ns][gc] GC(4) Pause Cleanup 58M->58M(1024M) 0.118ms
+[2612841400ns][gc] GC(4) Concurrent Mark Cycle 15.199ms
+[3732708600ns][gc] GC(5) Pause Young (Prepare Mixed) (G1 Evacuation Pause) 186M->71M(1024M) 8.311ms
+[5431742900ns][gc] GC(6) Pause Young (Mixed) (Metadata GC Threshold) 388M->101M(1024M) 15.225ms
+[5501943300ns][gc] GC(7) Pause Young (Concurrent Start) (Metadata GC Threshold) 104M->106M(1024M) 12.076ms
+[5502042600ns][gc] GC(8) Concurrent Mark Cycle
+[5521740700ns][gc] GC(8) Pause Remark 107M->107M(1024M) 3.254ms
+[5532732900ns][gc] GC(8) Pause Cleanup 109M->109M(1024M) 0.159ms
+[5534347700ns][gc] GC(8) Concurrent Mark Cycle 32.300ms
+[7371984400ns][gc] GC(9) Pause Young (Prepare Mixed) (G1 Evacuation Pause) 364M->134M(1024M) 10.164ms
+[7910304200ns][gc] GC(10) Pause Young (Mixed) (Metadata GC Threshold) 172M->146M(1024M) 10.867ms
+[7936986400ns][gc] GC(11) Pause Young (Concurrent Start) (Metadata GC Threshold) 148M->144M(1024M) 2.577ms
+[7937061400ns][gc] GC(12) Concurrent Mark Cycle
+[7982456300ns][gc] GC(12) Pause Remark 146M->146M(1024M) 3.935ms
+[7999511100ns][gc] GC(12) Pause Cleanup 146M->146M(1024M) 0.144ms
+[8000464200ns][gc] GC(12) Concurrent Mark Cycle 63.395ms
+[10523626900ns][gc] GC(13) Pause Young (Prepare Mixed) (G1 Evacuation Pause) 750M->165M(1024M) 14.274ms
