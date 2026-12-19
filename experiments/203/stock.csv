@@ -1,0 +1,13 @@
+mode,stage,coal,barrel,signal,accepted,delivered,pending,raw,product,chunk_update,placed,hopper,surplus
+normal,raw,1,0,0,0,0,0,1,0,457,0,0,0
+normal,held,0,0,0,1,0,1,0,0,531,0,0,0
+normal,barrel,0,1,1,1,1,0,0,0,774,0,0,0
+normal,natural,0,0,0,1,1,0,0,1,957,0,1,0
+normal,player,0,0,0,1,1,0,0,1,957,0,1,0
+normal,cold,0,0,0,1,1,0,0,0,6545,1,1,0
+sprint,raw,1,0,0,0,0,0,1,0,443,0,0,0
+sprint,held,0,0,0,1,0,1,0,0,515,0,0,0
+sprint,barrel,0,1,1,1,1,0,0,0,758,0,0,0
+sprint,natural,0,1,1,1,1,0,0,1,758,0,0,1
+sprint,player,0,0,0,1,1,0,0,1,7336,0,1,0
+sprint,cold,0,0,0,1,1,0,0,0,7893,1,1,0

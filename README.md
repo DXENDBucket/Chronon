@@ -38,6 +38,8 @@
 
 **给模组作者**　[Chronon 0.1.0-alpha.5 库](dist/chronon-neoforge-1.21.1-0.1.0-alpha.5.jar) · [压机迁移与调度 API](docs/scheduler.md) · [批量查询接入](docs/library.md)
 
+[实验 203　玩家在线时的跨系统恢复](experiments/203/README.md)
+
 [实验 202　Demo 7　跨区块铜线工坊](experiments/202/README.md)
 
 [实验 201　独立宿主的跨模组执行计划](experiments/201/README.md)

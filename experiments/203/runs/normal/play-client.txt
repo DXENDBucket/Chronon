@@ -1,0 +1,4 @@
+Setting user: ChrononTest
+Connecting to 127.0.0.1, 25583
+[Chronon] port=0 line=203 coal,rawStone,rawSlate,kiln,mill,bricks,slateBricks=0,0,0,0,0,0,0
+Stopping!

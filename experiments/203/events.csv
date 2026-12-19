@@ -1,0 +1,13 @@
+mode,job,tick,port,line,give,take,advanced,held
+normal,play,496,0,203,0,1,0,1
+normal,play,504,2,203,0,3,0,2
+normal,play,512,0,203,-1,-1,1,1
+normal,play,520,0,203,-1,-1,1,1
+normal,play,528,0,203,-1,-1,1,1
+normal,play,760,2,203,1,0,0,0
+sprint,play,480,0,203,0,1,0,1
+sprint,play,488,2,203,0,3,0,2
+sprint,play,496,0,203,-1,-1,1,1
+sprint,play,504,0,203,-1,-1,1,1
+sprint,play,512,0,203,-1,-1,1,1
+sprint,play,744,2,203,1,0,0,0

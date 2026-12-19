@@ -1,0 +1,5 @@
+mode,job,attempts,waves,last_tick,transfers,rise,fall,placement_probe
+normal,play,3012,753,6032,3,762,782,-
+normal,cold,268,67,6544,0,-1,-1,observed
+sprint,play,3672,918,7352,3,746,766,-
+sprint,cold,288,72,7912,0,-1,-1,missed
