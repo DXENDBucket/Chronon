@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chronon · Beyond Tick</title>
+<style>
+:root {color-scheme:dark; background:#0e1419; color:#eff6f7; font:16px/1.6 "Segoe UI","Microsoft YaHei",sans-serif}
+*{box-sizing:border-box}body{margin:0 auto;padding:24px 5%;max-width:1220px}
+header,nav,.row,footer{display:flex;align-items:center;gap:18px;justify-content:space-between;flex-wrap:wrap}
+header{font-weight:650;letter-spacing:.11em;border-bottom:1px solid #37414b;padding-bottom:14px;color:#85e5cd}
+h1{font-size:clamp(28px,4vw,45px);line-height:1.35;margin:32px 0 18px}h2{font-size:19px;margin:0}
+label{display:grid;gap:4px;font-size:14px;flex-grow:1}select,button{color:inherit;background:#20303c;padding:8px 12px;border:1px solid #4b6273;border-radius:5px;font:inherit}
+p,small,footer{color:#afc2cd}a{color:#85e5cd}section{padding:22px 0;border-top:1px solid #37414b}
+#trace{width:100%;background:#131d26;display:block;cursor:crosshair;border-radius:4px;touch-action:pan-y}
+#legend{display:flex;flex-wrap:wrap;gap:18px;font-size:14px}.swatch{display:inline-block;width:9px;height:9px;margin-right:6px;border-radius:2px}
+#point{width:100%;accent-color:#8be2cf;margin:12px 0}
+button{cursor:pointer;padding:4px 9px;margin:3px;font-size:14px}button:hover,button:focus{background:#385062}#orders{margin-top:10px;color:#ef91c8}#now{min-height:60px;font-variant-numeric:tabular-nums}.pill{margin-right:18px;white-space:nowrap;display:inline-block;font-size:15px}
+.table{overflow:auto}table{border-collapse:collapse;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right;width:100%;margin:14px 0}
+th,td{border-bottom:1px solid #344552;padding:9px 12px}th{font-size:14px;color:#b2c4cf}
+td:first-child,th:first-child{padding-left:0;text-align:left}td:last-child,th:last-child{padding-right:0}
+@media(max-width:600px){body{padding:14px}nav{gap:10px}label{min-width:43%}.pill{font-size:14px}#trace{min-height:164px}}
+</style>
+<header><span>CHRONON　/　实验室</span><span>Beyond Tick</span></header>
+<h1>两次 Tick 之间，服务器还做了什么？</h1>
+<nav>
+<label>实服实验<select id="round"><option value="214">214 · 在线查仓</option><option value="214x">214 · 节奏与玩家</option><option value="215">215 · 原版计划刻</option><option value="218I">218 · 供电与入库</option><option value="218Q">218 · 冷启动提货</option></select></label>
+<label>计时区间<select id="metric"></select></label>
+<label>场景<select id="phase"></select></label><label>进程组<select id="group"></select></label>
+</nav>
+<p id="caption"></p>
+<section>
+<div class="row"><h2>连续 128 刻 · <span id="interval"></span></h2><div id="legend"></div></div>
+<p><small>纵轴为毫秒，横轴为阶段内的刻号。灰线每八刻一格，纵轴随场景缩放。若显示范围覆盖 50 ms，橙线标出预算。</small></p>
+<svg id="trace" viewBox="0 0 960 260" role="img" aria-label="逐刻耗时曲线"></svg>
+<input id="point" aria-label="阶段内刻号" type="range" min="0" max="127" step="1" value="0">
+<div id="now" aria-live="polite"></div>
+<div id="orders" hidden><b>仓位 99,999,999</b>　<small>选择一份客户端回执，查看当时已完成的刻。</small>
+<div id="receipts"></div></div>
+</section>
+<section><h2>整段对照</h2><div class="table"><table>
+<thead><tr><th>路径</th><th>均值 ms</th><th>P99 ms</th><th><span id="part"></span> ms</th><th>分配 KB/刻</th><th>超 50 ms</th><th>超时窗口</th></tr></thead>
+<tbody id="results"></tbody></table></div>
+<small>214 和 218 按相邻两刻起点间隔扣除主动 park 和 yield，215 为去限速的刻内时间。切换曲线只改变表中第 4 列，第一项默认显示宿主或计划刻派发。计时有嵌套，请勿相加。分配取主线程，每 KB 计 1,000 B。每组来自独立 JVM。每个窗口有 32 刻，总工作超过 1,600 ms 记超时。四窗全超才记持续过载。</small>
+</section>
+<footer><a id="source">实服报告与原始数据</a><a href="stage-214-218.md">阶段总结</a><a href="../chronon-loader/power/README.md">启动 Demo 9</a></footer>
+<script>
+const data=@@ARCHIVE@@;
+const $=id=>document.getElementById(id);
+const palette=["#8fb4ff","#7be8bd","#ffb86b","#ef91c8"];
+let colors,names,metric;
+const caption={
+ "214":"1,024 个端口从同一存档提货。粉点是客户端查仓，按回执定位到上一刻。刻外余量含请求、任务、探针和调度开销。按钮上的 μs 只计读取和回复。",
+ "214x":"同一世界，每种条件仅展示第一组。双人都在工坊附近。主菜单组与空服的差异可用于观察同机资源竞争。",
+ "215":"原版 1.21.1 实服，按序和交错阶段每刻预约 16,384 个沙块和 3,600 格水源。侦测器阶段由红石自行预约。V 与 W 只变更区块内队列。",
+ "218I":"512 台发电机按四台一环供电，1,024 个端口。每 8 刻进行一波生产。数量是实际额外检查电源是否开放的次数。",
+ "218Q":"先完成真实生产，再从入库存档冷启动。末端有 512 个出库口，每波交付 512 件，累计 40,960 件。"
+};
+function mark(a){return '<i class="swatch" style="background:'+colors[a]+'"></i>'+names[a]}
+function options(el,entries){el.innerHTML=entries.map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('')}
+function load(){
+ const n=$('round').value,d=data[n];
+ names=d.labels;colors=Object.fromEntries([...d.arms].map((a,i)=>[a,palette[i]]));
+ options($('metric'),Object.entries(d.metrics));
+ options($('phase'),Object.entries(d.phases));
+ options($('group'),Array.from({length:d.groups},(_,i)=>[i,i+1]));
+ $('phase').value=n==='215'?'1':'2';
+ $('source').href='../experiments/'+n.slice(0,3)+'/README.md';
+ render();
+}
+let samples;
+const x=i=>54+892*i/127;
+function render(){
+ const n=$('round').value,d=data[n],phase=$('phase').value;
+ metric=$('metric').value;
+ const detail=metric==='wall'?(n==='215'?'scheduled':'host'):metric;
+ samples=[...d.arms].map(a=>{
+   const s=d.rows[$('group').value+a+'/'+phase];
+   return [a,{...s,work:s.detail[detail],total:s.times,times:metric==='wall'?s.times:s.detail[metric]}]
+ });
+ $('caption').textContent=caption[n];
+ $('part').textContent=d.metrics[detail];
+ $('interval').textContent=d.metrics[metric];
+ $('legend').innerHTML=samples.map(([a])=>'<span>'+mark(a)+'</span>').join('');
+ const peak=Math.max(...samples.map(([,s])=>Math.max(...s.times)))/1e6;
+ const top=Math.max(.1,Math.ceil(peak*1.08*(peak<2?10:1))/(peak<2?10:1));
+ const y=ms=>226-ms*207/top;
+ let plot='';
+ function line(x1,y1,x2,y2,color){return '<line stroke="'+color+'" x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'"/>'}
+ function label(x,y,t){return '<text fill="#beced7" x="'+x+'" y="'+y+'" font-size="14" text-anchor="end">'+t+'</text>'}
+ for(let i=0;i<128;i+=8)plot+=line(x(i),19,x(i),226,'#2b3a45');
+ for(let i of [0,31,63,95,127])plot+=label(x(i)+6,250,i+1);
+ for(let v of (top>50?[0,50,top]:[0,+(top/2).toFixed(2),top]))plot+=line(54,y(v),946,y(v),v===50?'#da7640':'#415161')+label(44,y(v)+4,v);
+ for(const [a,s] of samples){
+   const coords=s.times.map((ns,i)=>x(i).toFixed(1)+','+y(ns/1e6).toFixed(2)).join(' ');
+   plot+='<polyline fill="none" stroke-width="1.65" stroke="'+colors[a]+'" points="'+coords+'"/>';
+ }
+ $('orders').hidden=!d.receipts;
+ if(d.receipts){
+   const start=samples[0][1].start;
+   const rows=d.receipts[$('group').value].filter(([s])=>s>=start&&s<start+128);
+   for(const [step] of rows)plot+='<circle fill="#ef91c8" cx="'+x(step-start)+'" cy="10" r="4"/>';
+   $('receipts').innerHTML=rows.map(([step,qty,inside,ns])=>'<button type="button" data-i="'+(step-start)+'">第 '+step+' 刻'+(inside?'内':'后')+' · '+qty+' 件 · '+(ns/1e3).toFixed(1)+' μs</button>').join('')||'<small>此段没有连续查仓请求。</small>';
+ }
+ $('trace').innerHTML=plot+'<line id="cursor" y1="14" y2="230" stroke="white" stroke-dasharray="4 3"/>';
+ $('results').innerHTML=samples.map(([a,s])=>'<tr>'+[mark(a),(s.mean_us/1000).toFixed(3),
+    (s.p99_us/1000).toFixed(3),(s.work.reduce((t,v)=>t+v,0)/128e6).toFixed(3),
+    (s.alloc.reduce((t,v)=>t+v,0)/128e3).toFixed(1),s.total.filter(t=>t>5e7).length,s.exceeded+' / 4'].map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('');
+ inspect();
+}
+function inspect(){
+ const i=Number($('point').value);
+ for(let attr of ['x1','x2'])$('cursor').setAttribute(attr,x(i));
+ $('now').innerHTML='<b>第 '+(i+1)+' 刻 · 轨迹第 '+(samples[0][1].start+i)+' 刻</b><br>'+
+    samples.map(([a,s])=>'<span class="pill">'+mark(a)+'　'+(s.times[i]/1e6).toFixed(3)+' ms · '+s.count[i].toLocaleString('zh-CN')+data[$('round').value].unit+'</span>').join('');
+}
+$('trace').onpointermove=$('trace').onclick=function(e){
+ const m=$('trace').getScreenCTM();if(!m)return;
+ const u=new DOMPoint(e.clientX,e.clientY).matrixTransform(m.inverse());
+ $('point').value=Math.round((u.x-54)*127/892);inspect();
+};
+$('receipts').onclick=e=>{
+ if(e.target.dataset.i!=null){$('point').value=e.target.dataset.i;inspect()}
+};
+$('point').oninput=inspect;
+$('metric').onchange=$('phase').onchange=$('group').onchange=render;
+$('round').onchange=load;load();
+</script></html>
