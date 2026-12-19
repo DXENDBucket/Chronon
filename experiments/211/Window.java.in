@@ -1,0 +1,70 @@
+final chronon.fuse.Plan plan=chronon.fuse.Plan.load(java.nio.file.Path.of("fuse"),"D");
+    final String strategy211=System.getProperty("range211","F");
+    final chronon.fuse.Invalidation inv=new chronon.fuse.Invalidation(plan,this,strategy211);
+    private Engine current;
+    private int scene;
+    long proof;
+
+    public int fresh(int i) {
+        stock[i]=current.game.units(current.ports[i]);
+        valid[i]=true;
+        queries++;
+        return stock[i];
+    }
+
+    public int total(int i) {
+        return inv.remember(i,valid[i]?stock[i]:fresh(i));
+    }
+
+    public void invalidateAll() {
+        Arrays.fill(valid,false);
+    }
+
+    private void transferPhysical(int from,int to) {
+        long start=System.nanoTime();
+        current.game.relay(current.ports[from],current.ports[to]);
+        edits+=2;
+        moveNs+=System.nanoTime()-start;
+    }
+
+    public void transfer(int from,int to) {
+        transferPhysical(from,to);
+        if(strategy211.equals("D")) {
+            Ledger.require(valid[from] && valid[to] && stock[from]>0);
+            stock[from]--;
+            stock[to]++;
+        }
+    }
+
+    public void relay(boolean undo) {
+        int from=undo?1:0,to=undo?0:1;
+        if(scene==7) {
+            // An actual unscoped caller. No capability claim, full invalidation in every mode.
+            transferPhysical(from,to);
+            invalidateAll();
+            current.game.ownerFacts.revoke();
+        } else {
+            inv.run(h->h.transfer(from,to));
+        }
+    }
+
+    void inspect(Engine e) {
+        long start=System.nanoTime();
+        Ledger.require(current==null);
+        current=e;
+        try {
+            scene=(e.step-1)/128;
+            subscribers=FAN[scene];
+            queries=edits=0;
+            inv.pages=inv.touched=inv.rereads=inv.revokes=0;
+            moveNs=proof=0;
+            plan.inspect(subscribers,scene==7,this);
+            answer=plan.answer;
+            intermediate=plan.intermediate;
+            for(int v=0;v<subscribers;v++)
+                proof=Long.rotateLeft(proof,7)^plan.result(v);
+            viewNs=System.nanoTime()-start-moveNs;
+        } finally {
+            current=null;
+        }
+    }

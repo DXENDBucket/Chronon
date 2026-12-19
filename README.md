@@ -40,6 +40,8 @@
 
 **给模组作者**　[Chronon 0.1.0-alpha.5 库](dist/chronon-neoforge-1.21.1-0.1.0-alpha.5.jar) · [压机迁移与调度 API](docs/scheduler.md) · [批量查询接入](docs/library.md)
 
+[实验 211　受控写入后需要重查多少桶](experiments/211/README.md)
+
 [实验 210　玩家、桶和账本的恢复边界](experiments/210/README.md)
 
 [实验 209　Demo 8　生存铜管工坊与原生仓储](experiments/209/README.md)
