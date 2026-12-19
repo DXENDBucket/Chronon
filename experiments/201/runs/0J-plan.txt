@@ -1,0 +1,5 @@
+requested=J effective=J slots=48
+Query[id=meter, order=0, read=PLAIN_STONE_ASCENDING, fold=ORDERED_THRESHOLD_31, result=TERMINAL, thresholds=[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]] detail=false
+Query[id=display, order=1, read=PLAIN_STONE_ASCENDING, fold=ORDERED_THRESHOLD_31, result=TERMINAL, thresholds=[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]] detail=false
+Query[id=watch, order=2, read=PLAIN_STONE_ASCENDING, fold=ORDERED_THRESHOLD_31, result=TERMINAL, thresholds=[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]] detail=false
+RoundTrip[id=transfer, from=0, to=1, afterReader=0, restoreAfter=1]
