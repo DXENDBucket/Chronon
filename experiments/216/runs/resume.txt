@@ -1,0 +1,65 @@
+LIVE module=kiln provider=example.Kiln
+LIVE module=mill provider=example.Mill
+LIVE module=breaker provider=example.Breaker
+LIVE module=panel provider=example.Panel
+LIVE module=outlet provider=example.Outlet
+LIVE module=cable provider=example.Cable
+LIVE module=warehouse provider=example.Warehouse
+LIVE module=dynamo provider=example.Dynamo
+LIVE module=sequencer provider=example.Sequencer
+LIVE tickHook=1
+LIVE ready ports=5 in=1,1,3 out=1,1 active=0 records=0 players=0 mode=scan cells=1 put=1,1 pick=1,0 fuelBurned=3 kiln=2 mill=2 stored=4 meanUs=0
+LIVE signal=1408,0,0
+LIVE signal=1408,1,0
+LIVE signal=1408,2,0
+LIVE signal=1408,3,1
+LIVE move=1408,0,0,0,0,0,0,0,0,0,0,0,0,0,OPEN
+LIVE depot=1408,0,0,99999999,1,0,0,1,1,1,1,1,1,0
+LIVE move=1408,1,1,0,-1,-1,0,0,0,0,0,0,0,0,POWER
+LIVE move=1408,2,2,0,0,0,0,0,0,0,0,0,0,0,OPEN
+LIVE move=1408,3,3,0,-3,0,0,0,0,0,0,0,0,0,OPEN
+LIVE depot=1408,3,0,99999999,0,2,0,1,1,1,1,1,1,0
+LIVE move=1408,4,4,0,0,0,0,0,0,0,0,0,0,0,OPEN
+LIVE depot=1408,4,0,99999999,0,1,0,1,1,1,1,1,1,0
+LIVE power=1408,0,3,2,2,4
+LIVE pipes=1408,1,25,121,0,0,0,1,1,0
+[Server] VERIFIED_RELOADED
+LIVE reply grid=4 recipe=auto charge=4/16 supply=4(4)/4(4)
+LIVE reply mode=0 out
+LIVE reply port=0 line=3 coal,rawStone,rawSlate,kiln,mill,bricks,slateBricks=0,0,0,0,0,0,0
+LIVE reply outlet=0 ship 0 99999999 slate [0,1,1]
+LIVE move=1416,0,3,0,2,0,0,0,0,0,0,0,0,0,OPEN
+LIVE depot=1416,0,0,99999999,0,2,0,0,0,0,1,1,1,1
+LIVE move=1416,1,1,0,-1,-1,0,0,0,0,0,0,0,0,POWER
+LIVE move=1416,2,2,0,0,0,0,0,0,0,0,0,0,0,OPEN
+LIVE move=1416,3,3,0,0,0,0,0,0,0,0,0,0,0,OPEN
+LIVE depot=1416,3,0,99999999,0,2,0,0,0,0,1,1,1,1
+LIVE move=1416,4,4,0,0,0,0,0,0,0,0,0,0,0,OPEN
+LIVE depot=1416,4,0,99999999,0,1,0,0,0,0,1,1,1,1
+LIVE power=1416,0,3,2,2,4
+LIVE pipes=1416,1,25,121,0,0,1,1,0,0
+LIVE signal=1418,0,1
+LIVE move=1424,0,3,0,0,0,0,0,0,0,0,0,0,0,OPEN
+LIVE depot=1424,0,0,99999999,0,2,0,0,0,0,1,1,1,1
+LIVE move=1424,1,1,0,-1,-1,0,0,0,0,0,0,0,0,POWER
+LIVE move=1424,2,2,0,0,0,0,0,0,0,0,0,0,0,OPEN
+LIVE move=1424,3,3,0,0,0,0,0,0,0,0,0,0,0,OPEN
+LIVE depot=1424,3,0,99999999,0,2,0,0,0,0,1,1,1,1
+LIVE move=1424,4,4,0,0,0,0,0,0,0,0,0,0,0,OPEN
+LIVE depot=1424,4,0,99999999,0,1,0,0,0,0,1,1,1,1
+LIVE power=1424,0,3,2,2,4
+LIVE pipes=1424,1,25,121,0,0,0,1,0,0
+LIVE reply groups=1 copper=25 probes=121 overflow=false lastWave: in=0 out=0 veto=1 blocked=0 offline=0
+LIVE reply ports=5 in=1,1,3 out=1,1 active=0 records=0 players=0 mode=scan cells=0 put=1,1 pick=1,1 fuelBurned=3 kiln=2 mill=2 stored=4 meanUs=11858
+All dimensions are saved
+LIVE move=1432,0,3,0,0,0,0,0,0,0,0,0,0,0,OPEN
+LIVE depot=1432,0,0,99999999,0,2,0,0,0,0,1,1,1,1
+LIVE move=1432,1,1,0,-1,-1,0,0,0,0,0,0,0,0,POWER
+LIVE move=1432,2,2,0,0,0,0,0,0,0,0,0,0,0,OPEN
+LIVE move=1432,3,3,0,0,0,0,0,0,0,0,0,0,0,OPEN
+LIVE depot=1432,3,0,99999999,0,2,0,0,0,0,1,1,1,1
+LIVE move=1432,4,4,0,0,0,0,0,0,0,0,0,0,0,OPEN
+LIVE depot=1432,4,0,99999999,0,1,0,0,0,0,1,1,1,1
+LIVE power=1432,0,3,2,2,4
+LIVE pipes=1432,1,25,121,0,0,0,1,0,0
+All dimensions are saved
