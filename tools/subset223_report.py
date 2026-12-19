@@ -20,8 +20,8 @@ def validate(rows,cover,verify):
                 "builds","examined","selected","reused","raw","resumed","verified","skipped")),"baseline")
 
 
-def one(path,j):
-    result=r.one(path,j)
+def one(path,j,*,second_positions=None):
+    result=r.one(path,j,second_positions=second_positions)
     mode=d.MODES[j[1]]
     traced=mode in ("trace","verify")
     keys=(path/(j+"-subset.txt")).read_text().splitlines()

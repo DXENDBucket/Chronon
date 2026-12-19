@@ -108,7 +108,7 @@ def validate_cover(data,loop):
         check(c["holders"]>0 and c["ticking"]>0 and all(c[k]>0 for k in SECTIONS),"inner hooks")
 
 
-def one(path,j,scene=None):
+def one(path,j,scene=None,*,second_positions=None):
     a=scene or j[-1]
     raw=(path/(j+".txt")).read_text()
     check(raw.splitlines()[:8]==prev.b.v.HEADER and raw.splitlines()[-1]=="All dimensions are saved" and
@@ -131,7 +131,10 @@ def one(path,j,scene=None):
               <log.index(who+" left the game"),"session")
         positions=re.findall(username+r"([^\r\n]+)",log)
         xs=[12] if who=="ChrononTest" else [10]+(list(d.MOVES) if a=="T" else [d.SECOND[a]] if a in "HF" else [])
-        check(positions==[f"{x}.500000, -60.000000, 3.500000" for x in xs],"positions")
+        xz=[(x+0.5,3.5) for x in xs]
+        if who=="ChrononTwo" and second_positions is not None:
+            xz=[(10.5,3.5),*second_positions]
+        check(positions==[f"{x:.6f}, -60.000000, {z:.6f}" for x,z in xz],"positions")
         if a=="O": requests=prev.old.inspect(j,log,text,rows)
     if a!="O": check("REQUEST" not in log,"unexpected query")
     prev.validate(rows,loop,"S" if a in "SE" else "N",len(ps),requests)
@@ -153,14 +156,15 @@ def one(path,j,scene=None):
     return rows,loop,prev.b.disk(path,j,"GQ"),requests,data
 
 
-def summarize(tables,j,result):
+def summarize(tables,j,result,*,default_space=True):
     rows,loop,stock,requests,data=result
     tables["stock"].append(stock)
     if requests: tables["requests"].extend(requests)
     prev.tables_for(tables,j,rows,loop)
     if not data: return
-    if people(j[-1]): tables["spatial"].extend(spatial(j,j[-1],data))
-    if j.endswith("T"): tables["transitions"].extend(transitions(j,loop,data))
+    if default_space:
+        if people(j[-1]): tables["spatial"].extend(spatial(j,j[-1],data))
+        if j.endswith("T"): tables["transitions"].extend(transitions(j,loop,data))
     for name,l,h in (*SCENES,*[(f"w{i}",128*i,128*i+128) for i in range(6)]):
         scan=data[l:h]
         times=loop[l:h]

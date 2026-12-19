@@ -31,12 +31,8 @@ def counts(row):
     return tuple(sum(n for mask,n in hist.items() if mask&(1<<bit)) for bit in range(len(FIELDS)))
 
 
-def compare(job,frames,cover):
-    view,sim,mobs=d.PLAN[job]
-    xs=[12.5,522.5] if job.endswith("F") else [12.5]
-    model=masks(view,sim,xs,mobs)
+def validated(frames,cover):
     check(len(frames)==768*2048 and len(cover)==768,"frames")
-    expected=counts(model)
     for i,c in enumerate(cover):
         obs=frames[i*2048:(i+1)*2048]
         # Distinct occurrences must form the expected prefix. A spawn call is
@@ -44,6 +40,15 @@ def compare(job,frames,cover):
         check(set(obs)<={0,1,3,7,15,23,31},"mask order")
         actual=counts(obs)
         check(actual==tuple(c[k] for k in FIELDS),"per-cell counts")
+        yield obs,actual
+
+
+def compare(job,frames,cover):
+    view,sim,mobs=d.PLAN[job]
+    xs=[12.5,522.5] if job.endswith("F") else [12.5]
+    model=masks(view,sim,xs,mobs)
+    expected=counts(model)
+    for i,(obs,actual) in enumerate(validated(frames,cover)):
         diff=[k for k,(a,b) in enumerate(zip(obs,model,strict=True)) if a!=b] if obs!=model else []
         first=diff[0] if diff else None
         yield dict(job=job,step=i+1,differences=len(diff),x="" if first is None else first%64-16,
@@ -65,9 +70,7 @@ def report(root,out):
             "difficulty="+("normal" if mobs else "peaceful"),f"view-distance={view}",
             f"simulation-distance={sim}","spawn-animals="+switch,"spawn-monsters="+switch]),"profile")
         result,trace=one(path,j)
-        summarize(tables,j,result)
-        # #219's default profile is not this profile. Use exact matrices instead.
-        tables.pop("spatial",None)
+        summarize(tables,j,result,default_space=False)
         rows=list(compare(j,gzip.decompress((path/(j+"-cells.bin.gz")).read_bytes()),result[-1]))
         tables["diff"].extend(rows)
         tables["masks"].append(dict(job=j,view=view,simulation=sim,spawn=int(mobs),
