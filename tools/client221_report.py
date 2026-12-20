@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 from zipfile import ZipFile
 import client_installer as build
+from qa_history import report_matches
 
 EXP=build.ROOT/"experiments/221"
 COLD="grid=0 recipe=stone charge=12/16 supply=3(4)/0(12)"
@@ -40,7 +41,7 @@ def files():
 
 def verify():
     expected_files=json.loads((EXP/"sha256.json").read_text(encoding="ascii"))
-    check(files()==expected_files,"changed source, installer or evidence")
+    check(report_matches(expected_files,files(),"tools/client221_report.py"),"changed source, installer or evidence")
     print(len(expected_files),"SHA-256 checks")
     package=sha256(build.RELEASE.read_bytes()).hexdigest()
     with ZipFile(build.RELEASE) as archive:

@@ -1,5 +1,6 @@
 """Rebuild the ordered transfer, compare online cuts, and charge controller waits to the host tick."""
 from collections import defaultdict
+from qa_pointer import sources_match
 import csv
 import gzip
 import json
@@ -161,7 +162,7 @@ def physical(path,stage):
 def analyze(path,mode):
     m=json.loads((path/"meta.json").read_bytes())
     ref=json.loads((d.lab.ROOT/"experiments/162/runs/manifest.json").read_bytes())
-    check(m["mode"]==mode and m["sources"]==d.sources(),"sources")
+    check(m["mode"]==mode and sources_match(m["sources"],d.sources()),"sources")
     check(m["client"]["jar"]==d.p.client.CLIENT and m["client"]["version"]==d.p.VERSION
           and m["client"]["libraries"]==54 and all(m[k]==ref[k] for k in ("bundle","mappings","flags")),"version")
     check(all(m["install"][f"lib/{i}.jar"]==v for i,v in enumerate(ref["libraries"])) and

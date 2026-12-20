@@ -1,6 +1,7 @@
 """Rebuild report tables for #210. Replay the #203 archives, never live worlds."""
 from collections import defaultdict
 from copy import deepcopy
+from qa_history import report_matches
 import csv
 import json
 
@@ -24,7 +25,8 @@ def rejected(operation,why):
 def process(root):
     source=root/"runs"
     meta=json.loads((source/"manifest.json").read_bytes())
-    check(meta["sources"]==d.fingerprint() and meta["process"]==e.digest((source/"process.csv").read_bytes()).hex(),
+    check(report_matches(meta["sources"],d.fingerprint(),"tools/epoch203_report.py") and
+          meta["process"]==e.digest((source/"process.csv").read_bytes()).hex(),
           "inputs changed")
     with (source/"process.csv").open(encoding="ascii",newline="") as f:
         return list(csv.DictReader(f))

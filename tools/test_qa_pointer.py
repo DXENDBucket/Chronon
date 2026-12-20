@@ -4,6 +4,7 @@ from pathlib import Path
 import subprocess
 import tempfile
 import unittest
+from unittest.mock import patch
 import lab
 import qa_pointer as guard
 import live_client
@@ -15,6 +16,38 @@ class PointerTests(unittest.TestCase):
         self.assertEqual(live_client.Client.__enter__.__module__,"qa_pointer")
         with self.assertRaises(RuntimeError):guard.command("javaw.exe test")
         with self.assertRaises(RuntimeError):guard.command("javaw.exe -Xmx2G -Xmx2G")
+
+    def test_demo12_hidden_launch(self):
+        from client12_play import TimedClient
+        # Stop before creating any desktop or JVM, after the Demo and guard rewrites.
+        self.assertTrue(issubclass(TimedClient,live_client.Client))
+        test=object.__new__(TimedClient)
+        test.cmd='javaw.exe -Xmx2G --versionType "Chronon Demo 11"'
+        with patch.object(live_client.Client.__base__,"__enter__",lambda child:child.cmd), \
+             patch.object(guard,"agent",return_value=Path("test folder/cursor.jar")):
+            cmd=test.__enter__()
+        self.assertIn("Chronon Demo 12",cmd)
+        self.assertEqual(cmd.count("-javaagent:"),1)
+        self.assertIn('"-javaagent:test folder',cmd)
+        self.assertLess(cmd.index("cursor.jar"),cmd.index("-Xmx2G"))
+
+    def test_refuse_missing_or_old_receipt(self):
+        with tempfile.TemporaryDirectory(dir=lab.ROOT/".local") as temp:
+            work=Path(temp)
+            with self.assertRaises(FileNotFoundError):guard.receipt(work)
+            (work/"qa-pointer.csv").write_text("event,value\nguard,0\n",encoding="ascii")
+            with self.assertRaises(RuntimeError):guard.receipt(work)
+
+    def test_pinned_report_transition(self):
+        from qa_history import VERSIONS,report_matches
+        for key,(old,new) in VERSIONS.items():
+            self.assertEqual(lab.digest(lab.ROOT/key),new)
+            past={key:old,"other":"evidence"}
+            now={**past,key:new}
+            self.assertTrue(report_matches(past,now,key))
+            for bad in ({},{key:old},{key:"different","other":"evidence"},now|{"other":"lost"}):
+                self.assertFalse(report_matches(past,bad,key))
+            self.assertFalse(report_matches(now,past,key))
 
     def test_archive_boundary(self):
         archived={"tools/live_client.py":"2c0ceb8bc01bea3e6ade13e2671b104a126ef933d4a625d705c6149cb1277819",
