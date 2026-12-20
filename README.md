@@ -6,6 +6,10 @@
 
 两名生存玩家在相隔 512 格的工厂分送、过滤、提货。离开后工厂可以卸载，已经进入原生仓的砖仍可在另一端领取。需要独立的新世界，仅在本机 `127.0.0.1:25583` 使用。等服务端打印 `LIVE ready` 再操作。离线身份共享库存和配置权限，请勿对外开放。
 
+**[Beyond First Visit · 第 255 至 260 轮](docs/stage-255-260.md)** · [首访与驻留](experiments/255/README.md) · [预备票三对实服](experiments/256/README.md) · [固定命令刻](experiments/257/README.md) · [任务依赖](experiments/258/README.md) · [重复观察](experiments/259/README.md) · [旧地形检查](experiments/260/README.md) · [整阶段复算](tools/beyond_first_visit.py)
+
+双客户端八地，预测完全命中时 21 次首访同步读取合计从 6.52 秒降至 0.153 毫秒，但整服均值 38.11 → 38.46 ms，模拟进度分歧，猜错的地点还写进了存档。不采用默认加票。五段长生成调用的 208 个线程样本都在等旧地形检查，下一步追它的区域位图。
+
 **[Beyond Handoff · 第 250 至 254 轮](docs/stage-250-254.md)** · [双人配对](experiments/253/README.md) · [Demo 12 回归](experiments/254/README.md) · [整阶段复算](tools/beyond_handoff.py)
 
 双人八地三对完整服，用真实续选返回唤醒主线程，全程均值 39.11 → 32.09 ms，末档 49.91 → 14.42 ms。全程 P95 三对均升高。独立计时对照出现越过临时预算的反例。等待机制不进入发行版，下一步追首访玩家同步等待。
