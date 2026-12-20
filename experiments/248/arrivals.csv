@@ -1,0 +1,5 @@
+name,request,teleport,accepted,activeBefore,ticket,send,simulate,readyToSend
+ARRIVE,424,"(426, 426)","(428, 428)",False,427,427,430,426
+RETURN,2537,"(2539, 2539)","(2541, 2541)",False,2539,2540,2541,2539
+VISIT,2571,"(2573, 2573)","(2575, 2575)",True,,2574,2573,
+WEST_BACK,3115,"(3117, 3117)","(3119, 3119)",False,3118,3118,3119,3117
