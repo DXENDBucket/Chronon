@@ -5,7 +5,7 @@ import life236_runs as d
 from retry234_report import prev,r,check,read,write,cli,validate
 
 
-def replay(tables,j,lines,stats):
+def replay(tables,j,lines,stats,*,expected_sites=19):
     by=defaultdict(Counter)
     active={}       # pending map by holder identity, not just coordinates
     calls=Counter()
@@ -32,7 +32,7 @@ def replay(tables,j,lines,stats):
         row[e]+=1
         event_counts[e]+=1
         if e in ("end","begin"):
-            check(a==19,"sites")
+            check(a==expected_sites,"sites")
             continue
         if e=="task":
             check(i not in tasks and i>0 and a>=0,"task")
