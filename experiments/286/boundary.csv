@@ -1,0 +1,17 @@
+name,budget,forced,host,test,cut,commits,queue,future
+closed,9,0,9,2,2,0,1,0
+shutdown,9,0,9,9,0,0,1,0
+unknown,9,0,9,9,0,0,1,0
+workBehind,9,0,9,4,4,1,1,0
+reentry,9,0,9,6,6,2,1,0
+replace,9,0,1,1,0,0,0,1
+lateReply,9,0,9,9,0,0,1,1
+oldReply,9,0,9,3,3,0,2,0
+newDependency,9,0,9,9,0,0,1,1
+fault,9,0,9,9,0,0,1,0
+cancel,9,0,9,9,0,0,1,0
+samePosition,9,0,2,2,0,2,0,0
+secondDimension,9,0,9,4,4,1,1,0
+duplicate,9,0,9,3,3,0,2,0
+large,0,3,3,3,0,0,2003,0
+waitThenSignal,4,0,4,4,0,0,1,1
