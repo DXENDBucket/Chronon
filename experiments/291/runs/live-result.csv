@@ -1,0 +1,15 @@
+name,reply,disk,held,entries
+empty,-1,-1,0,0
+initial,1,1,246,1
+mutated,1,1,246,1
+other,22,22,240,1
+original,1,1,246,1
+delete,-1,-1,0,0
+failed,2,2,0,0
+reentrant,5,5,246,1
+oversize,6,6,0,0
+evicted,7,7,3230,1
+foreign,9,10,3476,2
+invalidated,10,10,0,0
+reopened,10,10,0,0
+replacement,11,11,246,1
