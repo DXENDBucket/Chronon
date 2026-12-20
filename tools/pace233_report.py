@@ -37,7 +37,12 @@ def report(root,out):
         for w in range(6):
             sl=slice(w*128,(w+1)*128)
             periods=loop[sl]
-            durations=sorted((x["span"]-x["idle"]-x["yield_ns"])/1000 for x in periods)
+            durations=[(x["span"]-x["idle"]-x["yield_ns"])/1000 for x in periods]
+            debt=peak=0
+            for dt in durations:
+                debt=max(0,debt+dt-50000)
+                peak=max(debt,peak)
+            durations.sort()
             signals=commands[sl]
             check(all(t["ns"]<=p["body"] for t,p in zip(signals,periods,strict=True)),"command clock")
             cap=tables["capacity"][-6+w]
@@ -47,7 +52,11 @@ def report(root,out):
                 groups_over=cap["exceeded"],sustained=cap["sustained"],
                 **{"p"+str(q):durations[math.ceil(q*1.28)-1] for q in (50,95,99)},
                 **{k:sum(x[k] for x in obs[sl]) for k in
-                    ("promoted","ready","sent","dropped","submitted","unloading","simulated","draws")},
+                    ("promoted","ready","sent","dropped","submitted","unloading","simulated","draws","shifts")},
+                **{k+"_min":min(x[k] for x in obs[sl]) for k in ("ticking","simulated","holders")},
+                **{k+"_max":max(x[k] for x in obs[sl]) for k in ("ticking","simulated","holders")},
+                extra_ticks=sum(x["simulated"]>163 for x in obs[sl]),
+                peak_debt_ms=peak/1000,end_debt_ms=debt/1000,
                 **{k:sum(x[k] for x in periods) for k in ("cycles","alloc","byte_out","task_matched","queued")},
                 **{k:sum(x[k+"_ns"] for x in periods)/128000 for k in ("task","unload","chunks")},
                 end_holders=obs[sl][-1]["holders"],end_ticking=obs[sl][-1]["ticking"]))
