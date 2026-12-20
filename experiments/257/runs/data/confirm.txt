@@ -1,0 +1,114 @@
+LIVE module=kiln provider=example.Kiln
+LIVE module=mill provider=example.Mill
+LIVE module=breaker provider=example.Breaker
+LIVE module=panel provider=example.Panel
+LIVE module=outlet provider=example.Outlet
+LIVE module=cable provider=example.Cable
+LIVE module=warehouse provider=example.Warehouse
+LIVE module=dynamo provider=example.Dynamo
+LIVE module=sequencer provider=example.Sequencer
+LIVE module=splitter provider=example.Splitter
+LIVE module=collector provider=example.Collector
+LIVE activity=aqu 1
+LIVE tickHook=1
+LIVE activity=ddh 2
+LIVE ready ports=7 in=2,1,3 out=2,1 active=0 records=0 players=0 mode=empty cells=0 put=2,1 pick=2,1 fuelBurned=3 kiln=3 mill=3 stored=0 meanUs=0
+LIVE reply observe=6 req=1 rev=1 tick=332 wave=-1 line=6 state=PENDING in=-2 out=-2 chunk=33,0 seen=331 loaded=0 sim=0 spawn=0 sync=0 stage=PENDING now=OFFLINE fresh=UNKNOWN updating=1 ready=-1 stock=0,0 winner=6 bank=0 item=1 paid=280 ns=14018000
+LIVE handler=1,16075300
+LIVE signal=334,0,0
+LIVE signal=334,1,0
+LIVE signal=334,2,0
+LIVE signal=334,3,0
+LIVE signal=334,4,1
+LIVE signal=334,6,1
+LIVE dispatch=336,0,0,4,99999999,1,0,0,0,0,0,0,0,0,0,0,0
+LIVE move=336,0,0,0,0,0,0,0,0,0,0,0,0,0,OPEN
+LIVE depot=336,0,0,99999999,1,0,0,0,0,0,2,1,2,1
+LIVE move=336,1,1,0,-1,-1,0,0,0,0,0,0,0,0,POWER
+LIVE move=336,2,2,0,0,0,0,0,0,0,0,0,0,0,OPEN
+LIVE move=336,3,3,0,0,0,0,0,0,0,0,0,0,0,OPEN
+LIVE move=336,4,4,0,0,0,0,0,0,0,0,0,0,0,OPEN
+LIVE move=336,5,5,0,-2,-2,0,0,0,0,0,0,0,0,CHUNK
+LIVE move=336,6,6,0,-2,-2,0,0,0,0,0,0,0,0,CHUNK
+LIVE depot=336,6,0,99999999,0,1,0,0,0,0,2,1,2,1
+LIVE power=336,0,3,3,3,0
+LIVE pipes=336,2,44,222,0,0,0,1,0,2
+LIVE dispatch=344,0,0,4,99999999,1,0,0,0,0,0,0,0,0,0,0,0
+LIVE move=344,0,0,0,0,0,0,0,0,0,0,0,0,0,OPEN
+LIVE depot=344,0,0,99999999,1,0,0,0,0,0,2,1,2,1
+LIVE move=344,1,1,0,-1,-1,0,0,0,0,0,0,0,0,POWER
+LIVE move=344,2,2,0,0,0,0,0,0,0,0,0,0,0,OPEN
+LIVE move=344,3,3,0,0,0,0,0,0,0,0,0,0,0,OPEN
+LIVE move=344,4,4,0,0,0,0,0,0,0,0,0,0,0,OPEN
+LIVE move=344,5,5,0,-2,-2,0,0,0,0,0,0,0,0,CHUNK
+LIVE move=344,6,6,0,-2,-2,0,0,0,0,0,0,0,0,CHUNK
+LIVE depot=344,6,0,99999999,0,1,0,0,0,0,2,1,2,1
+LIVE power=344,0,3,3,3,0
+LIVE pipes=344,2,44,222,0,0,0,1,0,2
+[Server] VERIFIED_REOPEN
+LIVE reply observe=6 req=2 rev=2 tick=352 wave=344 line=6 state=CHUNK in=-2 out=-2 chunk=33,0 seen=351 loaded=1 sim=0 spawn=0 sync=0 stage=IDLE now=LIVE fresh=STALE updating=1 ready=-1 stock=0,0 winner=6 bank=0 item=1 paid=280 ns=150400
+LIVE handler=1,566600
+LIVE dispatch=352,0,0,4,99999999,1,0,0,0,0,0,0,0,0,0,0,0
+LIVE move=352,0,0,0,0,0,0,0,0,0,0,0,0,0,OPEN
+LIVE depot=352,0,0,99999999,1,0,0,0,0,0,2,1,2,1
+LIVE move=352,1,1,0,-1,-1,0,0,0,0,0,0,0,0,POWER
+LIVE move=352,2,2,0,0,0,0,0,0,0,0,0,0,0,OPEN
+LIVE move=352,3,3,0,0,0,0,0,0,0,0,0,0,0,OPEN
+LIVE move=352,4,4,0,0,0,0,0,0,0,0,0,0,0,OPEN
+LIVE move=352,5,5,0,0,0,0,0,0,0,0,0,0,0,OPEN
+LIVE dispatch=352,6,0,4,99999999,0,1,-1,-1,-1,0,0,0,0,0,0,0
+LIVE move=352,6,6,0,0,0,0,0,0,0,0,0,0,0,OPEN
+LIVE depot=352,6,0,99999999,0,1,0,0,0,0,2,1,2,1
+LIVE power=352,0,3,3,3,0
+LIVE pipes=352,2,44,222,0,0,0,1,0,0
+LIVE reply observe=6 req=2 rev=3 tick=356 wave=352 line=6 state=OPEN in=0 out=0 chunk=33,0 seen=355 loaded=1 sim=0 spawn=0 sync=0 stage=IDLE now=LIVE fresh=KNOWN updating=1 ready=352 stock=0,0 winner=6 bank=0 item=1 paid=280 ns=130100
+LIVE handler=1,760800
+[Server] VERIFIED_ONCE
+LIVE reply observe=6 req=9 rev=4 tick=360 wave=352 line=6 state=OPEN in=0 out=0 chunk=33,0 seen=359 loaded=1 sim=0 spawn=0 sync=0 stage=IDLE now=LIVE fresh=KNOWN updating=1 ready=352 stock=0,0 winner=6 bank=0 item=1 paid=280 ns=86500
+LIVE handler=1,425700
+LIVE reply observe=0 req=3 rev=5 tick=360 wave=352 line=0 state=OPEN in=0 out=0 chunk=0,0 seen=359 loaded=1 sim=0 spawn=0 sync=0 stage=IDLE now=LIVE fresh=KNOWN updating=1 ready=336 stock=0,0 winner=6 bank=0 item=1 paid=280 ns=43300
+LIVE handler=1,453200
+LIVE reply observe=6 req=9 rev=6 tick=360 wave=352 line=6 state=OPEN in=0 out=0 chunk=33,0 seen=359 loaded=1 sim=0 spawn=0 sync=0 stage=IDLE now=LIVE fresh=KNOWN updating=1 ready=352 stock=0,0 winner=6 bank=0 item=1 paid=280 ns=56800
+LIVE handler=1,210600
+LIVE dispatch=360,0,0,4,99999999,1,0,0,0,0,0,0,0,0,0,0,0
+LIVE move=360,0,0,0,0,0,0,0,0,0,0,0,0,0,OPEN
+LIVE depot=360,0,0,99999999,1,0,0,0,0,0,2,1,2,1
+LIVE move=360,1,1,0,-1,-1,0,0,0,0,0,0,0,0,POWER
+LIVE move=360,2,2,0,0,0,0,0,0,0,0,0,0,0,OPEN
+LIVE move=360,3,3,0,0,0,0,0,0,0,0,0,0,0,OPEN
+LIVE move=360,4,4,0,0,0,0,0,0,0,0,0,0,0,OPEN
+LIVE move=360,5,5,0,0,0,0,0,0,0,0,0,0,0,OPEN
+LIVE dispatch=360,6,0,4,99999999,0,1,-1,-1,-1,0,0,0,0,0,0,0
+LIVE move=360,6,6,0,0,0,0,0,0,0,0,0,0,0,OPEN
+LIVE depot=360,6,0,99999999,0,1,0,0,0,0,2,1,2,1
+LIVE power=360,0,3,3,3,0
+LIVE pipes=360,2,44,222,0,0,0,1,0,0
+LIVE unloaded=361,0
+LIVE unloaded=361,32
+LIVE unloaded=361,1
+LIVE unloaded=361,33
+LIVE reply observe=6 req=4 rev=7 tick=361 wave=360 line=6 state=OPEN in=0 out=0 chunk=33,0 seen=360 loaded=0 sim=0 spawn=0 sync=0 stage=IDLE now=OFFLINE fresh=STALE updating=1 ready=-1 stock=0,0 winner=6 bank=0 item=1 paid=280 ns=129600
+LIVE handler=1,1458000
+LIVE signal=361,0,-1
+LIVE signal=361,1,-1
+LIVE signal=361,2,-1
+LIVE signal=361,3,-1
+LIVE signal=361,4,-1
+LIVE signal=361,6,-1
+LIVE reply observe=6 req=4 rev=8 tick=366 wave=360 line=6 state=OPEN in=0 out=0 chunk=33,0 seen=365 loaded=0 sim=0 spawn=0 sync=0 stage=IDLE now=OFFLINE fresh=STALE updating=1 ready=-1 stock=0,0 winner=6 bank=0 item=1 paid=280 ns=124300
+LIVE handler=1,986700
+LIVE move=368,0,0,0,-2,-2,0,0,0,0,0,0,0,0,CHUNK
+LIVE depot=368,0,0,99999999,1,0,0,0,0,0,2,1,2,1
+LIVE move=368,1,1,0,-2,-2,0,0,0,0,0,0,0,0,CHUNK
+LIVE move=368,2,2,0,-2,-2,0,0,0,0,0,0,0,0,CHUNK
+LIVE move=368,3,3,0,-2,-2,0,0,0,0,0,0,0,0,CHUNK
+LIVE move=368,4,4,0,-2,-2,0,0,0,0,0,0,0,0,CHUNK
+LIVE move=368,5,5,0,-2,-2,0,0,0,0,0,0,0,0,CHUNK
+LIVE move=368,6,6,0,-2,-2,0,0,0,0,0,0,0,0,CHUNK
+LIVE depot=368,6,0,99999999,0,1,0,0,0,0,2,1,2,1
+LIVE power=368,0,3,3,3,0
+LIVE pipes=368,0,0,7,0,0,0,0,0,7
+LIVE reply observe=6 req=4 rev=9 tick=370 wave=368 line=6 state=CHUNK in=-2 out=-2 chunk=33,0 seen=369 loaded=0 sim=0 spawn=0 sync=0 stage=IDLE now=OFFLINE fresh=KNOWN updating=1 ready=-1 stock=0,0 winner=6 bank=0 item=1 paid=280 ns=82100
+LIVE handler=1,405100
+All dimensions are saved
+All dimensions are saved
