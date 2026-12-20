@@ -1,0 +1,11 @@
+difficulty=peaceful
+simulation-distance=6
+spawn-animals=false
+spawn-monsters=false
+view-distance=6
+-Dhot227=true
+-Dunload227=false
+-Ddual227=true
+-Dsubset223=off
+-Dscan220=off
+HOT227 size 24 slots 131088

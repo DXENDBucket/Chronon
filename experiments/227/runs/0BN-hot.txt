@@ -1,0 +1,15 @@
+difficulty=peaceful
+simulation-distance=6
+spawn-animals=false
+spawn-monsters=false
+view-distance=6
+-Dhot227=true
+-Dunload227=true
+-Ddual227=false
+-Dsubset223=off
+-Dscan220=trace
+HOT227 hook aqb
+HOT227 hook dwp
+SCAN220 aqb trace
+SCAN220 aqs trace
+SCAN220 measured 768
