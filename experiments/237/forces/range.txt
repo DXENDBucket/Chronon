@@ -1,0 +1,21 @@
+LIVE move=216,6,6,0,-2,-2,0,0,0,0,0,0,0,0,CHUNK
+LIVE move=224,6,6,0,-2,-2,0,0,0,0,0,0,0,0,CHUNK
+LIVE move=232,6,6,0,-2,-2,0,0,0,0,0,0,0,0,CHUNK
+Marked 2 chunks in minecraft:overworld from [32, 0] to [33, 0] to be force loaded
+LIVE move=240,6,6,0,-2,-2,0,0,0,0,0,0,0,0,CHUNK
+LIVE move=248,6,6,0,-2,-2,0,0,0,0,0,0,0,0,CUT
+LIVE move=256,6,6,0,-2,-2,0,0,0,0,0,0,0,0,CUT
+LIVE move=264,6,6,0,2,0,0,0,0,0,0,0,0,0,OPEN
+LIVE move=272,6,6,0,0,0,0,0,0,0,0,0,0,0,OPEN
+LIVE move=280,6,6,0,1,0,0,0,0,0,0,0,0,0,OPEN
+LIVE move=288,6,6,0,0,0,0,0,0,0,0,0,0,0,OPEN
+Unmarked 2 chunks in minecraft:overworld from [32, 0] to [33, 0] for force loading
+LIVE unloaded=293,33
+LIVE unloaded=293,32
+LIVE move=296,6,6,0,-2,-2,0,0,0,0,0,0,0,0,CHUNK
+LIVE move=304,6,6,0,-2,-2,0,0,0,0,0,0,0,0,CHUNK
+LIVE move=312,6,6,0,-2,-2,0,0,0,0,0,0,0,0,CHUNK
+All dimensions are saved
+Stopping the server
+Saving players
+All dimensions are saved

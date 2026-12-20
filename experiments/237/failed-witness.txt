@@ -1,0 +1,4 @@
+[09:43:25] [Server thread/ERROR]: Failed to save chunk [0, 0]
+java.util.concurrent.CompletionException: java.lang.NoSuchMethodError: 'akr dcw.af()'
+	at aqu.a(SourceFile:350) ~[0.jar:?]
+Caused by: java.lang.NoSuchMethodError: 'akr dcw.af()'

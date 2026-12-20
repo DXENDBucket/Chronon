@@ -1,0 +1,5 @@
+[09:44:32] [Yggdrasil Key Fetcher/ERROR]: Failed to request yggdrasil public key
+[09:44:38] [Server thread/INFO]: ThreadedAnvilChunkStorage: All dimensions are saved
+[09:44:38] [Server thread/INFO]: ThreadedAnvilChunkStorage: All dimensions are saved
+    require(rc==0 and "All dimensions are saved" in log and "LIVE ready" in log and
+ValueError: unclean shutdown, check logs/latest.log
