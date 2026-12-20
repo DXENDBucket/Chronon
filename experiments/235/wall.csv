@@ -1,0 +1,5 @@
+mode,cost,deadline,checks,elided,order
+host,4,12,3,0,B.2#4 A.2#3
+reuse,1,12,12,0,A.2#3 B.2#4
+notify,4,12,2,0,A.2#3 B.2#4
+closed,4,12,0,3,B.2#4 A.2#3

@@ -1,0 +1,7 @@
+job,stage,n,failures,min_distinct,max_distinct,repeat,armed_pending,removed
+0HM,pressure,128,0,0,0,0,0,623
+0HM,stop,128,0,0,0,0,0,625
+0RM,pressure,128,44331979,7,7,44331083,0,735
+0RM,stop,128,48388637,0,7,48387748,0,1722
+1RM,pressure,128,42600690,51,52,42594098,16,45
+1RM,stop,128,46298448,50,52,46291794,0,1899

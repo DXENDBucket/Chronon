@@ -1,0 +1,17 @@
+mode,frame,units_per_poll,checks,folded,save_budget,removed,pending,queued
+host,1,4,16,0,0,0,0,1
+host,2,4,16,0,0,0,0,1
+host,3,4,16,0,0,0,0,1
+host,4,4,2,0,1,1,0,0
+reuse,1,1,64,0,0,0,0,1
+reuse,2,1,64,0,0,0,0,1
+reuse,3,1,64,0,0,0,0,1
+reuse,4,1,2,0,1,1,0,0
+notify,1,4,1,0,1,0,0,0
+notify,2,4,0,0,1,0,0,0
+notify,3,4,0,0,1,0,0,0
+notify,4,4,2,0,1,1,0,0
+closed,1,4,0,16,0,0,0,1
+closed,2,4,0,16,0,0,0,1
+closed,3,4,0,16,0,0,0,1
+closed,4,4,2,0,1,1,0,0

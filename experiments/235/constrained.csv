@@ -1,0 +1,14 @@
+mode,n,order,effects
+host,64,0,0
+reuse,64,0,0
+saveEdge,64,28,32
+zero,64,28,28
+notify,64,28,28
+unsafeWake,64,28,28
+rank,64,32,32
+merge,64,0,0
+generation,64,32,64
+cancelOld,64,32,32
+lostWake,64,28,28
+closed,64,0,0
+prefix,64,0,0

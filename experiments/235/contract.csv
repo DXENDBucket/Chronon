@@ -1,0 +1,30 @@
+case,active_only,first
+idle,1,
+blockedBeforeDrop,0,drop with references
+one,0,not active +A
+arrive,0,not active +A
+even,0,not active +A
+odd,0,not active +A
+armRace,0,not active +A
+reentrant,0,not active +A
+reacquire,0,not active +A
+changedFuture,1,
+newerPending,1,
+olderLate,1,
+refsFirst,0,not active +A
+futureFirst,0,not active +A
+cancelBeforePoll,1,
+cancelAfterPoll,1,
+failBeforePoll,1,
+failAfterPoll,1,
+failWhileParked,0,not active +A
+back,0,not active +A
+sameIdentity,1,
+newIdentity,0,occupied key
+otherDimension,1,
+noContent,1,
+depart,0,not active +A
+readyAtTail,0,not active +A
+two,0,not active +A
+eight,0,not active +A
+unresolved,0,not active +A
