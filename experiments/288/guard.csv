@@ -1,0 +1,9 @@
+job,client,grab,cursor,raw,warp
+O0,ChrononTest,1,2,1,2
+O0,ChrononTwo,1,2,1,2
+O1,ChrononTest,1,2,1,2
+O1,ChrononTwo,1,2,1,2
+F0,ChrononTest,1,2,1,2
+F0,ChrononTwo,1,2,1,2
+F1,ChrononTest,1,2,1,2
+F1,ChrononTwo,1,2,1,2
