@@ -2,7 +2,13 @@
 
 在固定的世界、规则和输入下，研究 Minecraft 服务端模拟延迟和可持续规模。100 μs 是明确负载下完整服务端 Tick 的长期挑战目标。每轮看相同工作下的耗时分布、资源代价与持续容量。
 
-**[安装 Chronon 客户端 · Demo 11 · Java 21](dist/chronon-installer-1.21.1-demo11.jar)** · [Windows 双击入口](dist/Install%20Chronon%20Demo11.cmd) · [准备双人工坊专用服](chronon-loader/cooperative/README.md) · [按 K 打开工坊，D 查看停机原因](chronon-loader/client11/README.md)
+**[安装 Chronon 客户端 · Demo 12 · Java 21](dist/chronon-installer-1.21.1-demo12.jar)** · [Windows 双击入口](dist/Install%20Chronon%20Demo12.cmd) · [准备两地工厂专用服](chronon-loader/remote/README.md) · [按 K 打开工坊，D 查看两端状态](chronon-loader/client12/README.md)
+
+两名生存玩家在相隔 512 格的工厂分送、过滤、提货。离开后工厂可以卸载，已经进入原生仓的砖仍可在另一端领取。需要独立的新世界，仅在本机 `127.0.0.1:25583` 使用。等服务端打印 `LIVE ready` 再操作。离线身份共享库存和配置权限，请勿对外开放。
+
+**[Beyond Readiness · 第 235 至 243 轮](docs/stage-235-243.md)** · [双人实测](experiments/238/README.md) · [卸载时间线](docs/readiness.html) · [整阶段复算](tools/beyond_readiness.py)
+
+[Demo 11 安装器](dist/chronon-installer-1.21.1-demo11.jar) · [原双人工坊专用服](chronon-loader/cooperative/README.md) · [原客户端](chronon-loader/client11/README.md)
 
 同机双客户端可合作投料、拆改铜路、过滤提货，用产物继续建造。使用独立 1.21.1 版本和新世界。本机专用服地址为 `127.0.0.1:25582`，离线身份，共享配置，不向外网开放。旧工坊继续使用 [Demo 10 安装器](dist/chronon-installer-1.21.1-demo10.jar) 或 [Demo 9.1 安装器](dist/chronon-installer-1.21.1-demo9.jar)。
 
@@ -53,6 +59,24 @@
 **给玩家**　[Chronon Meter 独立查询模组](dist/chronon-meter-neoforge-1.21.1-0.1.0-alpha.1.jar) · [用 `/chronon` 查看最近的服务端 Tick 耗时](docs/meter.md)
 
 **给模组作者**　[Chronon 0.1.0-alpha.5 库](dist/chronon-neoforge-1.21.1-0.1.0-alpha.5.jar) · [压机迁移与调度 API](docs/scheduler.md) · [批量查询接入](docs/library.md)
+
+[实验 243　沿同一任务查找 FULL 的生产者](experiments/243/README.md)
+
+[实验 242　首访时玩家实际等的是哪个区块](experiments/242/README.md)
+
+[实验 241　生成依赖与续调的分界](experiments/241/README.md)
+
+[实验 240　卸载与其他工作排队的时间重叠](experiments/240/README.md)
+
+[实验 239　旧票能提交新撤票吗，省掉分配有什么用](experiments/239/README.md)
+
+[实验 238　Demo 12 · 两地玩家与真实卸载、提货和冷启](experiments/238/README.md)
+
+[实验 237　原生异地仓、过期观察与撤票反例](experiments/237/README.md)
+
+[实验 236　生成引用、重新激活和完整恢复](experiments/236/README.md)
+
+[实验 235　独立队列中的提交顺序反例](experiments/235/README.md)
 
 [实验 234　卸载队列在等待什么](experiments/234/README.md)
 

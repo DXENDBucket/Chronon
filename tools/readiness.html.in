@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chronon · 等待与卸载</title>
+<style>
+:root{color-scheme:dark;--ink:#eaf0f4;--dim:#a7b2c1;--axis:#344357;--orange:#f6ae59;--blue:#8ecbff;--mint:#75dec0}
+*{box-sizing:border-box}
+body{background:#0e151e;color:var(--ink);margin:auto;max-width:1120px;padding:2.6rem 3.8vw;font:15px/1.7 "Microsoft YaHei UI",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header,nav,.labels,.cards{display:flex;align-items:center;gap:.65rem;flex-wrap:wrap}header{justify-content:space-between}
+h1{margin:0;letter-spacing:.02em;font-weight:600;font-size:clamp(26px,3vw,40px)}small,p,.labels{color:var(--dim)}
+small{letter-spacing:.16em}a{color:var(--blue)}button{color:inherit;font:inherit;border:1px solid var(--axis);padding:.28em .85em;background:transparent;border-radius:6px;cursor:pointer}
+button[aria-pressed=true]{color:#031722;background:var(--blue);border-color:var(--blue)}
+main{background:#141f2d;margin:1.5rem 0;border:1px solid var(--axis);padding:1.35rem;border-radius:12px}
+.cards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:1em 0}
+.cards div{color:var(--dim)}strong{font-size:clamp(18px,2vw,27px);font-weight:600;display:block;color:var(--ink)}
+#cursor{width:100%;accent-color:var(--blue);cursor:ew-resize}
+canvas{display:block;width:100%;height:200px;cursor:crosshair}
+.labels{font-size:.94em;justify-content:space-between}b{font-weight:500}
+h2{font-size:1.12em;margin:1.7em 0 .4em}
+#timeline{margin:1em 0;font-family:Consolas,monospace}
+#timeline div{padding:.42em 0;border-bottom:1px solid var(--axis)}
+#timeline em{display:block;height:8px;margin:6px 0;border-radius:2px;background:#374c5e}
+#timeline span{float:right;font-family:system-ui}
+@media(max-width:740px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}main{padding:1em}#timeline span{float:none;display:block}}
+</style>
+<small>CHRONON　/　BEYOND READINESS　/　236</small>
+<header><h1>停发传送后，还在等什么？</h1>
+<nav id="jobs"><button data-job="0RM">八地 ①</button><button data-job="1RM">八地 ②</button><button data-job="0HM">两地</button></nav></header>
+<p>同一座预付 40,960 件的工厂，两台客户端。第 129 刻开始分档加快传送，第 641 至 768 刻每刻一次，接着原地保持在线。拖动滑块或点击图表查看某一刻。</p>
+<main>
+<div class="labels"><b id="tick"></b><b id="phase"></b></div>
+<div id="cards" class="cards" aria-live="polite"></div>
+<div class="labels"><b style="color:var(--orange)">失败重排 · 每刻 0 至 55 万次</b><b>阴影区为停止输入后</b></div>
+<canvas id="plot" aria-label="逐刻重排次数，选定刻的精确值见上方"></canvas>
+<div class="labels"><span>1</span><span>129</span><span>257</span><span>385</span><span>513</span><span>641</span><span>769</span><span>897</span><span>1025</span><span>1152</span></div>
+<input id="cursor" type="range" min="1" max="1152" value="768" aria-label="区间编号">
+<nav><button data-go="1">空闲</button><button data-go="641">每刻传送</button><button data-go="769">停止输入</button><button data-go="897">再过 128 刻</button><button id="last">最后一次失败</button></nav>
+<div class="cards" id="times"></div>
+<h2>持有生成引用超过 200 刻的任务</h2>
+<div class="labels"><b style="color:var(--mint)">已认领</b><b style="color:var(--orange)">已标记取消，仍持有引用</b><b>白线为当前刻</b></div>
+<div id="timeline"></div>
+</main>
+<p>长条和图表共用 1 至 1,152 刻的横轴。每条任务按中心区块和原版任务实例区分。取消后的时长包括依赖未完成及等待续调的时间。仅追踪仍有卸载回调的持有者。完整间隔只扣主动限速，末 384 刻未采集此口径。</p>
+<p>移除表示条件删除成功，可以没有实际区块内容。保存调用、写盘和实际卸载分别统计。探针会改变时序，数据不能当作无探针版的性能预测。<a href="../experiments/236/README.md">复现实验</a> · <a href="../experiments/236/claims.csv">生成引用表</a></p>
+<script>
+"use strict";
+const data=__DATA__;
+const el=id=>document.getElementById(id),plot=el('plot'),slider=el('cursor'),num=n=>n.toLocaleString('zh-CN');
+let key='0RM';
+function card(title,value){return '<div>'+title+'<strong>'+value+'</strong></div>'}
+function draw(){
+ const tick=Number(slider.value),{rows,tasks}=data[key],row=rows[tick-1],phase=Math.floor((tick-1)/128);
+ el('tick').textContent='第 '+tick+' 刻';
+ el('phase').textContent=phase===0?'原地在线':phase<6?'每 '+(32>>phase)+' 刻传送一次':'停止输入后第 '+(tick-768)+' 刻';
+ el('cards').innerHTML=['失败重排','失败持有者','首次挂接','就绪回调','成功移除'].map((s,i)=>card(s,num(row[i]))).join('');
+ el('times').innerHTML=['完整间隔','卸载处理'].map((s,i)=>card(s,row.length<7?'未计时':(row[5+i]/1000).toFixed(3)+' ms')).join('');
+ const dpr=window.devicePixelRatio||1,w=plot.clientWidth,h=plot.clientHeight;
+ plot.width=w*dpr;plot.height=h*dpr;const ctx=plot.getContext('2d');ctx.scale(dpr,dpr);
+ ctx.fillStyle='#1d2e42';ctx.fillRect(w*2/3,0,w/3,h);
+ ctx.fillStyle='#374557';for(let i=0;i<10;i++)ctx.fillRect(i*w/9,0,1,h);
+ for(let i=1;i<=4;i++)ctx.fillRect(0,i*h/4-1,w,1);
+ ctx.fillStyle='#f6ae59';const dx=w/rows.length;
+ rows.forEach((r,i)=>{if(r[0])ctx.fillRect(i*dx,h,Math.max(1,dx),-Math.max(1,r[0]*h/550000))});
+ ctx.fillStyle='#fff';ctx.fillRect((tick-1)*dx,0,1.5,h);
+ el('timeline').innerHTML=tasks.map(([id,x,z,a,b,c])=>{
+ const state=tick<a?'尚未认领':tick<b?'已认领':tick<c?'取消后仍持有':'已释放';
+ const pos=t=>(t-1)/rows.length*100+'%';
+ return '<div>#'+id+'　('+x+', '+z+')<span>'+a+' 认领　'+b+' 取消　'+c+' 释放　·　'+state+'</span>'+
+ '<em style="background:linear-gradient(to right,transparent '+pos(tick)+',white '+pos(tick)+' calc('+pos(tick)+' + 1.5px),transparent 0),linear-gradient(to right,#344357 '+pos(a)+',#75dec0 '+pos(a)+' '+pos(b)+',#f6ae59 '+pos(b)+' '+pos(c)+',#344357 0)"></em></div>';
+ }).join('')||'这份记录没有符合条件的任务。';
+ el('last').disabled=!rows.some(r=>r[0]);
+ document.querySelectorAll('[data-job]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.job===key)));
+}
+document.querySelectorAll('[data-job]').forEach(b=>b.onclick=()=>{key=b.dataset.job;draw()});
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{slider.value=b.dataset.go;draw()});
+el('last').onclick=()=>{const rows=data[key].rows;let n=rows.length;while(n && !rows[n-1][0])n--;slider.value=n||1;draw()};
+slider.oninput=draw;
+plot.onclick=e=>{slider.value=Math.min(1152,Math.floor(e.offsetX/plot.clientWidth*1152)+1);draw()};
+window.addEventListener('resize',draw);draw();
+</script>
+</html>
