@@ -1,0 +1,3 @@
+PACK array 16400 272
+PACK installed verify
+PACK measured verify
