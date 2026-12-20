@@ -6,6 +6,10 @@
 
 两名生存玩家在相隔 512 格的工厂分送、过滤、提货。离开后工厂可以卸载，已经进入原生仓的砖仍可在另一端领取。需要独立的新世界，仅在本机 `127.0.0.1:25583` 使用。等服务端打印 `LIVE ready` 再操作。离线身份共享库存和配置权限，请勿对外开放。
 
+**[Beyond Backlog · 第 285 至 288 轮](docs/stage-285-288.md)** · [工作与恢复图](docs/backlog.html) · [逐票跟踪](experiments/285/README.md) · [顺序反例](experiments/286/README.md) · [十服对照](experiments/287/README.md) · [四服重开](experiments/288/README.md) · [离线复算](tools/beyond_backlog.py)
+
+双客户端八地轮换，原碰撞三对整服均值 34.55 → 26.92 ms，恢复段累计主线程分配 53.35 → 0.72 GB。每站停两刻时，离站前已应用地形且中心参与模拟的回访 3/168 → 41/168。只停一刻时两侧都为零。首次放砖未改善，存在后续卸载顺序反例，提前结束空转只在隔离实验服使用。
+
 **[Beyond First Contact · 第 280 至 284 轮](docs/stage-280-284.md)** · [逐站交互图](docs/first-contact.html) · [四秒慢刻](experiments/280/README.md) · [生成与发送](experiments/281/README.md) · [写入反例](experiments/282/README.md) · [十服对照](experiments/283/README.md) · [四服重开](experiments/284/README.md) · [离线复算](tools/beyond_first_contact.py)
 
 固定支撑的三对双客户端服，远区仍读满同样的 43,008 格。每 32 格一起提交，250 ms 内建成 2/21 → 10/21，整服 P99 161.06 → 90.32 ms。停发后多分配 25.56 GB，末档实际卸载仍为零。中途写入能让位图漏掉旧记录，默认保留逐格读取。Demo 12 未变。
