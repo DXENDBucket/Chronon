@@ -5,7 +5,7 @@ import life236_runs as d
 from retry234_report import prev,r,check,read,write,cli,validate
 
 
-def replay(tables,j,lines,stats,*,expected_sites=19):
+def replay(tables,j,lines,stats,*,expected_sites=19,close=1153):
     by=defaultdict(Counter)
     active={}       # pending map by holder identity, not just coordinates
     calls=Counter()
@@ -26,7 +26,7 @@ def replay(tables,j,lines,stats,*,expected_sites=19):
     for line in lines:
         t,ns,e,i,g,x,z,a,b,c=line.strip().split(",")
         t,ns,i,g,x,z,a,b,c=map(int,(t,ns,i,g,x,z,a,b,c))
-        check(ns>=time and -1<=t<=1153,"time")
+        check(ns>=time and -1<=t<=close,"time")
         time=ns
         row=by[t]
         row[e]+=1
@@ -111,7 +111,7 @@ def replay(tables,j,lines,stats,*,expected_sites=19):
         check(v["issue"]==v["attach"]==s["initial"] and v["ready"]==s["eligible"]
               and v["removed"]==s["removed"] and v["failed"]==s["generation"]+s["sync"]
               and v["polls"]==s["distinct"],"retry "+str(t))
-    for w in range(9):
+    for w in range((close-1)//128):
         ticks=range(128*w+1,128*w+129)
         total=sum((by[t] for t in ticks),Counter())
         seen=[groups[t] for t in ticks]
@@ -134,9 +134,9 @@ def replay(tables,j,lines,stats,*,expected_sites=19):
     tables["drain"].append(dict(job=j,last=max(lastpoll.values(),default=0),
         tail=max(0,max(lastpoll.values(),default=0)-768),open=sum(calls.values()),
         leases=sum(map(len,leases.values())),pending=sum(active.values()),
-        close_issue=by[1153]["issue"],close_ready=by[1153]["ready"],
-        close_unload=by[1153]["unload"],close_save=by[1153]["accepted"],
-        close_release=by[1153]["rel"],tasks=len(tasks),cancelled=sum(q["cancel"]!=-1 for q in tasks.values()),
+        close_issue=by[close]["issue"],close_ready=by[close]["ready"],
+        close_unload=by[close]["unload"],close_save=by[close]["accepted"],
+        close_release=by[close]["rel"],tasks=len(tasks),cancelled=sum(q["cancel"]!=-1 for q in tasks.values()),
         max_age=max((hi-lo for _,_,_,lo,hi in joins),default=0)))
 
 

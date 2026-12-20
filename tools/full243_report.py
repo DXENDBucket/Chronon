@@ -7,7 +7,7 @@ import layer241_report as prior
 from layer241_report import replay,r,check,read,write,cli,validate,observe
 
 
-def consume(tables,j,lines,work):
+def consume(tables,j,lines,work,*,close=1153):
     pending={}
     clock=0
     writes=defaultdict(Counter)
@@ -48,23 +48,23 @@ def consume(tables,j,lines,work):
         work[node].append(item)
     check(not pending,"unfinished FULL")
     if writes:
-        for index in range(10):
+        for index in range((close-1)//128+1):
             stats=writes[index]
             tables["channels"].append(dict(job=j,stage=index,
                 **{name+suffix:stats[name+suffix] for name in ("region","external","header","padding")
                    for suffix in ("","_calls")}))
 
 
-def service(tables,j,jobs):
+def service(tables,j,jobs,*,close=1153):
     steps=defaultdict(lambda:defaultdict(list))
     for v in jobs:
         for name in ("posted","wrapped","finished"):
             t=v[name]
-            check(-1<=t<=1153,"step")
+            check(-1<=t<=close,"step")
             steps[t][name].append(v)
     early={}
     late={}
-    for t in range(-1,1154):
+    for t in range(-1,close+1):
         s=steps[t]
         for v in s["posted"]:early[v["work"]]=t
         for v in s["wrapped"]:
@@ -86,9 +86,9 @@ def intervals(jobs):
     return spans
 
 
-def match(tables,j,work):
+def match(tables,j,work,*,close=1153):
     jobs=[item for group in work.values() for item in group]
-    service(tables,j,jobs)
+    service(tables,j,jobs,close=close)
     spans=intervals(jobs)
     for phase in ("sort","executor","conversion","completion","bridge","span"):
         values=sorted(item[phase+"_ns"] for item in jobs if 1<=item["posted"]<=768)
