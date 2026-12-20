@@ -1,0 +1,53 @@
+// This fixture hands the client one immutable flat-world stratum, not the chunks above it.
+    public static final class Layer {
+        static final int FLOOR=__FLOOR__;
+        static final boolean enabled=__ENABLED__;
+        static final boolean[] retired=new boolean[8];
+        static final int[] served=new int[8];
+        static Object grass,cell;
+        static java.lang.reflect.Method read,number;
+        static java.lang.reflect.Constructor<?> xyz;
+        static PrintWriter evidence;
+        static void init(String path)throws IOException {
+            evidence=new PrintWriter(new FileWriter(path),true);
+            evidence.println("x,enabled,served,equal,expected,actual");
+        }
+        static void prepare(){
+            if(cell!=null)return;
+            try{
+                var getter=Class.forName("dcc");
+                var pos=Class.forName("jd");
+                var block=Class.forName("dfy");
+                xyz=pos.getConstructor(int.class,int.class,int.class);
+                read=getter.getMethod("a_",pos);
+                number=block.getMethod("i",Class.forName("dtc"));
+                grass=block.getMethod("o").invoke(Class.forName("dga").getField("i").get(null));
+                cell=java.lang.reflect.Proxy.newProxyInstance(getter.getClassLoader(),new Class<?>[]{getter},
+                    (obj,method,args)->{
+                        if(!method.equals(read))throw new IllegalStateException("unexpected layer access");
+                        return grass;
+                    });
+            }catch(ReflectiveOperationException e){throw new IllegalStateException(e);}
+        }
+        // Only the block position currently tested by dca.computeNext can see this getter.
+        public static Object lookup(Object chunk,int x,int y,int z){
+            if(chunk!=null || !enabled || y!=FLOOR || !Watch.foot(x,y,z))return chunk;
+            int index=Watch.cx/32;
+            if(index<1 || index>7 || retired[index] || Watch.cx!=index*32)return null;
+            if(cell==null)throw new IllegalStateException("no stratum");
+            served[index]++;
+            Watch.note("layer",y,served[index]);
+            return cell;
+        }
+        static void verify(int x,Object chunk){
+            if(x==0 || retired[x/32])return;
+            retired[x/32]=true;
+            try{
+                Object state=read.invoke(chunk,xyz.newInstance(x*16+10,FLOOR,3));
+                boolean equal=state==grass;
+                evidence.println(x+","+(enabled?1:0)+","+served[x/32]+","+(equal?1:0)+","+
+                    number.invoke(null,grass)+","+number.invoke(null,state));
+                if(!equal || evidence.checkError())throw new IllegalStateException("layer mismatch");
+            }catch(ReflectiveOperationException e){throw new IllegalStateException(e);}
+        }
+    }

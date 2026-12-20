@@ -77,7 +77,10 @@ def timeline(tables,j,path,extra=None):
             lookups=items(inputs,"collision")
             mats=items(inputs,"material")
             known={int(v["value"]) for v in lookups}
-            check(len(known)<=1 and (not lookups or len(mats)==len(lookups)*next(iter(known))),"inconsistent contact")
+            added=items(inputs,"layer")
+            check(not added or extra and known=={0} and len(added)==len(lookups),"unauthorized layer")
+            check(len(known)<=1 and len(mats)==sum(int(v["value"]) for v in lookups)+len(added),
+                  "inconsistent contact")
             origin={0:"missing",1:"real",None:"none"}[next(iter(known),None)]
             start=ev["y"]
             after=c[leave]["y"]
