@@ -1,0 +1,103 @@
+LIVE module=kiln provider=example.Kiln
+LIVE module=mill provider=example.Mill
+LIVE module=breaker provider=example.Breaker
+LIVE module=panel provider=example.Panel
+LIVE module=outlet provider=example.Outlet
+LIVE module=cable provider=example.Cable
+LIVE module=warehouse provider=example.Warehouse
+LIVE module=dynamo provider=example.Dynamo
+LIVE module=sequencer provider=example.Sequencer
+LIVE module=splitter provider=example.Splitter
+LIVE module=collector provider=example.Collector
+LIVE tickHook=1
+LIVE ready ports=7 in=5,4,9 out=5,4 active=0 records=0 players=0 mode=empty cells=0 put=5,4 pick=5,4 fuelBurned=9 kiln=9 mill=9 stored=0 meanUs=0
+LIVE reply inspect=6 req=1 rev=1 tick=688 wave=-1 line=6 state=PENDING in=-2 out=-2 chunk=10000,0 seen=-1 loaded=0 sim=0 spawn=0 sync=0 stage=PENDING ns=12421100
+LIVE move=688,0,0,0,-2,-2,0,0,0,0,0,0,0,0,CHUNK
+LIVE depot=688,0,0,7,3,0,0,0,0,0,5,4,5,4
+LIVE move=688,1,1,0,-2,-2,0,0,0,0,0,0,0,0,CHUNK
+LIVE move=688,2,2,0,-2,-2,0,0,0,0,0,0,0,0,CHUNK
+LIVE depot=688,2,0,7,0,2,0,0,0,0,5,4,5,4
+LIVE move=688,3,3,0,-2,-2,0,0,0,0,0,0,0,0,CHUNK
+LIVE move=688,4,4,0,-2,-2,0,0,0,0,0,0,0,0,CHUNK
+LIVE depot=688,4,0,7,0,2,0,0,0,0,5,4,5,4
+LIVE move=688,5,5,0,-2,-2,0,0,0,0,0,0,0,0,CHUNK
+LIVE move=688,6,6,0,-2,-2,0,0,0,0,0,0,0,0,CHUNK
+LIVE power=688,0,9,9,9,0
+LIVE pipes=688,0,0,7,0,0,0,0,0,7
+LIVE signal=695,0,0
+LIVE signal=695,1,0
+LIVE signal=695,2,1
+LIVE signal=695,3,0
+LIVE reply inspect=6 req=1 rev=2 tick=696 wave=688 line=6 state=CHUNK in=-2 out=-2 chunk=10000,0 seen=695 loaded=0 sim=0 spawn=0 sync=0 stage=IDLE ns=110800
+LIVE signal=696,4,1
+LIVE move=696,0,0,0,-2,-2,0,0,0,0,0,0,0,0,CHUNK
+LIVE depot=696,0,0,7,3,0,0,0,0,0,5,4,5,4
+LIVE move=696,1,1,0,-2,-2,0,0,0,0,0,0,0,0,CHUNK
+LIVE move=696,2,2,0,-2,-2,0,0,0,0,0,0,0,0,CHUNK
+LIVE depot=696,2,0,7,0,2,0,0,0,0,5,4,5,4
+LIVE move=696,3,3,0,-2,-2,0,0,0,0,0,0,0,0,CHUNK
+LIVE move=696,4,4,0,-2,-2,0,0,0,0,0,0,0,0,CHUNK
+LIVE depot=696,4,0,7,0,2,0,0,0,0,5,4,5,4
+LIVE move=696,5,5,0,-2,-2,0,0,0,0,0,0,0,0,CHUNK
+LIVE move=696,6,6,0,-2,-2,0,0,0,0,0,0,0,0,CHUNK
+LIVE power=696,0,9,9,9,0
+LIVE pipes=696,1,43,216,0,0,0,0,0,7
+[Server] VERIFIED_NOT_RELOADED
+LIVE reply inspect=6 req=2 rev=3 tick=702 wave=696 line=6 state=CHUNK in=-2 out=-2 chunk=10000,0 seen=701 loaded=1 sim=0 spawn=0 sync=0 stage=IDLE ns=115800
+LIVE dispatch=704,0,0,5,7,3,0,0,0,0,0,0,0,0,0,0,0
+LIVE move=704,0,0,0,0,0,0,0,0,0,0,0,0,0,OPEN
+LIVE depot=704,0,0,7,3,0,0,0,0,0,5,4,5,4
+LIVE move=704,1,1,0,-1,-1,0,0,0,0,0,0,0,0,POWER
+LIVE dispatch=704,2,0,5,7,0,2,-1,-1,-1,0,0,0,0,0,0,0
+LIVE move=704,2,2,0,0,0,0,0,0,0,0,0,0,0,OPEN
+LIVE depot=704,2,0,7,0,2,0,0,0,0,5,4,5,4
+LIVE move=704,3,3,0,0,0,0,0,0,0,0,0,0,0,OPEN
+LIVE dispatch=704,4,0,5,7,0,2,-1,-1,-1,0,0,0,0,0,0,0
+LIVE move=704,4,4,0,0,0,0,0,0,0,0,0,0,0,OPEN
+LIVE depot=704,4,0,7,0,2,0,0,0,0,5,4,5,4
+LIVE move=704,5,5,0,0,0,0,0,0,0,0,0,0,0,OPEN
+LIVE move=704,6,6,0,0,0,0,0,0,0,0,0,0,0,OPEN
+LIVE power=704,0,9,9,9,0
+LIVE pipes=704,1,43,216,0,0,0,1,0,0
+LIVE reply inspect=6 req=2 rev=4 tick=707 wave=704 line=6 state=OPEN in=0 out=0 chunk=10000,0 seen=706 loaded=1 sim=0 spawn=0 sync=0 stage=IDLE ns=91500
+[Server] VERIFIED_REMEMBERED
+LIVE reply inspect=6 req=3 rev=5 tick=712 wave=704 line=6 state=OPEN in=0 out=0 chunk=10000,0 seen=711 loaded=0 sim=0 spawn=0 sync=0 stage=IDLE ns=65800
+LIVE dispatch=712,0,0,5,7,3,0,0,0,0,0,0,0,0,0,0,0
+LIVE move=712,0,0,0,0,0,0,0,0,0,0,0,0,0,OPEN
+LIVE depot=712,0,0,7,3,0,0,0,0,0,5,4,5,4
+LIVE move=712,1,1,0,-1,-1,0,0,0,0,0,0,0,0,POWER
+LIVE dispatch=712,2,0,5,7,0,2,-1,-1,-1,0,0,0,0,0,0,0
+LIVE move=712,2,2,0,0,0,0,0,0,0,0,0,0,0,OPEN
+LIVE depot=712,2,0,7,0,2,0,0,0,0,5,4,5,4
+LIVE move=712,3,3,0,0,0,0,0,0,0,0,0,0,0,OPEN
+LIVE dispatch=712,4,0,5,7,0,2,-1,-1,-1,0,0,0,0,0,0,0
+LIVE move=712,4,4,0,0,0,0,0,0,0,0,0,0,0,OPEN
+LIVE depot=712,4,0,7,0,2,0,0,0,0,5,4,5,4
+LIVE move=712,5,5,0,0,0,0,0,0,0,0,0,0,0,OPEN
+LIVE move=712,6,6,0,-2,-2,0,0,0,0,0,0,0,0,CHUNK
+LIVE power=712,0,9,9,9,0
+LIVE pipes=712,1,43,216,0,0,0,1,0,1
+LIVE reply inspect=6 req=3 rev=6 tick=718 wave=712 line=6 state=CHUNK in=-2 out=-2 chunk=10000,0 seen=717 loaded=0 sim=0 spawn=0 sync=0 stage=IDLE ns=120600
+[Server] VERIFIED_FINAL
+LIVE dispatch=720,0,0,5,7,3,0,0,0,0,0,0,0,0,0,0,0
+LIVE move=720,0,0,0,0,0,0,0,0,0,0,0,0,0,OPEN
+LIVE depot=720,0,0,7,3,0,0,0,0,0,5,4,5,4
+LIVE move=720,1,1,0,-1,-1,0,0,0,0,0,0,0,0,POWER
+LIVE dispatch=720,2,0,5,7,0,2,-1,-1,-1,0,0,0,0,0,0,0
+LIVE move=720,2,2,0,0,0,0,0,0,0,0,0,0,0,OPEN
+LIVE depot=720,2,0,7,0,2,0,0,0,0,5,4,5,4
+LIVE move=720,3,3,0,0,0,0,0,0,0,0,0,0,0,OPEN
+LIVE dispatch=720,4,0,5,7,0,2,-1,-1,-1,0,0,0,0,0,0,0
+LIVE move=720,4,4,0,0,0,0,0,0,0,0,0,0,0,OPEN
+LIVE depot=720,4,0,7,0,2,0,0,0,0,5,4,5,4
+LIVE move=720,5,5,0,0,0,0,0,0,0,0,0,0,0,OPEN
+LIVE move=720,6,6,0,-2,-2,0,0,0,0,0,0,0,0,CHUNK
+LIVE power=720,0,9,9,9,0
+LIVE pipes=720,1,43,216,0,0,0,1,0,1
+LIVE reply grid=0 recipe=slate charge=0/16 supply=0(0)/0(0)
+LIVE reply dispatch=2 collect 0 5 7 slate a=0,0,0 b=0,0,0 next=-1
+LIVE reply dispatch=4 collect 0 5 7 slate a=0,0,0 b=0,0,0 next=-1
+LIVE reply bank=0 slot=7 stone,slate,cap=0,0,0
+LIVE reply ports=7 in=5,4,9 out=5,4 active=0 records=0 players=0 mode=empty cells=0 put=5,4 pick=5,4 fuelBurned=9 kiln=9 mill=9 stored=0 meanUs=12801
+All dimensions are saved
+All dimensions are saved
