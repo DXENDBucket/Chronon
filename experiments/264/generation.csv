@@ -1,0 +1,4 @@
+job,calls,distinct,old,across,predicted
+plain,408,168,0,0,0
+mixed,408,168,168,78,0
+shadow,408,168,168,78,1
