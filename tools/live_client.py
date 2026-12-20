@@ -139,3 +139,8 @@ class Client:
         self.kernel.CloseHandle(w.HANDLE(self.child.thread))
         self.kernel.CloseHandle(w.HANDLE(self.child.process))
         self.user.CloseDesktop(w.HANDLE(self.desktop))
+
+
+# Shared launch boundary. All unattended clients, including Demo QA, must go through it.
+from qa_pointer import protect
+Client=protect(Client)

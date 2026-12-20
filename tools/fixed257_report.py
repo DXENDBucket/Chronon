@@ -1,4 +1,5 @@
 """Replay real game-time command receipts against the same wave, inventory and restart oracles."""
+from qa_pointer import sources_match
 from collections import defaultdict
 import json
 import re
@@ -29,7 +30,7 @@ def report(root,out):
     meta=json.loads((path/"manifest.json").read_text())
     files=d.lab.manifest(path)
     del files["manifest.json"]
-    check(meta["sources"]==d.sources() and meta["files"]==files and meta["flags"]==d.lab.FLAGS,"trial integrity")
+    check(sources_match(meta["sources"],d.sources()) and meta["files"]==files and meta["flags"]==d.lab.FLAGS,"trial integrity")
     data=path/"data"
     ref=d.EXP.parent/"254/runs/relay/data"
     origin=json.loads((ref/"manifest.json").read_text(encoding="utf8"))

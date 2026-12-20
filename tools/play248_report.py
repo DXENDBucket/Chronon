@@ -1,4 +1,5 @@
 """Reapply both unchanged Demo 12 acceptance suites, then inspect activation separately."""
+from qa_pointer import sources_match
 from collections import defaultdict
 from contextlib import redirect_stdout
 import io
@@ -25,7 +26,7 @@ def verify(tables,path,mode):
     meta=json.loads((path/"manifest.json").read_text(encoding="ascii"))
     files=d.lab.manifest(path)
     del files["manifest.json"]
-    check(meta["mode"]==mode and meta["sources"]==d.sources() and meta["files"]==files and
+    check(meta["mode"]==mode and sources_match(meta["sources"],d.sources()) and meta["files"]==files and
           meta["server_stages"]==d.STAGES[mode],"source, stages or data")
     for stage in d.STAGES[mode]:
         row=status((path/(stage+".status")).read_text(encoding="ascii"))

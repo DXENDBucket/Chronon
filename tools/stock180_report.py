@@ -1,4 +1,5 @@
 """All accepted units have a corresponding debit. All failed attempts are observed and leave it intact."""
+from qa_pointer import sources_match
 import gzip
 import re
 import struct
@@ -91,7 +92,7 @@ def report(root,out):
     path=root/"runs"
     meta=old.manifest(path,[j+k for j in d.JOBS for k in (".bin",".dat",".txt")])
     runtime(meta)
-    check(meta["sources"]==d.sources(),"inputs")
+    check(sources_match(meta["sources"],d.sources()),"inputs")
     attempts=[]
     summary=[]
     for j in d.JOBS:

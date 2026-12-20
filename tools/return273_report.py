@@ -1,4 +1,5 @@
 """Independent disk and live checks across a clean cold boot, for each paid world."""
+from qa_pointer import sources_match
 from collections import defaultdict
 from pathlib import Path
 import argparse
@@ -20,7 +21,7 @@ def backpack(file):
 def report(root,out,first=d.EXP.parent/"270",second=d.EXP.parent/"272"):
     path=root/"runs"
     m=json.loads((path/"manifest.json").read_text(encoding="utf8"))
-    check(m["sources"]==d.sources() and set(m["clients"])==set(m["worlds"])==set(d.JOBS),"inputs")
+    check(sources_match(m["sources"],d.sources()) and set(m["clients"])==set(m["worlds"])==set(d.JOBS),"inputs")
     files={p.name:d.lab.digest(p) for p in path.iterdir() if p.name!="manifest.json"}
     check(m["files"]==files,"file hashes")
     tables=defaultdict(list)

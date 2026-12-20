@@ -1,4 +1,5 @@
 """Rebuild the two-site ledger from actual port order and compare with both clients and disk."""
+from qa_pointer import sources_match
 import argparse
 from collections import Counter,defaultdict
 import gzip
@@ -387,7 +388,7 @@ def verify(path=d.EXP/"runs"):
     record=json.loads((path/"manifest.json").read_text(encoding="ascii"))
     files=lab.manifest(path)
     del files["manifest.json"]
-    check(record["files"]==files and record["sources"]==d.sources(),"manifest")
+    check(record["files"]==files and sources_match(record["sources"],d.sources()),"manifest")
     check(record["profile"]==d.ID and record["installer"]==lab.digest(d.build.RELEASE) and
           record["game"]==d.client.CLIENT and record["vanillaJson"]==d.qa.VERSION,"release")
     with ZipFile(d.build.RELEASE) as jar:

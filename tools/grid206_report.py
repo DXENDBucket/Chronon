@@ -1,4 +1,5 @@
 """Independent ordered wave oracle and multi-chunk disk check for 64 to 1024 survival ports."""
+from qa_pointer import sources_match
 from collections import defaultdict
 import json
 import re
@@ -143,7 +144,7 @@ def report(root,out):
     path=root/"runs"
     m=f.old.manifest(path,[j+k for j in d.JOBS for k in (*f.SUFFIX,"-south.bin")]+
                      [j+"-client.txt" for j in d.JOBS if j.endswith("O")])
-    check(m["sources"]==d.sources() and m["jobs"]==d.JOBS and set(m["snapshot"])=={"64","512","1024"}
+    check(sources_match(m["sources"],d.sources()) and m["jobs"]==d.JOBS and set(m["snapshot"])=={"64","512","1024"}
           and m["flags"]==d.lab.FLAGS and set(m["clients"])=={j for j in d.JOBS if j.endswith("O")},"trial")
     demo=json.loads((d.n.EXP/"runs/manifest.json").read_text(encoding="utf8"))
     check(all(v==demo["client"] for v in m["clients"].values()),"vanilla client")

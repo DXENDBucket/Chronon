@@ -1,4 +1,5 @@
 """Audit each tick, the group map on disk and the cost at four distinct boundaries."""
+from qa_pointer import sources_match
 from collections import defaultdict
 import csv
 import gzip
@@ -120,7 +121,7 @@ def report(root,out):
     names=[j+ext for j in d.JOBS for ext in (".txt","-gc.txt",".csv.gz",".dat") if ext!=".dat" or j[-1]!="V"]
     m=old.manifest(path,names)
     runtime(m)
-    check(m["jobs"]==d.JOBS and m["sources"]==d.sources() and m["snapshot"],"experiment")
+    check(m["jobs"]==d.JOBS and sources_match(m["sources"],d.sources()) and m["snapshot"],"experiment")
     tables=defaultdict(list)
     costs={}
     for j in d.JOBS:

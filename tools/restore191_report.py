@@ -1,4 +1,5 @@
 """Verify the original Demo 5 behavior and the exact cuts used for incremental recovery."""
+from qa_pointer import sources_match
 import json
 import industrial188_report as host
 import restore191_runs as d
@@ -6,7 +7,7 @@ from cross61_report import check,cli,write
 
 
 def analyze(raw):
-    check(raw["sources"]==d.sources(),"vault provenance")
+    check(sources_match(raw["sources"],d.sources()),"vault provenance")
     check(all(raw[k] is True for k in ("refused_missing","booted_play","verified_earlier")),"restore proof")
     stages=raw["stages"]
     check([r["stage"] for r in stages]==["seed","play","resume"],"stage order")

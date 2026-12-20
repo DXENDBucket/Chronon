@@ -1,4 +1,5 @@
 """Offline verifier for #219. Aggregate work and ordered snapshots separately."""
+from qa_pointer import sources_match
 from collections import defaultdict
 import json
 import re
@@ -193,7 +194,7 @@ def names(schedule,scene=lambda j:j[-1]):
 def metadata(path,files,schedule,inputs,scene=lambda j:j[-1]):
     m=prev.f.old.manifest(path,files)
     ref=json.loads((d.prev.EXP/"runs/manifest.json").read_text(encoding="utf8"))
-    check(m["jobs"]==schedule and m["sources"]==inputs and m["snapshot"] and
+    check(m["jobs"]==schedule and sources_match(m["sources"],inputs) and m["snapshot"] and
           m["flags"]==d.lab.FLAGS and all(m["server"].get(k)==v for k,v in ref["server"].items()
           if k not in ("chronon.jar","compiler","sdk","counter.dll")),"inputs")
     if "reference" in m: check(m["reference"]==214 and m["snapshot"]==ref["snapshot"],"snapshot")

@@ -1,4 +1,5 @@
 """Check every logged request against the completed simulation and against the client's own receipts."""
+from qa_pointer import sources_match
 from collections import defaultdict
 import json
 import re
@@ -66,7 +67,7 @@ def report(root,out):
     files.extend(j+"-client.txt" for j in d.JOBS if j[-1] in "OC")
     meta=f.old.manifest(path,files)
     demo=json.loads((b.d.q.EXP/"runs/manifest.json").read_text(encoding="utf8"))
-    check(meta["jobs"]==d.JOBS and meta["sources"]==d.sources() and meta["snapshot"] and
+    check(meta["jobs"]==d.JOBS and sources_match(meta["sources"],d.sources()) and meta["snapshot"] and
           meta["flags"]==d.lab.FLAGS and all(meta["server"].get(k)==v for k,v in demo["server"].items()
                                            if k!="chronon.jar"),"inputs")
     tables=defaultdict(list)

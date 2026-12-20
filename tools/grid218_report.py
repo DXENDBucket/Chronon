@@ -1,4 +1,5 @@
 """Rebuild electricity, physical receipts, scheduling adoption and whole-loop timing from Demo 9."""
+from qa_pointer import sources_match
 from collections import defaultdict
 from functools import lru_cache
 import json
@@ -112,7 +113,7 @@ def report(root,out):
     meta=f.old.manifest(path,[k+x for k in keys for x in (*f.SUFFIX,"-south.bin","-loop.csv.gz","-capture.txt","-callbacks.csv.gz")]+
                         ["0O-hooks.txt","0O-timing.txt","0O-ChrononTest.txt"])
     ref=json.loads((d.game.EXP/"runs/manifest.json").read_text(encoding="utf8"))
-    check(meta["jobs"]==d.JOBS and meta["sources"]==d.sources() and meta["snapshot"] and
+    check(meta["jobs"]==d.JOBS and sources_match(meta["sources"],d.sources()) and meta["snapshot"] and
           meta["flags"]==d.lab.FLAGS and all(meta["server"].get(k)==v for k,v in ref["server"].items()
                                            if k not in {"chronon.jar","live.py"}),"inputs")
     check(meta["clients"]=={j:({"ChrononTest":ref["client"]} if j=="0O" else {}) for j in d.JOBS},"client")

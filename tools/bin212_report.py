@@ -1,4 +1,5 @@
 """Reconstruct filters and every accounting event for a sparse bulk reserve and a cold withdrawal."""
+from qa_pointer import sources_match
 from collections import defaultdict
 from functools import lru_cache
 import json
@@ -134,7 +135,7 @@ def report(root,out):
     keys=[j+k for j in d.JOBS for k in "IQ"]
     m=f.old.manifest(path,[j+k for j in keys for k in (*f.SUFFIX,"-south.bin")])
     demo=json.loads((d.q.EXP/"runs/manifest.json").read_text(encoding="utf8"))
-    check(m["jobs"]==d.JOBS and m["sources"]==d.sources() and m["flags"]==d.lab.FLAGS and
+    check(m["jobs"]==d.JOBS and sources_match(m["sources"],d.sources()) and m["flags"]==d.lab.FLAGS and
           set(m["snapshot"])=={"S","G"} and all(m["server"].get(k)==v for k,v in demo["server"].items()
                                                if k!="chronon.jar"),"environment")
     tables=defaultdict(list)

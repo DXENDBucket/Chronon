@@ -1,4 +1,5 @@
 """Check each port against the immediately preceding observable state, including shared routes."""
+from qa_pointer import sources_match
 from collections import defaultdict
 import gzip
 import json
@@ -116,7 +117,7 @@ def report(root,out):
     path=root/"runs"
     m=old.manifest(path,["client.txt","fault.txt"]+[j+k for j in CUTS for k in (".bin",".dat",".txt")])
     ref=runtime(m)
-    check(m["sources"]==d.sources() and m["client"]["jar"]==d.client.CLIENT and
+    check(sources_match(m["sources"],d.sources()) and m["client"]["jar"]==d.client.CLIENT and
           m["client"]["version"]==d.client.VERSION and m["client"]["libraries"]>0 and
           all(m[k]==ref[k] for k in ("bundle","mappings")),"inputs")
     check((path/"client.txt").read_text().splitlines()==["Setting user: ChrononTest",

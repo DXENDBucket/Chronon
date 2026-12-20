@@ -1,4 +1,5 @@
 """Account for the entire period. Only direct voluntary pacing waits are subtracted."""
+from qa_pointer import sources_match
 from collections import defaultdict
 import csv
 import gzip
@@ -150,7 +151,7 @@ def report(root,out):
     files.extend(j+"-"+who+".txt" for j in d.JOBS for who in people(j))
     meta=f.old.manifest(path,[*files,"0J-jfr.csv.gz"])
     demo=json.loads((b.d.q.EXP/"runs/manifest.json").read_text(encoding="utf8"))
-    check(meta["jobs"]==d.JOBS and meta["sources"]==d.sources() and meta["snapshot"] and
+    check(meta["jobs"]==d.JOBS and sources_match(meta["sources"],d.sources()) and meta["snapshot"] and
           meta["flags"]==d.lab.FLAGS and all(meta["server"].get(k)==v for k,v in demo["server"].items()
                                            if k!="chronon.jar"),"inputs")
     tables=defaultdict(list)

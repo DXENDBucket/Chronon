@@ -1,4 +1,5 @@
 """Rebuild each physical network, factory and warehouse transfer, then decode all three cuts."""
+from qa_pointer import sources_match
 from collections import defaultdict
 from network202_report import geometry,physical,placed
 import gzip
@@ -250,7 +251,7 @@ def report(root,out):
           m["server"]["live.py"]==m["sources"]["chronon-loader/depot/live.py"] and
           {p for p in m["server"] if p.startswith("mods/")}=={"mods/"+name+".jar" for name,*_ in d.build.MODS}
           and m["flags"]==ref["flags"],"runtime")
-    check(m["sources"]==d.sources() and m["client"]["jar"]==d.client.CLIENT and
+    check(sources_match(m["sources"],d.sources()) and m["client"]["jar"]==d.client.CLIENT and
           m["client"]["version"]==d.VERSION and m["client"]["libraries"]==54 and
           all(m[k]==ref[k] for k in ("bundle","mappings")),"inputs")
     client=(path/"client.txt").read_text().splitlines()

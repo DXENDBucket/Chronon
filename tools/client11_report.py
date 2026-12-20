@@ -1,4 +1,5 @@
 """Reconcile the two clients, the ordered server events, the ledger and the two saved chunks."""
+from qa_pointer import sources_match
 from argparse import ArgumentParser
 import gzip
 import hashlib
@@ -242,7 +243,7 @@ def verify(path=d.EXP/"runs"):
     record=json.loads((path/"manifest.json").read_text(encoding="ascii"))
     files=lab.manifest(path)
     del files["manifest.json"]
-    check(record["files"]==files and record["sources"]==d.sources(),"manifest")
+    check(record["files"]==files and sources_match(record["sources"],d.sources()),"manifest")
     check(record["profile"]==d.ID and record["installer"]==lab.digest(d.build.RELEASE) and
           record["game"]==d.client.CLIENT and record["vanillaJson"]==d.qa.VERSION,"release")
     with ZipFile(d.build.RELEASE) as jar:

@@ -1,4 +1,5 @@
 """Check actual interaction order, raw inventories, redstone delay and native state across a cold start."""
+from qa_pointer import sources_match
 import gzip
 import json
 import re
@@ -116,7 +117,7 @@ def report(root,out):
     path=root/"runs"
     m=old.manifest(path,["client.txt"]+[j+k for j in ("play","cold") for k in (".bin",".dat",".txt")])
     ref=json.loads((d.lab.ROOT/"experiments/162/runs/manifest.json").read_text())
-    check(m["sources"]==d.sources() and m["client"]["jar"]==d.client.CLIENT and
+    check(sources_match(m["sources"],d.sources()) and m["client"]["jar"]==d.client.CLIENT and
           m["client"]["version"]==d.client.VERSION and m["client"]["libraries"]>0 and
           all(m[k]==ref[k] for k in ("bundle","mappings","flags")),"inputs")
     check(all(m["server"][f"lib/{i}.jar"]==v for i,v in enumerate(ref["libraries"])) and

@@ -1,4 +1,5 @@
 """Audit the complete 206 factory, player count and main-thread sections separately."""
+from qa_pointer import sources_match
 import json
 from collections import defaultdict
 from statistics import mean,median
@@ -61,7 +62,7 @@ def report(root,out):
     info=f.old.manifest(path,[j+s for j in d.JOBS for s in (*f.SUFFIX,"-south.bin")]+
                        [f"{j}-{who}.txt" for j in d.JOBS for who in names(j)])
     demo=json.loads((d.n.EXP/"runs/manifest.json").read_text(encoding="utf8"))
-    check(info["jobs"]==d.JOBS and info["sources"]==d.sources() and info["snapshot"] and
+    check(info["jobs"]==d.JOBS and sources_match(info["sources"],d.sources()) and info["snapshot"] and
           info["flags"]==d.lab.FLAGS and all(info["clients"][j]=={who:demo["client"] for who in names(j)}
                                          for j in d.JOBS),"environment")
     tables=defaultdict(list)

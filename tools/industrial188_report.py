@@ -1,4 +1,5 @@
 """Reconstruct each wave from physical transfers, then inspect barrels and the independent ledger."""
+from qa_pointer import sources_match
 from collections import defaultdict
 import gzip
 import json
@@ -126,7 +127,7 @@ def report(root,out):
           m["server"]["live.py"]==m["sources"]["chronon-loader/industrial/live.py"] and
           {p for p in m["server"] if p.startswith("mods/")}=={"mods/"+name+".jar" for name,*_ in d.build.MODS}
           and m["flags"]==ref["flags"],"runtime")
-    check(m["sources"]==d.sources() and m["client"]["jar"]==d.client.CLIENT and
+    check(sources_match(m["sources"],d.sources()) and m["client"]["jar"]==d.client.CLIENT and
           m["client"]["version"]==d.VERSION and m["client"]["libraries"]==54 and
           all(m[k]==ref[k] for k in ("bundle","mappings")),"inputs")
     check((path/"client.txt").read_text().splitlines()==["Setting user: ChrononTest",
