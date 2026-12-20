@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-Hans">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chronon · 第一块砖</title>
+<style>
+*{box-sizing:border-box}body{--ink:#112a2a;--muted:#506461;--line:#cbd6ce;--c0:#214e58;--c1:#33847b;--c2:#99cbbb;--c3:#ffbf61;--c4:#db8350;--c5:#9a4b32;margin:0;background:#f5f5ee;color:var(--ink);font:15px/1.62 "Microsoft YaHei",system-ui,sans-serif}main{width:min(1060px,92%);margin:auto;padding:40px 0 24px}
+header,.controls,.chips,.split,.key,.tit,.result{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+header{font:700 12px/1.5 Consolas,monospace;letter-spacing:.09em;padding-bottom:15px;border-bottom:2px solid}a{color:#176259;text-underline-offset:4px}
+h1{font-size:clamp(28px,4.5vw,48px);line-height:1.2;letter-spacing:-.035em;margin:24px 0 10px}h2{font-size:21px;line-height:1.3;margin:0}
+p{margin:8px 0;color:var(--muted)}select,button{border:1px solid var(--line);background:#fffef9;color:inherit;font:inherit;border-radius:5px;padding:7px 10px;cursor:pointer}select:focus-visible,button:focus-visible{outline:3px solid #e8973b}button:hover{border-color:var(--c1)}button[aria-pressed=true]{color:white;background:var(--ink)}
+.controls{margin-top:24px}.controls select{margin-left:6px}label{font-size:14px;font-weight:bold}
+.chips{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:#355051;margin:18px 0 32px;color:#fff;border-radius:8px;overflow:hidden}
+.chips div{padding:16px 20px;background:var(--ink);height:100%}.chips b{display:block;color:#f4ca7d;font:600 27px/1.42 Consolas,monospace}.chips small{color:#c2d5c8}
+small,.minor{color:var(--muted);font-size:13px}#rail{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:12px 0 24px}
+#rail button{font:600 15px/1.55 Consolas,monospace}#rail span{font-size:12px;font-weight:400;display:block;white-space:nowrap}
+.key{justify-content:flex-start;gap:8px 20px;margin:6px 0 12px;font-size:13px}.key span:before{content:"";display:inline-block;width:11px;height:11px;background:var(--color);margin-right:6px;border-radius:2px}
+#compare{background:#fffef9;padding:20px;border:1px solid var(--line);border-radius:8px}article{padding-top:15px}article+article{border-top:1px solid var(--line);margin-top:19px}.tit{font-size:16px;gap:4px}.timeline{height:23px;margin-top:13px;background:#e8ebe4;position:relative;display:flex}.timeline i{display:block}.timeline:after{content:"";position:absolute;left:var(--mark);height:calc(100% + 8px);top:-4px;border-left:2px dashed #111}.axis{display:flex;justify-content:space-between;font:12px/2 Consolas,monospace;color:var(--muted)}
+.ok{color:#126449}.no{color:#9c3a1a}.late{color:#835420}
+.milestones{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}.time{display:block;font:600 19px/1.5 Consolas,monospace}.result{margin-top:12px;font-size:13px;color:var(--muted)}.result b{font-variant-numeric:tabular-nums}
+footer{margin-top:20px;font-size:13px}#summary{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.pair{margin-top:8px;font-size:14px}
+@media(max-width:680px){main{padding:20px 0}header{gap:4px}.chips{grid-template-columns:1fr 1fr}.chips div{padding:12px}.chips b{font-size:21px}.chips div:last-child{grid-column:1/-1}.chips div:last-child b{display:inline;margin-left:10px}#rail{grid-template-columns:repeat(4,1fr);gap:4px}#rail button{padding:6px 2px}.milestones{grid-template-columns:repeat(3,1fr)}#compare{padding:13px}.controls{gap:10px}.key,.result{gap:4px 12px}.time{font-size:17px}.chips small{display:block}.tit{font-size:15px}}
+</style>
+<main>
+<header><span>CHRONON &nbsp; / &nbsp; BEYOND FIRST CONTACT</span><a href="../experiments/283/contact.csv">283 · 70 次首次尝试 ↗</a></header>
+<h1>第一块砖，多久能放下？</h1>
+<p>两名客户端在线，一名生存玩家轮换八地。每个新站只出手一次。计时从传送命令开始，到服务端真正放下砖为止。没有成功的站点也计入分母。</p>
+<div class="controls">
+<label>配对 <select id="group">
+<option>① 固定支撑 · 先逐个读</option><option>② 固定支撑 · 先成组读</option><option>③ 固定支撑 · 先逐个读</option>
+<option>④ 原碰撞 · 先成组读</option><option>⑤ 空区 · 改变地面信息</option>
+</select></label>
+<label>建成时限 <select id="limit"></select></label>
+</div>
+<div class="chips" id="cards" aria-live="polite"></div>
+<div class="split"><h2>两次经过同一站</h2><small>选择区块 X　✓ 按时　+ 迟到　× 未建成</small></div>
+<div id="rail" aria-label="沿途各站"></div>
+<div id="compare">
+<div id="heading"></div>
+<div class="key" id="legend"></div>
+<div id="panes" aria-live="polite"></div>
+<p class="minor" id="summary"></p>
+</div>
+<footer>
+<p>前三对共用固定支撑组汇总，第四与第五对各自单列。每台服预热 520 刻、正式 768 刻、停发后观察 768 刻。完整间隔仅扣主动限速。停发分配指主线程累计值。</p>
+<p>每个普通扫描区仍读满 1,024 个位置。成组读只试于确认无并发写入的远区。第 282 轮已证明中途写入会使结果过期。空区对照没有启用成组读。</p>
+<a href="stage-280-284.md">研究记录</a> · <a href="../experiments/283/groups.csv">分组结果</a> · <a href="../experiments/282/summary.csv">迟写反例</a>
+</footer>
+</main>
+<script>
+const data=__INPUT__;
+const $=id=>document.getElementById(id), group=$('group'),limit=$('limit');
+let current=0;
+const steps=['中心发布','发出地形','客户端应用','调用用物','主线程处理','放置成功'];
+limit.innerHTML=data.limits.map(ms=>'<option value="'+ms+'">'+ms+' ms</option>').join('');
+limit.selectedIndex=1;
+$('legend').innerHTML=steps.map((s,i)=>'<span style="--color:var(--c'+i+')">至'+s+'</span>').join('');
+const ms=ns=>(ns/1e6).toFixed(2);
+const symbol=(r,ns)=>r.times[5]<0?'×':r.times[5]<=ns?'✓':'+';
+function render(){
+ const idx=group.selectedIndex, deadline=Number(limit.value)*1e6;
+ const jobs=data.pairs[idx],runs=jobs.map(j=>data.jobs[j]),names=idx===4?['原碰撞','提前提供支撑']:['逐个读','每组 32 个'];
+ const d=limit.selectedIndex, stats=idx<3?data.fixed:runs.map(r=>({
+  n:r.sites.length,mean:r.mean.toFixed(2),saved:r.sites.filter(p=>p.times[5]>=0).length,
+  counts:data.limits.map(ms=>r.sites.filter(p=>symbol(p,ms*1e6)==='✓').length)
+ }));
+ $('cards').innerHTML=stats.map((v,i)=>'<div>'+names[i]+' · 按时建成<b>'+v.counts[d]+' / '+v.n+'</b><small>最终建成 '+v.saved+' 站</small></div>').join('')+'<div>'+(idx<3?'三对':'本对')+'完整间隔均值<b>'+stats[0].mean+' → '+stats[1].mean+'</b><small>毫秒 / 刻 · 每侧 '+(idx<3?'2,304':'768')+' 刻</small></div>';
+ const points=runs.map(r=>r.sites[current]);
+ $('rail').innerHTML=runs[0].sites.map((site,i)=>'<button aria-pressed="'+(i===current)+'" aria-label="区块 X '+site.x+'">'+site.x+'<span>'+runs.map(j=>symbol(j.sites[i],deadline)).join(' → ')+'</span></button>').join('');
+ Array.from($('rail').children).forEach((el,i)=>el.onclick=()=>{current=i;render();$('rail').children[i].focus({preventScroll:true})});
+ const scale=Math.max(deadline,...points.flatMap(p=>p.times))*1.035;
+ $('heading').innerHTML='<div class="split"><h2>X '+points[0].x+' · 命令后的时间（ms）</h2><small>虚线为 '+limit.value+' ms　两行同尺</small></div><p class="pair">'+(idx===4?'这一对只改变客户端对支撑的认知。':'这一对只改变远区读取的在途上限。')+' 数字是各阶段到达时刻，色条长度表示阶段用时。</p>';
+ $('panes').innerHTML=points.map((p,k)=>{
+  const t=p.times,r=runs[k],label=symbol(p,deadline);
+  const outcome=label==='×'?(p.status==='reach'?'离站后超出距离':'尚在等待传送确认'):((label==='+'?'超时建成':'按时建成')+' · '+ms(t[5])+' ms');
+  const note=p.status==='awaiting'?'主线程开始处理时，距新编号确认还差 '+((p.ack-t[4])/1000).toFixed(1)+' μs。':p.status==='reach'?'主线程处理时已离站 '+ms(t[4]-p.cut)+' ms。':'位置确认于 '+ms(p.ack)+' ms 到达。';
+  const bars=t.map((n,i)=>n<0?'':'<i style="width:'+100*(n-(i?t[i-1]:0))/scale+'%;background:var(--c'+i+')"></i>').join('');
+  const stamps=t.map((n,i)=>'<div><small>'+steps[i]+'</small><span class="time">'+(n<0?'—':ms(n))+'</span></div>').join('');
+  return '<article><div class="tit"><b>'+names[k]+' · '+jobs[k]+'</b><b class="'+(label==='×'?'no':label==='+'?'late':'ok')+'">'+outcome+'</b></div><div class="timeline" style="--mark:'+100*deadline/scale+'%">'+bars+'</div><div class="axis"><span>0 ms</span><span>'+ms(scale)+' ms</span></div><div class="milestones">'+stamps+'</div><p class="minor">'+note+'</p><div class="result"><span>本站同步取列 <b>'+ms(p.get)+' ms</b></span><span>全程均值 / P99 <b>'+r.mean+' / '+r.p99+' ms</b></span><span>实际卸载 <b>'+r.unloads+'</b></span><span>停发分配 <b>'+r.tail+' GB</b></span></div></article>';
+ }).join('');
+ $('summary').textContent='本对在 '+limit.value+' ms 内建成 '+runs.map(v=>v.sites.filter(p=>symbol(p,deadline)==="✓").length+' / 7').join(' → ')+'。同步取列与时间条可能重叠，不能相加。未建成的时间条止于主线程开始处理用物。';
+}
+group.onchange=limit.onchange=render;
+render();
+</script>
+</html>

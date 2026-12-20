@@ -39,7 +39,7 @@ def trials(n,size):
         pk=[v for v in rows(n,"packet") if v["job"]==j]
         check({int(v["x"]) for v in pk}==set(range(32,225,32)) and all(
             0<=int(v["packet"])<=int(v["handled"]) and
-            ((n in (272,277) and v["status"]=="reach" and v["saved"]=="0" and int(v["cut"])<=int(v["packet"]) and
+            ((n in (272,277,281,283) and v["status"]=="reach" and v["saved"]=="0" and int(v["cut"])<=int(v["packet"]) and
               float(v["server_x"])!=float(v["client_x"])) or
              (int(v["handled"])<int(v["cut"]) and
               ((v["status"]=="awaiting" and v["saved"]=="0" and int(v["ack"])>=int(v["handled"])) or
