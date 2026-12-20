@@ -22,6 +22,7 @@ class Port:
         self.batch=None
         self.members=[]
         self.num=0
+        self.polls=0
         self.pending=0
 
     def priority(self):
@@ -49,7 +50,7 @@ class Port:
         self.state="dispatch"
         self.members=bucket
         self.packed=self.sent=0
-        self.batch=dict(poll=self.polled,pick=ns,t=t,rank=rank,size=n,batch=self.num,
+        self.batch=dict(poll=self.polled,ordinal=self.polls,pick=ns,t=t,rank=rank,size=n,batch=self.num,
                         schedule=self.wake,earliest=min(v["add"] for v in bucket),
                         kind=sum(1<<i for i in {v["kind"] for v in bucket}))
         for item in bucket:
@@ -107,6 +108,7 @@ def parse(stream,close=CLOSE):
             p.wake=ns
         elif event=="poll":
             check(p.state=="scheduled","no wake")
+            p.polls+=1
             p.polled=ns
             p.state="poll"
             z["poll"]+=1
@@ -256,7 +258,7 @@ def summarize(tables,j,jobs,times,batches,work,close=CLOSE):
     return mapped
 
 
-def one(tables,path,j):
+def one(tables,path,j,*,review=None):
     targets=prior.prior.prev.validate(read(path/(j+"-pace233.csv.gz")),pace.ISLANDS[j[-2]])
     result=r.one(path,j,second_positions=targets)
     stats=read(path/(j+"-retry234.csv.gz"))
@@ -273,6 +275,8 @@ def one(tables,path,j):
     jobs,times,batches=raw(path,j)
     mapped=summarize(tables,j,jobs,times,batches,work)
     gaps(tables,j,jobs,mapped,batches)
+    if review is not None:review(tables,j,jobs,batches)
+    return result
 
 
 def report(root,out):
