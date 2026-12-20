@@ -1,0 +1,5 @@
+round,kind,left,right,order,footprint,simulated,holders,ticking,ready,sent,promoted,submitted,unloading
+272,paired,0EM,1EM,1,130,132,131,130,129,130,130,147,153
+272,paired,2EM,3EM,1,131,132,131,131,130,131,130,147,148
+272,paired,4EM,5EM,1,130,132,131,130,129,130,130,147,150
+272,paired,6BM,7BM,1,131,131,131,131,130,131,130,147,149

@@ -1,0 +1,13 @@
+0EM / startup / excluded before READY 520
+Vertical.java SHA256 b083ccfa0d9fda28af04ddcaad3e01cec6468c63c7e65e5a04787449e502efa2
+java.lang.VerifyError: Bad local variable type
+Exception Details:
+  Location:
+    aru.a(Lahg;)V @963: dload
+  Reason:
+    Type top (current frame, locals[5]) is not assignable to double
+  Current Frame:
+    bci: @963
+    flags: { }
+    locals: { 'aru', 'ahg', top, top, top, top, top, top, top, float, float, double, double_2nd, double, double_2nd, double, double_2nd }
+    stack: { 'aru', double, double_2nd, double, double_2nd, double, double_2nd, float, float, double, double_2nd, double, double_2nd }

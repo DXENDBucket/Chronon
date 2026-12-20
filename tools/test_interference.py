@@ -2,6 +2,7 @@ import unittest
 from struct import pack,unpack
 import repeat270_report as costs
 import inline271_report as inline
+import service272_report as service
 
 
 class InterferenceTests(unittest.TestCase):
@@ -36,6 +37,25 @@ class InterferenceTests(unittest.TestCase):
         self.assertEqual(result[32,5]["incoming"],522.5)
         for bad in ([a,b],[a,a],[a,b,c|dict(step=130)],[a,b,c|dict(b=bits(10.5))]):
             with self.assertRaises(ValueError):inline.origins(bad)
+
+    def test_late_packet_is_rejected_only_after_leaving(self):
+        chain=[dict(event="packet",a=21,ns=101),dict(event="enabled",a=1),
+               dict(event="reach",a=0),dict(event="handled",a=0,ns=102)]
+        pos=dict(x=0,target=10.5,ns=100)
+        self.assertEqual(service.verify_gate(224,1,99,3594.5,chain,pos,None),"reach")
+        for bad in (pos|dict(x=224),pos|dict(ns=98),pos|dict(target=3594.5)):
+            with self.assertRaises(ValueError):service.verify_gate(224,1,99,3594.5,chain,bad,None)
+
+    def test_vertical_correction_keeps_the_actual_teleport_id(self):
+        val=lambda y:unpack(">q",pack(">d",y))[0]
+        order=dict(event="order",x=32,step=129,ns=10)
+        first=order|dict(event="position",a=5,ns=20)
+        vertical=first|dict(event="vertical",ns=23,a=val(-60.125),b=val(-60),c=0)
+        second=first|dict(a=6,ns=24)
+        self.assertEqual(service.resolve([order,first,vertical,second]),
+                         {(32,6):dict(y=-60.0,requested=-60.125,wrong=0,issued=14)})
+        for bad in ([vertical],[vertical,vertical],[vertical,second|dict(x=64)]):
+            with self.assertRaises(ValueError):service.resolve([order,*bad])
 
     def test_replay_original_priority_and_same_level(self):
         p=inline.queue.Port()
