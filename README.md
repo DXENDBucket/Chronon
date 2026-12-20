@@ -6,6 +6,10 @@
 
 两名生存玩家在相隔 512 格的工厂分送、过滤、提货。离开后工厂可以卸载，已经进入原生仓的砖仍可在另一端领取。需要独立的新世界，仅在本机 `127.0.0.1:25583` 使用。等服务端打印 `LIVE ready` 再操作。离线身份共享库存和配置权限，请勿对外开放。
 
+**[Beyond First Contact · 第 280 至 284 轮](docs/stage-280-284.md)** · [逐站交互图](docs/first-contact.html) · [四秒慢刻](experiments/280/README.md) · [生成与发送](experiments/281/README.md) · [写入反例](experiments/282/README.md) · [十服对照](experiments/283/README.md) · [四服重开](experiments/284/README.md) · [离线复算](tools/beyond_first_contact.py)
+
+固定支撑的三对双客户端服，远区仍读满同样的 43,008 格。每 32 格一起提交，250 ms 内建成 2/21 → 10/21，整服 P99 161.06 → 90.32 ms。停发后多分配 25.56 GB，末档实际卸载仍为零。中途写入能让位图漏掉旧记录，默认保留逐格读取。Demo 12 未变。
+
 **[Beyond Confirmation · 第 275 至 279 轮](docs/stage-275-279.md)** · [逐站交互图](docs/confirmation.html) · [首次下落](experiments/275/README.md) · [一格地面](experiments/276/README.md) · [八服配对](experiments/277/README.md) · [冷启动](experiments/278/README.md) · [挖空反例](experiments/279/README.md) · [复算](tools/beyond_confirmation.py)
 
 普通扫描三对双客户端，提前提供可证明不变的一格支撑，建成 11/21 → 21/21。250 ms 内只从 2 增至 3，整服均值 36.99 → 38.85 ms。真实地面可能改变时拒绝猜测。实验只在隔离服运行。[隐藏测试客户端的鼠标保护](tools/qa_cursor/README.md)不改动玩家安装。
