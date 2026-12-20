@@ -1,0 +1,73 @@
+LIVE module=kiln provider=example.Kiln
+LIVE module=mill provider=example.Mill
+LIVE module=breaker provider=example.Breaker
+LIVE module=panel provider=example.Panel
+LIVE module=outlet provider=example.Outlet
+LIVE module=cable provider=example.Cable
+LIVE module=warehouse provider=example.Warehouse
+LIVE module=dynamo provider=example.Dynamo
+LIVE module=sequencer provider=example.Sequencer
+LIVE module=splitter provider=example.Splitter
+LIVE module=collector provider=example.Collector
+LIVE tickHook=1
+LIVE ready ports=7 in=5,4,9 out=5,4 active=0 records=0 players=0 mode=empty cells=0 put=5,4 pick=5,4 fuelBurned=9 kiln=9 mill=9 stored=0 meanUs=0
+LIVE signal=675,0,0
+LIVE signal=675,1,0
+LIVE signal=675,2,1
+LIVE signal=675,3,0
+LIVE signal=675,4,1
+[Server] VERIFIED_NOT_RELOADED
+LIVE dispatch=680,0,0,5,7,3,0,0,0,0,0,0,0,0,0,0,0
+LIVE move=680,0,0,0,0,0,0,0,0,0,0,0,0,0,OPEN
+LIVE depot=680,0,0,7,3,0,0,0,0,0,5,4,5,4
+LIVE move=680,1,1,0,-1,-1,0,0,0,0,0,0,0,0,POWER
+LIVE dispatch=680,2,0,5,7,0,2,-1,-1,-1,0,0,0,0,0,0,0
+LIVE move=680,2,2,0,0,0,0,0,0,0,0,0,0,0,OPEN
+LIVE depot=680,2,0,7,0,2,0,0,0,0,5,4,5,4
+LIVE move=680,3,3,0,0,0,0,0,0,0,0,0,0,0,OPEN
+LIVE dispatch=680,4,0,5,7,0,2,-1,-1,-1,0,0,0,0,0,0,0
+LIVE move=680,4,4,0,0,0,0,0,0,0,0,0,0,0,OPEN
+LIVE depot=680,4,0,7,0,2,0,0,0,0,5,4,5,4
+LIVE move=680,5,5,0,0,0,0,0,0,0,0,0,0,0,OPEN
+LIVE move=680,6,6,0,-2,-2,0,0,0,0,0,0,0,0,CHUNK
+LIVE power=680,0,9,9,9,0
+LIVE pipes=680,1,43,216,0,0,0,1,0,1
+LIVE dispatch=688,0,0,5,7,3,0,0,0,0,0,0,0,0,0,0,0
+LIVE move=688,0,0,0,0,0,0,0,0,0,0,0,0,0,OPEN
+LIVE depot=688,0,0,7,3,0,0,0,0,0,5,4,5,4
+LIVE move=688,1,1,0,-1,-1,0,0,0,0,0,0,0,0,POWER
+LIVE dispatch=688,2,0,5,7,0,2,-1,-1,-1,0,0,0,0,0,0,0
+LIVE move=688,2,2,0,0,0,0,0,0,0,0,0,0,0,OPEN
+LIVE depot=688,2,0,7,0,2,0,0,0,0,5,4,5,4
+LIVE move=688,3,3,0,0,0,0,0,0,0,0,0,0,0,OPEN
+LIVE dispatch=688,4,0,5,7,0,2,-1,-1,-1,0,0,0,0,0,0,0
+LIVE move=688,4,4,0,0,0,0,0,0,0,0,0,0,0,OPEN
+LIVE depot=688,4,0,7,0,2,0,0,0,0,5,4,5,4
+LIVE move=688,5,5,0,0,0,0,0,0,0,0,0,0,0,OPEN
+LIVE move=688,6,6,0,0,0,0,0,0,0,0,0,0,0,OPEN
+LIVE power=688,0,9,9,9,0
+LIVE pipes=688,1,43,216,0,0,0,1,0,0
+[Server] VERIFIED_REMEMBERED
+LIVE dispatch=696,0,0,5,7,3,0,0,0,0,0,0,0,0,0,0,0
+LIVE move=696,0,0,0,0,0,0,0,0,0,0,0,0,0,OPEN
+LIVE depot=696,0,0,7,3,0,0,0,0,0,5,4,5,4
+LIVE move=696,1,1,0,-1,-1,0,0,0,0,0,0,0,0,POWER
+LIVE dispatch=696,2,0,5,7,0,2,-1,-1,-1,0,0,0,0,0,0,0
+LIVE move=696,2,2,0,0,0,0,0,0,0,0,0,0,0,OPEN
+LIVE depot=696,2,0,7,0,2,0,0,0,0,5,4,5,4
+LIVE move=696,3,3,0,0,0,0,0,0,0,0,0,0,0,OPEN
+LIVE dispatch=696,4,0,5,7,0,2,-1,-1,-1,0,0,0,0,0,0,0
+LIVE move=696,4,4,0,0,0,0,0,0,0,0,0,0,0,OPEN
+LIVE depot=696,4,0,7,0,2,0,0,0,0,5,4,5,4
+LIVE move=696,5,5,0,0,0,0,0,0,0,0,0,0,0,OPEN
+LIVE move=696,6,6,0,-2,-2,0,0,0,0,0,0,0,0,CHUNK
+LIVE power=696,0,9,9,9,0
+LIVE pipes=696,1,43,216,0,0,0,1,0,1
+[Server] VERIFIED_FINAL
+LIVE reply grid=0 recipe=slate charge=0/16 supply=0(0)/0(0)
+LIVE reply dispatch=2 collect 0 5 7 slate a=0,0,0 b=0,0,0 next=-1
+LIVE reply dispatch=4 collect 0 5 7 slate a=0,0,0 b=0,0,0 next=-1
+LIVE reply bank=0 slot=7 stone,slate,cap=0,0,0
+LIVE reply ports=7 in=5,4,9 out=5,4 active=0 records=0 players=0 mode=empty cells=0 put=5,4 pick=5,4 fuelBurned=9 kiln=9 mill=9 stored=0 meanUs=22285
+All dimensions are saved
+All dimensions are saved

@@ -1,0 +1,39 @@
+LIVE ready ports=7 in=5,4,9 out=5,4 active=0 records=0 players=0 mode=empty cells=0 put=5,4 pick=5,4 fuelBurned=9 kiln=9 mill=9 stored=0 meanUs=0
+LIVE signal=703,0,0
+LIVE signal=703,1,0
+LIVE signal=703,2,1
+LIVE signal=703,3,0
+LIVE signal=703,4,1
+LIVE move=704,6,6,0,-2,-2,0,0,0,0,0,0,0,0,CHUNK
+LIVE reply inspect=6 req=1 rev=1 tick=705 wave=704 line=6 state=CHUNK in=-2 out=-2 chunk=10000,0 seen=704 loaded=0 sim=0 spawn=0 sync=0 stage=IDLE ns=9575900
+LIVE reply inspect=6 req=2 rev=2 tick=710 wave=704 line=6 state=CHUNK in=-2 out=-2 chunk=10000,0 seen=709 loaded=1 sim=0 spawn=0 sync=0 stage=IDLE ns=105200
+LIVE move=712,6,6,0,0,0,0,0,0,0,0,0,0,0,OPEN
+LIVE reply inspect=6 req=2 rev=3 tick=717 wave=712 line=6 state=OPEN in=0 out=0 chunk=10000,0 seen=716 loaded=1 sim=0 spawn=0 sync=0 stage=IDLE ns=113100
+LIVE reply inspect=6 req=3 rev=4 tick=719 wave=712 line=6 state=OPEN in=0 out=0 chunk=10000,0 seen=718 loaded=1 sim=0 spawn=0 sync=0 stage=IDLE ns=82200
+LIVE move=720,6,6,0,0,0,0,0,0,0,0,0,0,0,OPEN
+LIVE reply inspect=6 req=3 rev=5 tick=723 wave=720 line=6 state=OPEN in=0 out=0 chunk=10000,0 seen=722 loaded=1 sim=0 spawn=0 sync=0 stage=IDLE ns=86700
+LIVE reply inspect=6 req=3 rev=6 tick=728 wave=720 line=6 state=OPEN in=0 out=0 chunk=10000,0 seen=727 loaded=1 sim=0 spawn=0 sync=0 stage=IDLE ns=93400
+LIVE move=728,6,6,0,0,0,0,0,0,0,0,0,0,0,OPEN
+LIVE reply inspect=6 req=3 rev=7 tick=732 wave=728 line=6 state=OPEN in=0 out=0 chunk=10000,0 seen=731 loaded=1 sim=0 spawn=0 sync=0 stage=IDLE ns=86700
+LIVE reply inspect=6 req=3 rev=8 tick=736 wave=728 line=6 state=OPEN in=0 out=0 chunk=10000,0 seen=735 loaded=1 sim=0 spawn=0 sync=0 stage=IDLE ns=84800
+LIVE move=736,6,6,0,0,0,0,0,0,0,0,0,0,0,OPEN
+LIVE reply inspect=6 req=3 rev=9 tick=740 wave=736 line=6 state=OPEN in=0 out=0 chunk=10000,0 seen=739 loaded=1 sim=0 spawn=0 sync=0 stage=IDLE ns=96500
+LIVE reply inspect=6 req=3 rev=10 tick=744 wave=736 line=6 state=OPEN in=0 out=0 chunk=10000,0 seen=743 loaded=1 sim=0 spawn=0 sync=0 stage=IDLE ns=85300
+LIVE move=744,6,6,0,0,0,0,0,0,0,0,0,0,0,OPEN
+LIVE reply inspect=6 req=3 rev=11 tick=748 wave=744 line=6 state=OPEN in=0 out=0 chunk=10000,0 seen=747 loaded=1 sim=0 spawn=0 sync=0 stage=IDLE ns=130100
+LIVE reply inspect=6 req=3 rev=12 tick=752 wave=744 line=6 state=OPEN in=0 out=0 chunk=10000,0 seen=751 loaded=1 sim=0 spawn=0 sync=0 stage=IDLE ns=95300
+LIVE move=752,6,6,0,0,0,0,0,0,0,0,0,0,0,OPEN
+LIVE reply inspect=6 req=3 rev=13 tick=756 wave=752 line=6 state=OPEN in=0 out=0 chunk=10000,0 seen=755 loaded=1 sim=0 spawn=0 sync=0 stage=IDLE ns=93000
+LIVE reply inspect=6 req=3 rev=14 tick=760 wave=752 line=6 state=OPEN in=0 out=0 chunk=10000,0 seen=759 loaded=1 sim=0 spawn=0 sync=0 stage=IDLE ns=67000
+LIVE move=760,6,6,0,0,0,0,0,0,0,0,0,0,0,OPEN
+LIVE reply inspect=6 req=3 rev=15 tick=764 wave=760 line=6 state=OPEN in=0 out=0 chunk=10000,0 seen=763 loaded=1 sim=0 spawn=0 sync=0 stage=IDLE ns=79100
+LIVE reply inspect=6 req=3 rev=16 tick=768 wave=760 line=6 state=OPEN in=0 out=0 chunk=10000,0 seen=767 loaded=1 sim=0 spawn=0 sync=0 stage=IDLE ns=67700
+LIVE move=768,6,6,0,0,0,0,0,0,0,0,0,0,0,OPEN
+LIVE reply inspect=6 req=3 rev=17 tick=773 wave=768 line=6 state=OPEN in=0 out=0 chunk=10000,0 seen=772 loaded=1 sim=0 spawn=0 sync=0 stage=IDLE ns=99200
+LIVE move=776,6,6,0,0,0,0,0,0,0,0,0,0,0,OPEN
+LIVE reply inspect=6 req=3 rev=18 tick=778 wave=776 line=6 state=OPEN in=0 out=0 chunk=10000,0 seen=777 loaded=1 sim=0 spawn=0 sync=0 stage=IDLE ns=125500
+LIVE reply inspect=6 req=3 rev=19 tick=782 wave=776 line=6 state=OPEN in=0 out=0 chunk=10000,0 seen=781 loaded=1 sim=0 spawn=0 sync=0 stage=IDLE ns=100500
+LIVE move=784,6,6,0,0,0,0,0,0,0,0,0,0,0,OPEN
+LIVE reply inspect=6 req=3 rev=20 tick=786 wave=784 line=6 state=OPEN in=0 out=0 chunk=10000,0 seen=785 loaded=1 sim=0 spawn=0 sync=0 stage=IDLE ns=135700
+[Server] VERIFIED_AFTER_64
+All dimensions are saved
