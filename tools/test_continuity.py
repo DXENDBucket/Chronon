@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from continuity import CURRENT, inspect
+from continuity import CURRENT, ROADMAP, goal_text, inspect
 
 
 class ContinuityTest(unittest.TestCase):
@@ -12,6 +12,8 @@ class ContinuityTest(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name)
         self.write("AGENTS.md", "[交接](docs/current.md)")
+        self.goal = "## 新阶段\n### 可复制目标\n\n说明。\n\n```text\n第一段\n\n第二段\n```\n"
+        self.write(ROADMAP, self.goal)
         self.write("docs/research.md", "[项目外部](https://example.org)")
         self.write("experiments/TEMPLATE.md", "```text\n[示意](missing)\n```")
         self.write("dist/a.jar")
@@ -47,6 +49,18 @@ class ContinuityTest(unittest.TestCase):
         errors = inspect(self.root)[2]
         self.assertEqual(len(errors), 2)
         self.assertTrue(all("101/README.md" in error for error in errors))
+
+    def test_goal_preserves_paragraphs(self):
+        self.write(ROADMAP, self.goal+self.goal.replace("第一段", "过期"))
+        self.assertEqual(goal_text(self.root), "第一段\n\n第二段")
+
+    def test_incomplete_goal_never_selects_history(self):
+        for first in ("## 新阶段\n", self.goal[:-4], self.goal.replace("第一段\n\n第二段"," ")):
+            with self.subTest(first=first):
+                self.write(ROADMAP,first+self.goal)
+                self.assertIn(ROADMAP, " ".join(inspect(self.root)[2]))
+                with self.assertRaises(ValueError):
+                    goal_text(self.root)
 
     def test_invalid_handoffs(self):
         for note, message in [

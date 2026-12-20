@@ -2,7 +2,13 @@
 
 在固定的世界、规则和输入下，研究 Minecraft 服务端模拟延迟和可持续规模。100 μs 是明确负载下完整服务端 Tick 的长期挑战目标。每轮看相同工作下的耗时分布、资源代价与持续容量。
 
-**[安装 Chronon 客户端 · Demo 10 · Java 21](dist/chronon-installer-1.21.1-demo10.jar)** · [Windows 双击入口](dist/Install%20Chronon%20Demo10.cmd) · [按 K 打开工坊](chronon-loader/client/README.md) · [准备专用服](chronon-loader/factory/README.md) · [保留的 9.1 安装器](dist/chronon-installer-1.21.1-demo9.jar)
+**[安装 Chronon 客户端 · Demo 11 · Java 21](dist/chronon-installer-1.21.1-demo11.jar)** · [Windows 双击入口](dist/Install%20Chronon%20Demo11.cmd) · [准备双人工坊专用服](chronon-loader/cooperative/README.md) · [按 K 打开工坊，D 查看停机原因](chronon-loader/client11/README.md)
+
+同机双客户端可合作投料、拆改铜路、过滤提货，用产物继续建造。使用独立 1.21.1 版本和新世界。本机专用服地址为 `127.0.0.1:25582`，离线身份，共享配置，不向外网开放。旧工坊继续使用 [Demo 10 安装器](dist/chronon-installer-1.21.1-demo10.jar) 或 [Demo 9.1 安装器](dist/chronon-installer-1.21.1-demo9.jar)。
+
+**[Beyond Coverage · 第 226 至 234 轮](docs/stage-226-234.md)** · [两人实测](experiments/229/README.md) · [三组区块逐刻对照](docs/coverage.html) · [整阶段复算](tools/beyond_coverage.py)
+
+[下一阶段完整 Goal](docs/roadmap.md#可复制目标) 可通过 `python -S -X utf8 tools/continuity.py --goal` 直接取出正文。
 
 **[Beyond Chunks · 第 219 至 225 轮](docs/stage-219-225.md)** · [客户端实拍](experiments/221/demo10/workshop.png) · [双仓实服](experiments/222/README.md) · [多人延迟](docs/chunks.html) · [逐格查看共同激活](docs/witness.html) · [阶段复算](tools/beyond_chunks.py)
 
@@ -47,6 +53,24 @@
 **给玩家**　[Chronon Meter 独立查询模组](dist/chronon-meter-neoforge-1.21.1-0.1.0-alpha.1.jar) · [用 `/chronon` 查看最近的服务端 Tick 耗时](docs/meter.md)
 
 **给模组作者**　[Chronon 0.1.0-alpha.5 库](dist/chronon-neoforge-1.21.1-0.1.0-alpha.5.jar) · [压机迁移与调度 API](docs/scheduler.md) · [批量查询接入](docs/library.md)
+
+[实验 234　卸载队列在等待什么](experiments/234/README.md)
+
+[实验 233　从每十六刻传送一次到每刻传送](experiments/233/README.md)
+
+[实验 232　精确距离按需复用的整服成本](experiments/232/README.md)
+
+[实验 231　跳过单值分区的临时索引展开](experiments/231/README.md)
+
+[实验 230　旁观、强加载和不同的模拟资格](experiments/230/README.md) · [同屏逐格回放](docs/coverage.html)
+
+[实验 229　Demo 11 · 两名生存玩家建改、提货与冷启](experiments/229/README.md)
+
+[实验 228　Demo 11 · 末件争用、诊断与观测副作用](experiments/228/README.md)
+
+[实验 227　铜路分配、普通难度与卸载序列化](experiments/227/README.md)
+
+[实验 226　按判定时刻复算真实双人覆盖](experiments/226/README.md)
 
 [实验 225　两个玩家能否共同激活一个区块](experiments/225/README.md) · [实服逐格回放](docs/witness.html)
 

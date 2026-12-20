@@ -7,8 +7,22 @@ from urllib.parse import unquote
 
 ROOT = Path(__file__).resolve().parents[1]
 CURRENT = "docs/current.md"
+ROADMAP = "docs/roadmap.md"
 ENTRY_POINTS = ("README.md", "AGENTS.md", CURRENT, "docs/research.md", "experiments/TEMPLATE.md")
 SECTIONS = ("最新证据", "当前决定", "下一个问题", "改向条件")
+
+
+def goal_text(root):
+    """Extract only the newest stage. Never fall back to a complete but older goal."""
+    path = root/ROADMAP
+    text = path.read_text(encoding="utf-8") if path.is_file() else ""
+    parts = re.split(r"(?m)^## ", text, maxsplit=2)
+    stage = parts[1] if len(parts)>1 else ""
+    match = re.search(r"(?ms)^### 可复制目标[ \t]*\n+(?:[^#`\n][^\n]*\n+)*"
+                      r"^```text[ \t]*\n(.*?)^```[ \t]*$", stage)
+    if not match or not match[1].strip():
+        raise ValueError(f"{ROADMAP} 最新阶段缺少「可复制目标」的完整 text 代码块")
+    return match[1].strip("\n")
 
 
 def prose(text):
@@ -44,6 +58,10 @@ def inspect(root):
         refs[page] = links(root, page, prose(documents[page]), errors)
 
     current = documents[CURRENT]
+    try:
+        goal_text(root)
+    except ValueError as exc:
+        errors.append(str(exc))
     sections = re.findall(r"(?ms)^## ([^\n]+)\n(.*?)(?=^## |\Z)", current)
     for title in SECTIONS:
         parts = [body.strip() for name, body in sections if name == title]
@@ -78,15 +96,20 @@ def main():
     if not sys.stdout.isatty():
         sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--check", action="store_true", help="only show check status")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--check", action="store_true", help="only show check status")
+    mode.add_argument("--goal", action="store_true", help="print the current roadmap goal verbatim")
     args = parser.parse_args()
     latest, current, errors = inspect(ROOT)
-    if not args.check:
+    if not args.check and not args.goal:
         print(current)
     if errors:
         for error in errors:
-            print(f"[!] {error}")
+            print(f"[!] {error}", file=sys.stderr if args.goal else sys.stdout)
         return 1
+    if args.goal:
+        print(goal_text(ROOT))
+        return 0
     print(f"交接入口检查通过 · {latest}")
     return 0
 
