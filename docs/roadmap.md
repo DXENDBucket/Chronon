@@ -1,19 +1,19 @@
-# Chronon · 从第 268 轮出发
+# Chronon · 从第 269 轮出发
 
 [当前交接](current.md) · [研究约定](research.md) · [实验索引](../README.md)
 
 Windows 下在仓库根目录运行 `python tools/continuity.py --copy-goal`，直接复制并核对中文。仅查看正文用 `python tools/continuity.py --goal`。旧版 PowerShell 管道转码可能导致乱码。
 
-## 第 268 轮之后 · Beyond Interference
+## 第 269 轮之后 · Beyond Interference
 
-[阶段证据](stage-261-268.md) · [逐对数据](../experiments/263/paired.csv) · [真实操作](../experiments/268/README.md)
+[阶段证据](stage-261-269.md) · [逐对数据](../experiments/263/paired.csv) · [真实操作](../experiments/268/README.md) · [生成批次](../experiments/269/README.md)
 
 ### 可复制目标
 
 ```text
-从 Chronon 第 269 轮继续，自主推进 Beyond Interference。
+从 Chronon 第 270 轮继续，自主推进 Beyond Interference。
 
-先读 AGENTS.md、docs/current.md、docs/research.md 和 docs/stage-261-268.md。
+先读 AGENTS.md、docs/current.md、docs/research.md 和 docs/stage-261-269.md。
 运行 python -S -X utf8 tools/beyond_region_scans.py 复核，按最新证据接续。
 
 核心问题
@@ -26,10 +26,11 @@ Windows 下在仓库根目录运行 `python tools/continuity.py --copy-goal`，�
 
 263 的第三对，七站首次同步取列少了 1.64 秒，
 整服却慢了 4.19 ms/刻，卸载处理每刻多花 8.21 ms。
-三对都在 131 刻出现模拟数量差异。先沿这个分岔向前追，
-把真实时间预算、生成与卸载竞争、FULL 发布、保存、玩家包和模拟资格
-放到同一条时间线上，主动寻找比卸载自旋更能解释结果的原因。
-复用 235 至 254 的反例，不重复只看入口和单次耗时的实验。
+三对的模拟数量到第 131 刻才分开，ready 计数更早，第一刻的顺序指纹就不同。
+先用相同配置重复运行，分清自然波动和真正改变行为的依赖。
+沿最早能复现的差异，核对时间预算、生成与卸载竞争、FULL 发布、
+保存、玩家包和模拟资格。269 发现前一批等位图也会挡住下一批，
+同一段等待只算一次。允许证据推翻卸载自旋的解释。
 
 可尝试固定外部完成顺序的独立回放、明确可见性边界、
 就绪任务调度、按玩家实际需要的状态拆分加载，或其他架构。

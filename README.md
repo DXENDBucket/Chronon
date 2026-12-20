@@ -6,9 +6,9 @@
 
 两名生存玩家在相隔 512 格的工厂分送、过滤、提货。离开后工厂可以卸载，已经进入原生仓的砖仍可在另一端领取。需要独立的新世界，仅在本机 `127.0.0.1:25583` 使用。等服务端打印 `LIVE ready` 再操作。离线身份共享库存和配置权限，请勿对外开放。
 
-**[Beyond Region Scans · 第 261 至 268 轮](docs/stage-261-268.md)** · [空区等待](experiments/261/README.md) · [迟到写反例](experiments/262/README.md) · [三对完整服](experiments/263/README.md) · [真实混合](experiments/264/README.md) · [冷重开](experiments/265/README.md) · [生存放砖](experiments/266/README.md) · [构造时的地形](experiments/267/README.md) · [操作包](experiments/268/README.md) · [离线复核](tools/beyond_region_scans.py)
+**[Beyond Region Scans · 第 261 至 269 轮](docs/stage-261-269.md)** · [空区等待](experiments/261/README.md) · [迟到写反例](experiments/262/README.md) · [三对完整服](experiments/263/README.md) · [真实混合](experiments/264/README.md) · [冷重开](experiments/265/README.md) · [生存放砖](experiments/266/README.md) · [构造时的地形](experiments/267/README.md) · [操作包](experiments/268/README.md) · [生成批次](experiments/269/README.md) · [离线复核](tools/beyond_region_scans.py)
 
-在只写入当前普通记录的隔离世界，14 个空区域的逐列交接从 14,336 次降到 14 次。21 次首次同步取列总计 3.77 秒降到 125 毫秒。完整服务端有一对反而慢了 4.19 ms/刻，三对停发后分配都增加。迟到的旧记录会使候选答错。保留原版读取，Demo 12 不变。
+在只写入当前普通记录的隔离世界，14 个空区域的逐列交接从 14,336 次降到 14 次。21 次首次同步取列总计 3.77 秒降到 125 毫秒。完整服务端有一对反而慢了 4.19 ms/刻，三对停发后分配都增加。原调度下，前一批的位图查询也能挡住另一列的派发，两段等待不能重复计算。迟到的旧记录会使候选答错。保留原版读取，Demo 12 不变。
 
 **[Beyond First Visit · 第 255 至 260 轮](docs/stage-255-260.md)** · [首访与驻留](experiments/255/README.md) · [预备票三对实服](experiments/256/README.md) · [固定命令刻](experiments/257/README.md) · [任务依赖](experiments/258/README.md) · [重复观察](experiments/259/README.md) · [旧地形检查](experiments/260/README.md) · [整阶段复算](tools/beyond_first_visit.py)
 

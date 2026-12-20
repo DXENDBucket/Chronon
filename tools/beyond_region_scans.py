@@ -4,7 +4,35 @@ import tempfile
 from beyond_objects import ROOT,verify
 from beyond_first_visit import rows,check
 
-REPORTS=("bitmap261","blank262","empty263","seam264","cold265","place266","edge267","packet268")
+REPORTS=("bitmap261","blank262","empty263","seam264","cold265","place266","edge267","packet268","lane269")
+
+
+def generation_lane():
+    visits=rows(269,"blocking")
+    pieces=rows(269,"delays")
+    def total(group,key):return sum(int(v[key]) for v in group)
+    keys={(j,str(x)) for j in ("0BM","1BM") for x in range(32,225,32)}
+    check(len(visits)==14 and {(r["job"],r["site"]) for r in visits}==keys,"missing site")
+    for r in visits:
+        parts=[v for v in pieces if (v["job"],v["site"])==(r["job"],r["site"])]
+        for kind in ("direct","prior"):
+            check(total((v for v in parts if v["kind"]==kind),"elapsed")==int(r[kind]),"lost interval")
+        check(total(parts,"elapsed")+int(r["other"])==int(r["get_ns"]) and
+              0<=int(r["prior"])<=int(r["dispatch"]) and int(r["other"])>=0,"overcount")
+    check(all(int(r["elapsed"])==sum(int(r[k]) for k in ("queue","service","wake","other_build","outside_build"))
+              for r in pieces),"producer split")
+    check(sum(int(r["direct"])>0 for r in visits)==12 and
+          sum(int(r["direct"])+int(r["prior"])>0 for r in visits)==13,"unexpected coverage")
+    preceding=rows(269,"overlap")
+    check(len(preceding)==2 and all(v["port"]==v["other_port"] and v["size"]=="1" and
+          int(v["other_batch"])+1==int(v["batch"]) and
+          int(v["added"])<int(v["end"])<=int(v["other_all"])<=int(v["poll"]) for v in preceding)
+          and total(preceding,"prior")==total(visits,"prior")==33463300,"missing batch barrier")
+    remote=[v for v in rows(269,"regions") if int(v["rx"])>0]
+    check(len(remote)==28 and all(v["cross"]==v["columns"]=="1024" and
+          v["pending"]==v["deletes"]==v["reads"]==v["parses"]=="0" for v in remote),"region work")
+    print("14 visits ms, get / direct / previous / other",*[round(total(visits,k)/1e6,4)
+          for k in ("get_ns","direct","prior","other")])
 
 
 def summary():
@@ -16,7 +44,7 @@ def summary():
     late=[v for v in rows(262,"responses") if v["case"]=="late"]
     check([(v["site"],v["shadow"],v["early"]) for v in late]==
           [("during","1","0"),("cached","1","0"),("cold","1","1")],"lost counterexample")
-    for n,count in ((261,1),(263,9),(266,2),(268,2)):
+    for n,count in ((261,1),(263,9),(266,2),(268,2),(269,2)):
         stock=rows(n,"stock")[1:]
         trials=[v for v in rows(n,"timing") if v["scope"]=="loop" and v["scene"]==v["part"]=="all"]
         check(len(stock)==len(trials)==len(rows(n,"after"))==count and
@@ -44,6 +72,7 @@ def summary():
     check(len(initial)==8 and all(v["shadow_blocks"]==v["shadow_biomes"]=="0" for v in initial),"construction")
     print("first construction",*[sum(int(v[k]) for v in initial) for k in
           ("blocks","biomes","plain_blocks","plain_biomes","shadow_blocks","shadow_biomes")])
+    generation_lane()
 
 
 if __name__=="__main__":
