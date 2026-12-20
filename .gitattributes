@@ -9,6 +9,9 @@ experiments/262/runs/*-proof.csv -text whitespace=cr-at-eol
 experiments/263/runs/*-proof.csv -text whitespace=cr-at-eol
 experiments/263/repeat/runs/*-proof.csv -text whitespace=cr-at-eol
 experiments/**/runs/*-cursor.csv -text whitespace=cr-at-eol
+experiments/**/runs/*-view.csv -text whitespace=cr-at-eol
+experiments/**/runs/*-retain.csv -text whitespace=cr-at-eol
+experiments/291/runs/*-result.csv -text whitespace=cr-at-eol
 gradlew.bat text eol=crlf
 *.jar binary
 # These hashed source fragments include the separator before the next generated Java method.
