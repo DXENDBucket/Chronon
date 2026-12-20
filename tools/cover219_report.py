@@ -108,7 +108,7 @@ def validate_cover(data,loop):
         check(c["holders"]>0 and c["ticking"]>0 and all(c[k]>0 for k in SECTIONS),"inner hooks")
 
 
-def one(path,j,scene=None,*,second_positions=None):
+def one(path,j,scene=None,*,second_positions=None,quiet=False):
     a=scene or j[-1]
     raw=(path/(j+".txt")).read_text()
     check(raw.splitlines()[:8]==prev.b.v.HEADER and raw.splitlines()[-1]=="All dimensions are saved" and
@@ -140,8 +140,9 @@ def one(path,j,scene=None,*,second_positions=None):
     prev.validate(rows,loop,"S" if a in "SE" else "N",len(ps),requests)
     lines=(path/(j+"-sites.txt")).read_text().splitlines()
     data=[]
-    if a=="U":
-        check(not lines and not (path/(j+"-cover.csv.gz")).exists(),"control")
+    if a=="U" or quiet:
+        expected=[f"MOVE gate {i}" for i in range(128,768,128)] if a=="T" else []
+        check(lines==expected and not (path/(j+"-cover.csv.gz")).exists(),"control")
     else:
         sites=[s.removeprefix("COVER site ") for s in lines if s.startswith("COVER site ")]
         check(len(sites)==len(set(sites)) and CORE<=set(sites)<=CORE|NETWORK and

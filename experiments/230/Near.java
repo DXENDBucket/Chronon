@@ -36,7 +36,7 @@ public final class Near implements ClassFileTransformer {
         if(main!=Thread.currentThread() || depth!=0 || expected!=-1) throw new IllegalStateException("near scope");
         if(index==0) log.setLength(0);
         else {
-            if(!installed.containsAll(List.of("bsr","aqb","aqo","aqs","aqv","aqw")) || unsafe)
+            if(unsafe || index==1 && !installed.containsAll(List.of("bsr","aqb","aqo","aqs","aqv","aqw")))
                 throw new IllegalStateException("unsupported near230 environment "+installed);
             if(verify) {
                 if(calls!=comparisons) throw new IllegalStateException("not compared");
