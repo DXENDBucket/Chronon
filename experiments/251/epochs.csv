@@ -1,0 +1,7 @@
+job,kind,issued,tied,changed,epochs
+0ARM,full,8222,0,0,0
+0ARM,accessible,10841,0,58,1
+0ARM,ticking,6444,0,19,1
+0BRM,full,9057,0,0,0
+0BRM,accessible,12183,0,115,1
+0BRM,ticking,7468,0,43,1
