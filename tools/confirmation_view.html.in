@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chronon · 第一块砖</title>
+<style>
+:root{--ink:#132831;--green:#086a5c;--russet:#a63417;--rule:#c6d2d3;--soft:#eef2f1}
+*{box-sizing:border-box}
+body{margin:0;background:#fafbf9;color:var(--ink);font:15px/1.55 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{margin:auto;max-width:1060px;padding:36px 32px}
+header{padding:0 0 20px;border-bottom:2px solid}
+.eyebrow{letter-spacing:.15em;font:700 12px monospace;color:var(--green)}
+h1{font-size:clamp(28px,4vw,41px);letter-spacing:-.04em;margin:8px 0}
+p{margin:6px 0}
+nav{display:flex;flex-wrap:wrap;align-items:center;gap:8px 28px;padding:16px 0}
+button,select{font:inherit;padding:6px 10px;color:inherit;border:1px solid #97adad;border-radius:5px;background:white}
+button{cursor:pointer;min-width:0}
+button[aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}
+button:hover{border-color:var(--green)}
+select{max-width:100%}
+.rail{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.rail b,.rail small{display:block}
+.good{color:var(--green)}
+.bad{color:var(--russet)}
+.rail [aria-pressed=true] span{color:#ffb998}
+.rail [aria-pressed=true] span.good{color:#99efdd}
+.note,small,footer{color:#52666b;font-size:13px}
+#panes{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:18px 0}
+article{background:white;border:1px solid var(--rule);padding:18px;border-top:4px solid var(--a);min-width:0}
+h2{margin:0;font-size:17px}
+h3{margin:18px 0 6px;font-size:14px}
+article strong{display:block;font-size:26px;margin:6px 0 0}
+.moves{display:flex;gap:3px;margin:8px 0}
+.moves button{position:relative;flex:1 1 0;padding:0;height:46px;border:0;background:var(--soft)}
+.moves button:after{content:"";position:absolute;background:var(--m);height:7px;bottom:var(--y);inset-inline:0}
+.moves button[aria-pressed=true]{outline:2px solid var(--ink);z-index:2}
+.moves button:hover{outline:1px solid var(--ink)}
+.readout{min-height:42px}
+.time{display:grid;grid-template-columns:76px 1fr 84px;align-items:center;gap:6px;margin:7px 0;font-size:13px}
+.time i{display:block;width:var(--w);background:var(--a);height:7px}
+.time b{text-align:right}
+.track{background:var(--soft)}
+.result{border-top:1px solid var(--rule);padding-top:10px;margin-top:14px}
+footer{border-top:1px solid var(--rule);padding-top:10px}
+@media(max-width:700px){main{padding:20px 14px}h1{font-size:clamp(21px,6vw,28px);text-wrap:balance}#panes{grid-template-columns:1fr}.rail button{padding:5px 0}.rail small{font-size:11px}nav label{display:block;width:100%}select{font-size:14px}article{padding:14px}}
+</style>
+<main>
+<header>
+<div class="eyebrow">CHRONON / 275–279 &nbsp; · &nbsp; JAVA 1.21.1</div>
+<h1>落地之后，第一块砖放上了吗？</h1>
+<p>两名客户端，八地轮换。新到的七站各试一次，失败也计入。选择一站查看两次实服记录。</p>
+</header>
+<nav>
+<label>实验 <select id="group">
+<option>275 与 276 · 普通扫描 · 逐步移动</option>
+<option>275 与 276 · 受控空区 · 逐步移动</option>
+<option>277 · 普通扫描 · 第一对</option>
+<option>277 · 普通扫描 · 第二对</option>
+<option>277 · 普通扫描 · 第三对</option>
+<option>277 · 受控空区 · 单对</option>
+</select></label>
+<label>生效时限 <select id="limit">
+<option>100 ms</option><option selected>250 ms</option><option>500 ms</option><option>1000 ms</option><option>5000 ms</option>
+</select></label></nav>
+<div class="rail" id="rail" aria-label="七个落点"></div>
+<p class="note">每站上行为原碰撞读取，下行为提前提供脚下单格。迟到表示已建成但超出所选时限。</p>
+<div id="panes" aria-live="polite"></div>
+<footer>
+<p id="scope"></p>
+<p>时间从服务端发出本站传送命令算起，双列共用刻度。移动图按客户端更新顺序排列，条高表示脚底高度，低于 −60.5 时截断。两次运行的玩家和区块进度不锁步。</p>
+<p>只在生成器和写入者均受控的平坦世界提供草方块。若首包前地面被挖空，收到后再核对已经来不及。常规客户端保持原行为。</p>
+</footer>
+</main>
+<script>
+const {pairs,data}=__INPUT__;
+const $=id=>document.getElementById(id), group=$('group'),limit=$('limit');
+const status={reach:'已离站，距离不符',awaiting:'等待新位置确认',use:'放砖并扣件'};
+const sources={none:'没有脚下读取',real:'区块已提供地面',layer:'单格提供地面',missing:'未读到地面'};
+const colors={none:'#acbabb',real:'#29689a',layer:'#098674',missing:'#c45228'};
+const kinds={collision:'碰撞修正',speed:'速度修正',other:'传送',departed:'后续位置'};
+const events=['发送区块','客户端应用','确认位置','处理用物','开始模拟','实际建成','下次传送'];
+let station=3;
+function render(){
+ const i=group.selectedIndex, deadline=parseInt(limit.value), jobs=pairs[i].map(k=>data[k]);
+ const current=jobs.map(j=>j.sites[station]);
+ const max=Math.max(1,...current.flatMap(s=>s.times));
+ const within=s=>s.saved && s.times[5]<=deadline;
+ const badge=s=>'<small><span class="'+(within(s)?'good':'bad')+'">'+
+     (within(s)?'按时':s.saved?'迟到':s.status==='reach'?'离站':'等确认')+'</span></small>';
+ $('rail').innerHTML=jobs[0].sites.map((s,k)=>'<button aria-pressed="'+(k===station)+'"><b>站 '+(k+1)+'</b>'+
+        badge(s)+badge(jobs[1].sites[k])+'</button>').join('');
+ Array.from($('rail').children).forEach((b,k)=>b.onclick=()=>{station=k;render();$('rail').children[k].focus()});
+ $('scope').textContent=i<2?'这两份详细诊断使用不同的鼠标隔离版本，只用于核查因果链。蓝色为真实区块，绿色为提前提供的单格，橙色为未读到地面，灰色为无读取。':'同对使用相同鼠标保护与原排序器，关闭逐步移动记录。整服均值含 768 个完整间隔，停发后分配另计 768 刻，均不含主动限速。';
+ $('panes').innerHTML=jobs.map((job,k)=>{
+   const s=current[k],t=s.times;
+   const timeline=t.map((ms,n)=>'<div class="time"><span>'+events[n]+'</span><div class="track"><i style="--w:'+
+       (ms===null?0:100*ms/max)+'%"></i></div><b>'+(ms===null?'—':ms.toFixed(2))+'</b></div>').join('');
+   const detailed=s.moves?'<h3>脚底高度 · 点选每次移动</h3><div class="moves" id="moves'+k+'"></div><div class="readout note" id="read'+k+'"></div>':
+       '<p>单格补读 '+s.cells+' 次 · 同步取列 '+s.get.toFixed(2)+' ms</p>';
+   return '<article style="--a:'+(k?'#086a5c':'#315779')+'"><h2>'+(k?'提前提供一格':'原碰撞读取')+'　'+
+       pairs[i][k].slice(0,3)+' / '+job.job+'　区块 X '+s.x+'</h2><strong class="'+(s.saved?'good':'bad')+'">'+status[s.status]+
+       '</strong><p>服务端位置 #'+s.id+' · '+kinds[s.kind]+(s.moves?'　客户端用物时 #'+s.known:'')+'</p>'+detailed+
+       '<h3>本站进度 / ms</h3>'+timeline+'<p class="result">七站建成 <b>'+job.sites.filter(r=>r.saved).length+
+       ' / 7</b>　'+deadline+' ms 内 <b>'+job.sites.filter(within).length+' / 7</b></p>'+
+       (s.moves?'':'<small>整服均值 '+job.mean+' ms　停发后分配 '+job.tail+' GB</small>')+'</article>';
+ }).join('');
+ current.forEach((s,k)=>{
+   if(!s.moves)return;
+   const row=$('moves'+k);
+   s.moves.forEach(([tick,source,tag,before,y])=>{
+     const b=document.createElement('button');
+     b.style.setProperty('--y',Math.max(3,32+(y+60)*56)+'px');
+     b.style.setProperty('--m',colors[source]);
+     b.title='更新 '+tick+' · '+(before?'区块到达前':'到达后')+' · '+sources[source]+' · Y '+y;
+     b.setAttribute('aria-label',b.title);
+     b.onclick=()=>{for(const v of row.children)v.setAttribute('aria-pressed',v===b);$('read'+k).textContent=b.title};
+     row.appendChild(b);
+   });
+   const at=s.moves.findIndex(m=>m[2]==='fall'||m[1]==='layer');
+   row.children[at<0?0:at].click();
+ });
+}
+group.onchange=()=>{station=group.selectedIndex===2?6:3;render()};
+limit.onchange=render;
+render();
+</script>
+</html>

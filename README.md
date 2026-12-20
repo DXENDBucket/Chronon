@@ -6,9 +6,13 @@
 
 两名生存玩家在相隔 512 格的工厂分送、过滤、提货。离开后工厂可以卸载，已经进入原生仓的砖仍可在另一端领取。需要独立的新世界，仅在本机 `127.0.0.1:25583` 使用。等服务端打印 `LIVE ready` 再操作。离线身份共享库存和配置权限，请勿对外开放。
 
+**[Beyond Confirmation · 第 275 至 279 轮](docs/stage-275-279.md)** · [逐站交互图](docs/confirmation.html) · [首次下落](experiments/275/README.md) · [一格地面](experiments/276/README.md) · [八服配对](experiments/277/README.md) · [冷启动](experiments/278/README.md) · [挖空反例](experiments/279/README.md) · [复算](tools/beyond_confirmation.py)
+
+普通扫描三对双客户端，提前提供可证明不变的一格支撑，建成 11/21 → 21/21。250 ms 内只从 2 增至 3，整服均值 36.99 → 38.85 ms。真实地面可能改变时拒绝猜测。实验只在隔离服运行。[隐藏测试客户端的鼠标保护](tools/qa_cursor/README.md)不改动玩家安装。
+
 **[Beyond Interference · 第 270 至 274 轮](docs/stage-270-274.md)** · [交互时间线](docs/interference.html) · [同配置波动](experiments/270/README.md) · [排序与回执](experiments/271/README.md) · [双人用物](experiments/272/README.md) · [四服重开](experiments/273/README.md) · [先执行者反例](experiments/274/README.md) · [阶段复算](tools/beyond_interference.py)
 
-双人八地三对受控空区服，让取得执行权的线程直接运行排序邮箱，整服均值 34.51 → 27.88 ms，实际卸载 19,775 → 42,849。P95 上升，第三对建成从 5 站降到 3 站。同一提交序列也可能选出不同赢家，保留为隔离研究方案。定位到 12 次等待新位置确认的失败。下一阶段追碰撞修正。
+双人八地三对受控空区服，让取得执行权的线程直接运行排序邮箱，整服均值 34.51 → 27.88 ms，实际卸载 19,775 → 42,849。P95 上升，第三对建成从 5 站降到 3 站。同一提交序列也可能选出不同赢家，保留为隔离研究方案。定位到 12 次等待新位置确认的失败。碰撞来源见 275。
 
 **[Beyond Region Scans · 第 261 至 269 轮](docs/stage-261-269.md)** · [空区等待](experiments/261/README.md) · [迟到写反例](experiments/262/README.md) · [三对完整服](experiments/263/README.md) · [真实混合](experiments/264/README.md) · [冷重开](experiments/265/README.md) · [生存放砖](experiments/266/README.md) · [构造时的地形](experiments/267/README.md) · [操作包](experiments/268/README.md) · [生成批次](experiments/269/README.md) · [离线复核](tools/beyond_region_scans.py)
 
