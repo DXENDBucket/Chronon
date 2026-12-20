@@ -68,6 +68,20 @@ class ContinuityTest(unittest.TestCase):
         self.assertNotIn(text, run.call_args.args[0][-1])
         self.assertTrue(run.call_args.kwargs["check"])
 
+    @unittest.skipUnless(continuity.sys.platform=="win32","Windows PowerShell bridge")
+    def test_windows_decodes_actual_goal_without_touching_clipboard(self):
+        text = goal_text(continuity.ROOT)+"\n\n100 μs · 冷启动 → 🧱"
+        with patch.object(continuity.subprocess, "run") as run:
+            continuity.copy_goal(text)
+        argv = run.call_args.args[0].copy()
+        # Stop at the clipboard boundary and send the exact UTF-16 code units back as ASCII.
+        script, boundary, _ = argv[-1].partition("Add-Type -AssemblyName System.Windows.Forms")
+        self.assertTrue(boundary)
+        argv[-1] = script+"[Console]::Write([Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($goal)))"
+        result = continuity.subprocess.run(argv, stdout=continuity.subprocess.PIPE, **run.call_args.kwargs)
+        import base64
+        self.assertEqual(base64.b64decode(result.stdout).decode("utf-16-le"), text)
+
     def test_copy_only_after_valid_handoff(self):
         with patch.object(continuity, "ROOT", self.root), patch.object(continuity, "copy_goal") as copy, \
                 redirect_stdout(io.StringIO()) as out, redirect_stderr(io.StringIO()):
