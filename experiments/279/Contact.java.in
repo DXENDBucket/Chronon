@@ -1,0 +1,70 @@
+package chronon.probe;
+import java.io.*;
+import java.lang.instrument.*;
+import java.nio.file.*;
+import java.security.ProtectionDomain;
+import java.util.*;
+import jdk.internal.org.objectweb.asm.*;
+import static jdk.internal.org.objectweb.asm.Opcodes.*;
+
+public class Contact {
+    __LAYER__
+    __WATCH__
+    static final double dy=-.08*.98f;
+    static double solve(Object view,int x) throws Exception {
+        Object pos=Layer.xyz.newInstance(x,-61,3);
+        Object block=Layer.read.invoke(view,pos);
+        var shape=Class.forName("dtc").getMethod("k",Class.forName("dcc"),Class.forName("jd"))
+            .invoke(block,view,pos);
+        var c=Class.forName("exv");
+        var d=double.class;
+        var moved=c.getMethod("a",d,d,d).invoke(shape,(double)x,-61d,3d);
+        var axis=Class.forName("ji$a");
+        var box=Class.forName("ewx");
+        Object player=box.getConstructor(d,d,d,d,d,d).newInstance(x+.2,-60d,3.2,x+.8,-58.2d,3.8);
+        return (double)Class.forName("exs").getMethod("a",axis,box,Iterable.class,d)
+            .invoke(null,axis.getField("b").get(null),player,List.of(moved),dy);
+    }
+    public static void main(String[] args)throws Exception{
+        Class.forName("ab").getMethod("a").invoke(null);
+        Class.forName("akt").getMethod("a").invoke(null);
+        Layer.init("cell.csv");
+        Object air=Class.forName("dcl").getField("a").get(null);
+        Class<?> getter=Class.forName("dcc");
+        Object ground=Class.forName("dfy").getMethod("a",int.class).invoke(null,Integer.parseInt(args[0]));
+        Object present=java.lang.reflect.Proxy.newProxyInstance(getter.getClassLoader(),new Class<?>[]{getter},
+            (obj,method,params)->{if(!method.equals(Layer.read))throw new AssertionError();return ground;});
+        var out=new ArrayList<String>();
+        out.add("input,dy,early,actual,detected,retired");
+        for(int i=1;i<=2;i++){
+            // Reset the test fixture between worlds. Both start at the exact same client position.
+            int x=522;
+            Layer.retired[1]=false;
+            Layer.served[1]=0;
+            Watch.pos(x+.5);
+            if(Layer.lookup(null,x,-61,3)!=null)throw new AssertionError("outside movement");
+            Watch.move(true);
+            if(Layer.lookup(null,x+1,-61,3)!=null || Layer.lookup(null,x,-62,3)!=null ||
+                Layer.lookup(null,x,-61,4)!=null)throw new AssertionError("outside contract");
+            var worker=new java.util.concurrent.FutureTask<>(()->Layer.lookup(null,x,-61,3));
+            new Thread(worker).start();
+            if(worker.get()!=null)throw new AssertionError("outside player thread");
+            Object missing=Layer.lookup(null,x,-61,3);
+            double early=solve(missing,x);
+            Object real=i==1?present:air;
+            if(Layer.lookup(real,x,-61,3)!=real)throw new AssertionError("masked real data");
+            double actual=solve(real,x);
+            boolean detected=false;
+            try{Layer.verify(32,real);}
+            catch(IllegalStateException failure){
+                if(!"layer mismatch".equals(failure.getMessage()))throw failure;
+                detected=true;
+            }
+            boolean retired=Layer.lookup(null,x,-61,3)==null;
+            if(Layer.served[1]!=1 || early!=0 || actual!=(i==1?0:dy) || detected!=(i==2) || !retired)throw new AssertionError("cell");
+            out.add((i==1?"grass":"removed")+","+dy+","+early+","+actual+","+(detected?1:0)+",1");
+            Watch.move(false);
+        }
+        Files.writeString(Path.of("contact.csv"),String.join("\n",out)+"\n");
+    }
+}

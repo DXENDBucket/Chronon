@@ -11,7 +11,7 @@ from contact275_report import old,check,cli,prior
 def guard(path,j,who):
     with (path/(j+"-"+who+"-cursor.csv")).open(encoding="ascii") as f:
         rows=list(csv.DictReader(f))
-    check(rows[0]==dict(event="guard",value="1") and
+    check(rows and rows[0]==dict(event="guard",value="1") and
           all(r["event"] in ("cursor","raw","warp") for r in rows[1:]),"guard missing")
     counts=Counter(r["event"] for r in rows)
     grab=sum(v["event"]=="cursor" and int(v["value"])==0x34003 for v in rows)
