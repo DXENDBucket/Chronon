@@ -1,0 +1,14 @@
+difficulty=peaceful
+simulation-distance=6
+spawn-animals=false
+spawn-monsters=false
+view-distance=6
+CABLE232 misses 0
+CABLE232 near live
+NEAR class aqb live
+NEAR class aqo live
+NEAR class aqs live
+NEAR class aqv live
+NEAR class aqw live
+NEAR class bsr live
+NEAR measured live

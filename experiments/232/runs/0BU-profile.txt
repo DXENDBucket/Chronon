@@ -1,0 +1,7 @@
+difficulty=peaceful
+simulation-distance=6
+spawn-animals=false
+spawn-monsters=false
+view-distance=6
+CABLE232 misses 0
+CABLE232 near off
