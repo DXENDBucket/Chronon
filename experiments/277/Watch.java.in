@@ -1,0 +1,72 @@
+// No packet log or per-tick trace in the paired captures.
+    public static final class Watch implements ClassFileTransformer {
+        static final String SELF="chronon/visit/Receive$Watch";
+        static int cx;
+        static boolean moving,done;
+        static Thread player;
+        static void init(String path,Instrumentation vm)throws IOException{
+            Layer.init(new File(new File(path).getParentFile(),"layer.csv").getPath());
+            vm.addTransformer(new Watch());
+        }
+        public static void pos(double px){
+            if(done)return;
+            Layer.prepare();
+            if(cx==224 && px==10.5)done=true;
+            if(px<512 || px>3600 || px!=Math.floor(px/16)*16+10.5){cx=0;return;}
+            player=Thread.currentThread();
+            cx=((int)px)>>4;
+        }
+        public static void move(boolean inside){
+            if(Thread.currentThread()==player)moving=inside;
+        }
+        static boolean foot(int x,int y,int z){
+            return moving && !done && Thread.currentThread()==player && x==cx*16+10 && z==3 && y==Layer.FLOOR;
+        }
+        static void note(String ignored,double y,double v){}
+        public byte[] transform(ClassLoader cl,String name,Class<?> c,ProtectionDomain pd,byte[] data){
+            if(!("geb".equals(name)||"dca".equals(name)||"fzg".equals(name)))return null;
+            var r=new ClassReader(data);
+            var w=new ClassWriter(r,ClassWriter.COMPUTE_MAXS);
+            r.accept(new ClassVisitor(ASM8,w){
+                public MethodVisitor visitMethod(int flags,String n,String d,String sign,String[] ex){
+                    var base=super.visitMethod(flags,n,d,sign,ex);
+                    int k=switch(name+"."+n+d){
+                        case "geb.a(Lbts;Lexc;)V" -> 1;
+                        case "dca.computeNext()Ljava/lang/Object;" -> 2;
+                        case "fzg.a(Laec;)V" -> 3;
+                        default -> 0;
+                    };
+                    if(k==0)return base;
+                    return new MethodVisitor(ASM8,base){
+                        void mark(boolean inside){
+                            mv.visitInsn(inside?ICONST_1:ICONST_0);
+                            mv.visitMethodInsn(INVOKESTATIC,SELF,"move","(Z)V",false);
+                        }
+                        public void visitCode(){
+                            super.visitCode();
+                            if(k==1)mark(true);
+                        }
+                        public void visitInsn(int op){
+                            if(op==RETURN && k==1)mark(false);
+                            super.visitInsn(op);
+                        }
+                        public void visitMethodInsn(int op,String o,String m,String sig,boolean itf){
+                            super.visitMethodInsn(op,o,m,sig,itf);
+                            if(k==2 && (o+"."+m+sig).equals("dca.a(II)Ldcc;")){
+                                for(int i=1;i<=3;i++)mv.visitVarInsn(ILOAD,i);
+                                mv.visitMethodInsn(INVOKESTATIC,"chronon/visit/Receive$Layer","lookup",
+                                    "(Ljava/lang/Object;III)Ljava/lang/Object;",false);
+                                mv.visitTypeInsn(CHECKCAST,"dcc");
+                            }
+                            if(k==3 && o.equals("zj") && m.equals("a")){
+                                mv.visitVarInsn(ALOAD,1);
+                                mv.visitMethodInsn(INVOKEVIRTUAL,"aec","b","()D",false);
+                                mv.visitMethodInsn(INVOKESTATIC,SELF,"pos","(D)V",false);
+                            }
+                        }
+                    };
+                }
+            },0);
+            return w.toByteArray();
+        }
+    }

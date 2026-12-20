@@ -43,7 +43,7 @@ def verify_gate(x,base,cut,player,chain,position,ack):
     return status
 
 
-def audit(tables,j,path,result):
+def audit(tables,j,path,result,expected_inline=None):
     verify(tables,j,path,result)
     events=prev.parse(path/(j+"-visit.csv.gz"))
     orders=[e for e in events if e["event"]=="order"]
@@ -76,7 +76,7 @@ def audit(tables,j,path,result):
     prior.confirmations(tables,j,events)
     tables["experience"].append(prior.experience(tables,j))
     row,=prev.read(path/f"{j}-inline.csv.gz")
-    active=int(j[0])%2
+    active=int(j[0])%2 if expected_inline is None else int(expected_inline)
     check(row["active"]==active and row["maps"]==3 and row["failed"]==row["nested"]==0 and
           0<=row["creator"]<=row["runs"] and 0<=row["chains"]<=row["runs"] and
           all(bool(row[k])==bool(active) for k in ("creator","creator_ns","runs","longest","chains")),
@@ -107,7 +107,7 @@ def vertical(root,out,jobs):
     prev.write(tables,out)
 
 
-def aggregate(root,out):
+def aggregate(root,out,pairs=PAIRS,arm_key="caller"):
     """Pooled waits (not the average of percentiles). Keep E and B separate."""
     import csv
     import math
@@ -118,7 +118,7 @@ def aggregate(root,out):
     rows=[]
     for scan in ("E","B"):
         for arm in range(2):
-            jobs=[pair[arm] for pair in PAIRS if pair[0][1]==scan]
+            jobs=[pair[arm] for pair in pairs if pair[0][1]==scan]
             cases=[v for v in actions if v["job"] in jobs]
             loops=[]
             for j in jobs:
@@ -131,7 +131,7 @@ def aggregate(root,out):
             check(n==768*len(jobs) and len(cases)==7*len(jobs),"pool coverage")
             def q(p):return work[math.ceil(n*p)-1]
             placed=[int(c["server"]) for c in cases if c["saved"]=="1"]
-            rows.append(dict(scan=scan,caller=arm,trials=len(jobs),ticks=n,mean_ms=cost["work"]/n/1e6,
+            rows.append(dict(scan=scan,**{arm_key:arm},trials=len(jobs),ticks=n,mean_ms=cost["work"]/n/1e6,
                 p50_ms=q(.5)/1e6,p95_ms=q(.95)/1e6,p99_ms=q(.99)/1e6,max_ms=work[-1]/1e6,
                 over50=sum(v>50_000_000 for v in work),busy=sum(v["submitted"]>=10000 and
                    v["unloading"]==0 for v in loops),attempts=len(cases),saved=len(placed),
