@@ -1,0 +1,11 @@
+java.lang.VerifyError: Bad local variable type
+Exception Details:
+  Location:
+    fzb.a(IILvw;Lub;Ljava/util/function/Consumer;)Ldvi; @148: iload_1
+  Reason:
+    Type top (current frame, locals[1]) is not assignable to integer
+  Current Frame:
+    bci: @148
+    flags: { }
+    locals: { 'fzb', top, top, top, top, top, top, 'dvi', 'dcd' }
+    stack: { 'dvi', 'dvi' }
