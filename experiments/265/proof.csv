@@ -1,0 +1,9 @@
+job,mode,rx,rz,reason,seen,eligible,skip,old,aborted,epoch,ns,workerWrites,workerSuspect
+shadow_burst,S,15,-1,blank,0,1,0,0,0,0,39301200,791,0
+shadow_burst,S,15,0,blank,0,1,0,0,0,0,23770500,791,0
+shadow_burst,S,16,-1,blank,0,1,0,0,0,0,21540900,791,0
+shadow_burst,S,16,0,blank,0,1,0,0,0,0,20795300,791,0
+lease_burst,E,15,-1,blank,0,1,1,0,0,0,4230400,791,0
+lease_burst,E,15,0,blank,0,1,1,0,0,0,309300,791,0
+lease_burst,E,16,-1,blank,0,1,1,0,0,0,135500,791,0
+lease_burst,E,16,0,blank,0,1,1,0,0,0,76400,791,0

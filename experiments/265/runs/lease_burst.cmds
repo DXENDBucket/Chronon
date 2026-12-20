@@ -1,0 +1,106 @@
+0 COLD execute unless loaded 7 -60 4 unless loaded 535 -60 7 run say VERIFIED_COLD
+1 load forceload add 8192 0
+2 q1_0 chronon observe 0 1
+2 q1_1 chronon observe 6 1001
+2 q1_2 chronon dispatch 6
+3 q2_0 chronon observe 0 2
+3 q2_1 chronon observe 6 1002
+3 q2_2 chronon dispatch 6
+4 q3_0 chronon observe 0 3
+4 q3_1 chronon observe 6 1003
+4 q3_2 chronon dispatch 6
+5 q4_0 chronon observe 0 4
+5 q4_1 chronon observe 6 1004
+5 q4_2 chronon dispatch 6
+6 q5_0 chronon observe 0 5
+6 q5_1 chronon observe 6 1005
+6 q5_2 chronon dispatch 6
+11 if execute if loaded 535 -60 7 run say PREVIEW_if
+11 unless execute unless loaded 535 -60 7 run say PREVIEW_unless
+12 east forceload add 512 0 543 15
+21 q11_0 chronon observe 0 11
+21 q11_1 chronon observe 6 1011
+21 q11_2 chronon dispatch 6
+22 q12_0 chronon observe 0 12
+22 q12_1 chronon observe 6 1012
+22 q12_2 chronon dispatch 6
+23 q13_0 chronon observe 0 13
+23 q13_1 chronon observe 6 1013
+23 q13_2 chronon dispatch 6
+24 q14_0 chronon observe 0 14
+24 q14_1 chronon observe 6 1014
+24 q14_2 chronon dispatch 6
+25 q15_0 chronon observe 0 15
+25 q15_1 chronon observe 6 1015
+25 q15_2 chronon dispatch 6
+32 BROKEN execute if loaded 535 -60 7 if loaded 519 -60 7 unless loaded 7 -60 4 unless items block 536 -60 7 container.0 * run say VERIFIED_BROKEN
+35 repair setblock 528 -61 7 minecraft:waxed_copper_block
+42 q21_0 chronon observe 0 21
+42 q21_1 chronon observe 6 1021
+42 q21_2 chronon dispatch 6
+43 q22_0 chronon observe 0 22
+43 q22_1 chronon observe 6 1022
+43 q22_2 chronon dispatch 6
+44 q23_0 chronon observe 0 23
+44 q23_1 chronon observe 6 1023
+44 q23_2 chronon dispatch 6
+45 q24_0 chronon observe 0 24
+45 q24_1 chronon observe 6 1024
+45 q24_2 chronon dispatch 6
+46 q25_0 chronon observe 0 25
+46 q25_1 chronon observe 6 1025
+46 q25_2 chronon dispatch 6
+48 FILTER execute if data block 536 -60 7 Items[{id:"minecraft:deepslate_bricks",count:1}] unless items block 536 -60 7 container.* minecraft:stone_bricks run say VERIFIED_FILTER
+51 remove item replace block 536 -60 7 container.1 with air
+51 stone chronon collect 6 0 4 99999999 stone
+59 q31_0 chronon observe 0 31
+59 q31_1 chronon observe 6 1031
+59 q31_2 chronon dispatch 6
+60 q32_0 chronon observe 0 32
+60 q32_1 chronon observe 6 1032
+60 q32_2 chronon dispatch 6
+61 q33_0 chronon observe 0 33
+61 q33_1 chronon observe 6 1033
+61 q33_2 chronon dispatch 6
+62 q34_0 chronon observe 0 34
+62 q34_1 chronon observe 6 1034
+62 q34_2 chronon dispatch 6
+63 q35_0 chronon observe 0 35
+63 q35_1 chronon observe 6 1035
+63 q35_2 chronon dispatch 6
+64 PAID execute if data block 536 -60 7 Items[{id:"minecraft:deepslate_bricks",count:1}] if data block 536 -60 7 Items[{id:"minecraft:stone_bricks",count:1}] unless loaded 7 -60 4 run say VERIFIED_PAID
+68 drop forceload remove 512 0 543 15
+73 q41_0 chronon observe 0 41
+73 q41_1 chronon observe 6 1041
+73 q41_2 chronon dispatch 6
+74 q42_0 chronon observe 0 42
+74 q42_1 chronon observe 6 1042
+74 q42_2 chronon dispatch 6
+75 q43_0 chronon observe 0 43
+75 q43_1 chronon observe 6 1043
+75 q43_2 chronon dispatch 6
+76 q44_0 chronon observe 0 44
+76 q44_1 chronon observe 6 1044
+76 q44_2 chronon dispatch 6
+77 q45_0 chronon observe 0 45
+77 q45_1 chronon observe 6 1045
+77 q45_2 chronon dispatch 6
+79 mark execute if loaded 8192 -60 0 run setblock 8192 -60 0 minecraft:blue_ice
+80 witness execute if loaded 8192 -60 0 if block 8192 -60 0 minecraft:blue_ice run say PREVIEW_NEW
+82 release forceload remove 8192 0
+94 q51_0 chronon observe 0 51
+94 q51_1 chronon observe 6 1051
+94 q51_2 chronon dispatch 6
+95 q52_0 chronon observe 0 52
+95 q52_1 chronon observe 6 1052
+95 q52_2 chronon dispatch 6
+96 q53_0 chronon observe 0 53
+96 q53_1 chronon observe 6 1053
+96 q53_2 chronon dispatch 6
+97 q54_0 chronon observe 0 54
+97 q54_1 chronon observe 6 1054
+97 q54_2 chronon dispatch 6
+98 q55_0 chronon observe 0 55
+98 q55_1 chronon observe 6 1055
+98 q55_2 chronon dispatch 6
+100 done .

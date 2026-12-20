@@ -1,0 +1,5 @@
+job,x,status,last,inhabited,record_B,block
+shadow_burst,512,minecraft:full,308,0,607,minecraft:blue_ice
+control_burst,512,minecraft:full,308,0,607,minecraft:blue_ice
+lease_burst,512,minecraft:full,307,0,607,minecraft:blue_ice
+confirm,512,minecraft:full,368,0,605,minecraft:blue_ice

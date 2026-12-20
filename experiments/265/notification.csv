@@ -1,0 +1,4 @@
+job,feedback,early,margin,already,joined,miss,early_ok,margin_ok,already_ok,joined_ok,miss_ok,checks,ok,max_ns,lost,await_ns
+shadow_burst,82,0,1,1,79,1,0,1,1,78,1,3988,3876,308200,0,2625800
+control_burst,85,0,0,1,82,2,0,0,1,80,2,4141,4030,728100,0,3813600
+lease_burst,84,2,1,1,78,2,1,1,1,77,1,4467,4356,169000,0,3610900
