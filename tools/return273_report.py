@@ -18,15 +18,15 @@ def backpack(file):
     return inventory(data),tree[b"Inventory"]
 
 
-def report(root,out,first=d.EXP.parent/"270",second=d.EXP.parent/"272"):
+def report(root,out,first=d.EXP.parent/"270",second=d.EXP.parent/"272",*,runner=d,refs=None):
     path=root/"runs"
     m=json.loads((path/"manifest.json").read_text(encoding="utf8"))
-    check(sources_match(m["sources"],d.sources()) and set(m["clients"])==set(m["worlds"])==set(d.JOBS),"inputs")
+    check(sources_match(m["sources"],runner.sources()) and set(m["clients"])==set(m["worlds"])==set(runner.JOBS),"inputs")
     files={p.name:d.lab.digest(p) for p in path.iterdir() if p.name!="manifest.json"}
     check(m["files"]==files,"file hashes")
     tables=defaultdict(list)
-    for key,(n,j) in d.JOBS.items():
-        ref=(first if n==270 else second)/"runs"
+    for key,(n,j) in runner.JOBS.items():
+        ref=(refs or {270:first,272:second})[n]/"runs"
         snapshot=m["worlds"][key]
         source=json.loads((ref/"manifest.json").read_text(encoding="utf8"))
         check("level.dat" in snapshot and snapshot["data/command_storage_chronon.dat"]==d.lab.digest(ref/f"{j}.dat")
