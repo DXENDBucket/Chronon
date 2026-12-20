@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-Hans">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chronon · 离站之后</title>
+<style>
+:root{--ink:#122d36;--quiet:#52646e;--a:#884941;--b:#00756d;--line:#d1dcd9;--paper:#faf9f3}
+*{box-sizing:border-box}body{background:#f1f3ed;color:var(--ink);font:15px/1.6 "Microsoft YaHei",system-ui,sans-serif;margin:0}
+main{width:min(1060px,92%);margin:32px auto}header,.top,.controls,.legend,.foot,.range,.count,.line,.result{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap}
+header{font:700 13px/1.6 Consolas,monospace;letter-spacing:.07em;border-bottom:2px solid var(--ink);padding-bottom:10px}
+a{color:#02635b;text-underline-offset:4px}h1{font-size:clamp(32px,4vw,49px);line-height:1.18;letter-spacing:-.035em;margin:24px 0 8px}h2,h3{margin:0;font-size:20px}p{margin:6px 0;color:var(--quiet)}
+small,footer,.legend,.minor{font-size:13px;color:var(--quiet)}
+.controls{margin:20px 0 12px}label{font-size:14px;font-weight:600}select,button{font:inherit;color:inherit;border-radius:4px;cursor:pointer;background:var(--paper);border:1px solid var(--line)}select{margin-left:6px;padding:7px 12px}
+button:hover{border-color:#839d9a}button:focus-visible,select:focus-visible{outline:3px solid #f1b655}
+.chart{border:1px solid var(--line);background:var(--paper);padding:20px;border-radius:8px}
+.legend{justify-content:flex-start;gap:6px 20px}.legend span:before{content:"";display:inline-block;width:10px;height:10px;margin-right:6px;background:var(--a);border-radius:1px}.legend span+span:before{background:var(--b)}#max{margin-left:auto}
+.range{margin:18px 0 5px;display:grid;grid-template-columns:1fr 1fr;text-align:center;font-size:13px}
+.range div{padding-top:4px;border-top:1px solid var(--line)}
+#rail{display:grid;grid-template-columns:repeat(12,1fr);gap:4px}
+#rail button{display:block;padding:6px 2px 4px;text-align:center;color:var(--quiet);background:transparent;font-size:12px;border-color:transparent;border-bottom:2px solid var(--line)}
+#rail button:hover{background:#edf1ed}#rail button[aria-pressed=true]{border-color:var(--ink);background:#e6ece7;color:var(--ink);font-weight:bold}
+#rail button:nth-child(7){box-shadow:-3px 0 0 #c9d0ca}
+.bars{height:116px;display:flex;gap:6%;align-items:end;justify-content:center;margin-bottom:4px;background:linear-gradient(#d8deda 1px,transparent 1px) 0 0/100% 50%}
+.bars i{background:var(--a);width:28%;max-width:20px}.bars i+i{background:var(--b)}
+#selected{margin:22px 0 10px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+article{border:1px solid var(--line);border-top:4px solid var(--a);background:var(--paper);border-radius:7px;padding:16px 20px}
+article+article{border-top-color:var(--b)}article h3{color:var(--a);font-size:17px}article+article h3{color:var(--b)}
+.count{align-items:baseline;margin:8px 0}.count b{font-size:28px;letter-spacing:-.04em}
+b{font-variant-numeric:tabular-nums}.line{padding:5px 0;border-top:1px solid #dfe4dc;font-size:14px}
+.line span{color:var(--quiet)}.line b{font:600 16px/1.35 Consolas,monospace}
+.result{font-size:13px;background:#e6eee9;border-radius:4px;padding:8px 11px;margin-top:8px}
+footer{margin-top:18px}.foot{justify-content:flex-start;gap:10px 22px}
+@media(max-width:680px){main{margin-top:16px}.chart{padding:12px}.pair{grid-template-columns:1fr}.controls{gap:10px}#rail{grid-template-columns:repeat(6,1fr);gap:2px}#rail button:nth-child(7){box-shadow:none}.range{display:none}#rail button:before{content:"输入";font-size:10px}#rail button:nth-child(n+7):before{content:"恢复"}.bars{height:64px}#max{margin-left:0}article{padding:12px 14px}header{gap:3px}#selected{margin:14px 0}.count b{font-size:26px}}
+</style>
+<main>
+<header><span>CHRONON　/　BEYOND BACKLOG</span><a href="../experiments/287/interval.csv">287 · 逐刻记录 ↗</a></header>
+<h1>玩家离站后，还剩多少工作？</h1>
+<p>两名客户端在线，一名生存玩家在八地往返。点击任意一段，查看 128 刻内有多少次检查、多少次移除，以及真正卸载了多少区块。</p>
+<div class="controls">
+<label>配对<select id="pair">
+<option>① 原碰撞 · 先原版</option><option>② 原碰撞 · 先实验</option><option>③ 原碰撞 · 先原版</option>
+<option>④ 固定支撑 · 先实验</option><option>⑤ 原碰撞 · 详细诊断</option>
+</select></label>
+<label>指标<select id="metric">
+<option value="refused">回调失败重排</option><option value="held">因生成引用未获初挂</option><option value="open">段末未消费票</option><option value="pending">段末待移除对象</option>
+<option value="removed">移除持有者</option><option value="unload">实际区块卸载</option><option value="saved">卸载时接受保存</option><option value="gb">主线程分配 · GB</option>
+</select></label>
+</div>
+<div class="chart">
+<div class="legend"><span>原版时间门</span><span>完整失败一圈后退出</span><b id="max"></b></div>
+<div class="range"><div>正式段 · 从静止到每刻一次传送</div><div>停发恢复 · 双人仍在线</div></div>
+<div id="rail"></div>
+<p class="minor" id="hint"></p>
+</div>
+<div class="top" id="selected"></div>
+<div id="cards" class="pair" aria-live="polite"></div>
+<footer>
+<p>每段指标按实际访问计数。同一对象可以反复受检。旧回调即使当前找不到待移除目标，后续仍可能移除重新登记的对象。接受保存未必已经写盘。分配量与驻留内存分开。</p>
+<p>最下方的整服时间和建成数按全程计算。正式段每服 768 个完整间隔，仅扣主动限速。恢复段另列分配，不把含限速的恢复跨度当作 MSPT。生存建造只在七个新站各试一次。</p>
+<div class="foot"><a href="stage-285-288.md">阶段记录</a><a href="../experiments/286/ordered.csv">顺序反例</a><a href="../experiments/287/README.md">实服口径</a><a href="../experiments/288/restart.csv">冷重开</a></div>
+</footer>
+</main>
+<script>
+const input=__DATA__;
+const $=id=>document.getElementById(id),pair=$('pair'),metric=$('metric');
+let current=5;
+const fmt=v=>v.toLocaleString('en-US',{maximumFractionDigits:3});
+const labels=['静止','首圈','再访','混合','每2刻','每刻','+128','+256','+384','+512','+640','+768'];
+const describe=['静止 · 工厂在线','首圈 · 每站 16 刻','再访 · 每站 16 刻','混合 · 每站 2 或 4 刻','每站 2 刻','每站 1 刻'];
+function card(r,j,i){
+ const s=r.steps[current],v=s.tour;
+ const lines=[['初筛次数 / 被引用拦住',fmt(s.checked)+' / '+fmt(s.held)],['新挂票 / 旧票失效',fmt(s.issued)+' / '+fmt(s.expired)],['回调失败重排',fmt(s.refused)],['移除持有者 / 实际卸载',fmt(s.removed)+' / '+fmt(s.unload)],['卸载时接受保存',fmt(s.saved)],['段末未消费票 / 待移除对象',fmt(s.open)+' / '+fmt(s.pending)],['满足退出条件 / 实际退出',fmt(s.offered)+' / '+fmt(s.cut)],['主线程分配',fmt(s.gb)+' GB']];
+ if(current<6)lines.push(['完整间隔 / 其中卸载',fmt(s.ms)+' / '+fmt(s.msUnload)+' ms'],['模拟区块累计 / 发送',fmt(s.sim)+' / '+fmt(s.sent)]);
+ if(v)lines.push(['回访前已卸载 / 回访',v.unloaded+' / '+v.returns],['离站前中心参与模拟 / 到访',v.sim+' / '+v.visits],['离站前确认已应用 / 到访',v.before+' / '+v.visits]);
+ return '<article><h3>'+j+' · '+(i?'按条件退出':'原版时间门')+'</h3><div class="count"><span>'+metric.selectedOptions[0].text+'</span><b>'+fmt(s[metric.value])+'</b></div>'+lines.map(([k,a])=>'<div class="line"><span>'+k+'</span><b>'+a+'</b></div>').join('')+'<div class="result"><span>全程均值 / P99 <b>'+r.mean+' / '+r.p99+' ms</b></span><span>停发后 <b>'+r.late+' GB</b></span><span>250 ms 内建成 <b>'+r.early+'/7</b>　最终 <b>'+r.built+'/7</b></span></div></article>';
+}
+function render(){
+ const jobs=input.pairs[pair.selectedIndex],rs=jobs.map(j=>input.data[j]),k=metric.value;
+ const max=Math.max(...rs.flatMap(r=>r.steps.map(s=>s[k])));
+ $('max').textContent=max?'同一线性刻度 · 最大 '+fmt(max):'本对各段均为零';
+ $('rail').innerHTML=labels.map((label,w)=>{
+  const values=rs.map(r=>r.steps[w][k]);
+  return '<button aria-pressed="'+(current===w)+'" title="'+values.map(fmt).join(' → ')+'"><span class="bars">'+values.map(n=>'<i style="height:'+(max?n*100/max:0)+'%"></i>').join('')+'</span>'+label+'</button>';
+ }).join('');
+ Array.from($('rail').children).forEach((b,i)=>b.onclick=()=>{current=i;render();$('rail').children[i].focus({preventScroll:true})});
+ $('selected').innerHTML='<h2>'+(current<6?describe[current]:'停发恢复 · 第 '+(current-5)+' 段')+'</h2><small>第 '+(current*128+1)+' 至 '+((current+1)*128)+' 刻</small>';
+ $('cards').innerHTML=rs.map((r,i)=>card(r,jobs[i],i)).join('');
+ $('hint').textContent=(pair.selectedIndex===4?'本对额外追踪回调和写入，耗时单列。':'')+'柱高可能很小，具体值见下表。中心应用只计能与客户端逐次对齐的记录，无法匹配的访问仍在分母内。';
+}
+pair.onchange=metric.onchange=render;render();
+</script>
+</html>
