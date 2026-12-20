@@ -1,0 +1,3 @@
+job,last,tail,open,leases,pending,close_issue,close_ready,close_unload,close_save,close_release,tasks,cancelled,max_age
+0RM,1152,384,0,0,0,2050,2055,439,1232,5,261,42,626
+1RM,1055,287,0,0,0,1521,1521,289,1232,0,707,78,465
