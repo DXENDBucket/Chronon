@@ -1,6 +1,8 @@
-"""Read-only handoff and local reference check. Does not run experiments."""
+"""Check the local handoff and print or copy the current goal. Does not run experiments."""
 import argparse
+import os
 import re
+import subprocess
 import sys
 from pathlib import Path
 from urllib.parse import unquote
@@ -23,6 +25,26 @@ def goal_text(root):
     if not match or not match[1].strip():
         raise ValueError(f"{ROADMAP} 最新阶段缺少「可复制目标」的完整 text 代码块")
     return match[1].strip("\n")
+
+
+def copy_goal(text):
+    """Bypass the calling shell's native output decoder. Never put the goal in argv."""
+    if sys.platform != "win32":
+        raise OSError("--copy-goal requires Windows. Use --goal to print the text.")
+    shell = Path(os.environ["SystemRoot"])/"System32/WindowsPowerShell/v1.0/powershell.exe"
+    script = """
+$ErrorActionPreference = 'Stop'
+$reader = [IO.StreamReader]::new([Console]::OpenStandardInput(), [Text.UTF8Encoding]::new($false, $true))
+$goal = $reader.ReadToEnd()
+if ([string]::IsNullOrWhiteSpace($goal)) { throw 'Empty goal' }
+Add-Type -AssemblyName System.Windows.Forms
+[Windows.Forms.Clipboard]::SetText($goal)
+if (-not [string]::Equals([Windows.Forms.Clipboard]::GetText(), $goal, [StringComparison]::Ordinal)) {
+    throw 'Clipboard verification failed'
+}
+"""
+    subprocess.run([shell, "-NoProfile", "-NonInteractive", "-STA", "-Command", script],
+                   input=text.encode("utf-8"), check=True)
 
 
 def prose(text):
@@ -92,21 +114,32 @@ def inspect(root):
     return latest, current, errors
 
 
-def main():
-    if not sys.stdout.isatty():
-        sys.stdout.reconfigure(encoding="utf-8")
+def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--check", action="store_true", help="only show check status")
     mode.add_argument("--goal", action="store_true", help="print the current roadmap goal verbatim")
-    args = parser.parse_args()
+    mode.add_argument("--copy-goal", action="store_true", help="copy the verified goal to the Windows clipboard")
+    args = parser.parse_args(argv)
     latest, current, errors = inspect(ROOT)
-    if not args.check and not args.goal:
+    if not args.check and not args.goal and not args.copy_goal:
         print(current)
     if errors:
         for error in errors:
-            print(f"[!] {error}", file=sys.stderr if args.goal else sys.stdout)
+            print(f"[!] {error}", file=sys.stderr if args.goal or args.copy_goal else sys.stdout)
         return 1
+    if args.copy_goal:
+        text = goal_text(ROOT)
+        try:
+            copy_goal(text)
+        except OSError as exc:
+            print(f"[!] {exc}", file=sys.stderr)
+            return 1
+        except subprocess.CalledProcessError:
+            print("[!] Could not copy and verify the goal.", file=sys.stderr)
+            return 1
+        print(f"Goal copied and verified ({len(text)} characters).")
+        return 0
     if args.goal:
         print(goal_text(ROOT))
         return 0
@@ -115,4 +148,6 @@ def main():
 
 
 if __name__ == "__main__":
+    if not sys.stdout.isatty():
+        sys.stdout.reconfigure(encoding="utf-8")
     raise SystemExit(main())

@@ -2,7 +2,7 @@
 
 [当前交接](current.md) · [研究约定](research.md) · [实验索引](../README.md)
 
-在仓库根目录运行 `python -S -X utf8 tools/continuity.py --goal` 只输出下方最新目标的正文。PowerShell 7 可在命令末尾加 `| Set-Clipboard` 直接复制。
+Windows 下在仓库根目录运行 `python tools/continuity.py --copy-goal`，直接复制下方最新目标并核对剪贴板。仅查看正文用 `python tools/continuity.py --goal`。
 
 ## 第 249 轮之后 · Beyond Handoff
 

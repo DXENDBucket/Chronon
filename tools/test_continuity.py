@@ -1,8 +1,12 @@
 """Regression checks for the handoff, using only an isolated directory."""
+import io
 import tempfile
 import unittest
+from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
+from unittest.mock import patch
 
+import continuity
 from continuity import CURRENT, ROADMAP, goal_text, inspect
 
 
@@ -53,6 +57,27 @@ class ContinuityTest(unittest.TestCase):
     def test_goal_preserves_paragraphs(self):
         self.write(ROADMAP, self.goal+self.goal.replace("第一段", "过期"))
         self.assertEqual(goal_text(self.root), "第一段\n\n第二段")
+
+    def test_copy_uses_explicit_utf8_stdin(self):
+        text = "第 250 轮\n\n100 μs · 交接 → 验证"
+        with patch.object(continuity.sys, "platform", "win32"), \
+                patch.dict(continuity.os.environ, SystemRoot="Windows"), \
+                patch.object(continuity.subprocess, "run") as run:
+            continuity.copy_goal(text)
+        self.assertEqual(run.call_args.kwargs["input"], text.encode("utf-8"))
+        self.assertNotIn(text, run.call_args.args[0][-1])
+        self.assertTrue(run.call_args.kwargs["check"])
+
+    def test_copy_only_after_valid_handoff(self):
+        with patch.object(continuity, "ROOT", self.root), patch.object(continuity, "copy_goal") as copy, \
+                redirect_stdout(io.StringIO()) as out, redirect_stderr(io.StringIO()):
+            self.assertEqual(continuity.main(["--copy-goal"]), 0)
+            copy.assert_called_once_with("第一段\n\n第二段")
+            self.assertNotIn("第一段", out.getvalue())
+            copy.reset_mock()
+            self.write(ROADMAP, "## 未写完\n"+self.goal)
+            self.assertEqual(continuity.main(["--copy-goal"]), 1)
+            copy.assert_not_called()
 
     def test_incomplete_goal_never_selects_history(self):
         for first in ("## 新阶段\n", self.goal[:-4], self.goal.replace("第一段\n\n第二段"," ")):

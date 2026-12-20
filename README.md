@@ -18,7 +18,7 @@
 
 **[Beyond Coverage · 第 226 至 234 轮](docs/stage-226-234.md)** · [两人实测](experiments/229/README.md) · [三组区块逐刻对照](docs/coverage.html) · [整阶段复算](tools/beyond_coverage.py)
 
-[下一阶段完整 Goal](docs/roadmap.md#可复制目标) 可通过 `python -S -X utf8 tools/continuity.py --goal` 直接取出正文。
+Windows 下运行 `python tools/continuity.py --copy-goal` 可直接复制并核对[下一阶段完整 Goal](docs/roadmap.md#可复制目标)。仅查看正文用 `--goal`。
 
 **[Beyond Chunks · 第 219 至 225 轮](docs/stage-219-225.md)** · [客户端实拍](experiments/221/demo10/workshop.png) · [双仓实服](experiments/222/README.md) · [多人延迟](docs/chunks.html) · [逐格查看共同激活](docs/witness.html) · [阶段复算](tools/beyond_chunks.py)
 
