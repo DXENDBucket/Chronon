@@ -6,6 +6,10 @@
 
 两名生存玩家在相隔 512 格的工厂分送、过滤、提货。离开后工厂可以卸载，已经进入原生仓的砖仍可在另一端领取。需要独立的新世界，仅在本机 `127.0.0.1:25583` 使用。等服务端打印 `LIVE ready` 再操作。离线身份共享库存和配置权限，请勿对外开放。
 
+**[Beyond Progress · 第 244 至 249 轮](docs/stage-244-249.md)** · [交接与尾债时间线](docs/progress.html) · [双人及冷启动](experiments/248/README.md) · [整阶段复算](tools/beyond_progress.py)
+
+双客户端八地轮转，短等真实回执后的续选，三对关内部诊断的整服均值从 36.14 降到 27.61 ms。全程 P99 两对上升。宿主进度改变，研究变换保持隔离，Demo 12 不含此路径。
+
 **[Beyond Readiness · 第 235 至 243 轮](docs/stage-235-243.md)** · [双人实测](experiments/238/README.md) · [卸载时间线](docs/readiness.html) · [整阶段复算](tools/beyond_readiness.py)
 
 [Demo 11 安装器](dist/chronon-installer-1.21.1-demo11.jar) · [原双人工坊专用服](chronon-loader/cooperative/README.md) · [原客户端](chronon-loader/client11/README.md)
@@ -59,6 +63,18 @@
 **给玩家**　[Chronon Meter 独立查询模组](dist/chronon-meter-neoforge-1.21.1-0.1.0-alpha.1.jar) · [用 `/chronon` 查看最近的服务端 Tick 耗时](docs/meter.md)
 
 **给模组作者**　[Chronon 0.1.0-alpha.5 库](dist/chronon-neoforge-1.21.1-0.1.0-alpha.5.jar) · [压机迁移与调度 API](docs/scheduler.md) · [批量查询接入](docs/library.md)
+
+[实验 249　逐次检查预算、续批身份与实际模拟坐标](experiments/249/README.md)
+
+[实验 248　带交接实验的双人生存与冷启动](experiments/248/README.md)
+
+[实验 247　关掉内部跟踪，检验八地收益与退化](experiments/247/README.md)
+
+[实验 246　在原有检查前等待一次排序器返回](experiments/246/README.md)
+
+[实验 245　非 FULL 任务赢得了哪些选择](experiments/245/README.md)
+
+[实验 244　同一段未派发历史的多种解释](experiments/244/README.md)
 
 [实验 243　沿同一任务查找 FULL 的生产者](experiments/243/README.md)
 
