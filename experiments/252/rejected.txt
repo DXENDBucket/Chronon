@@ -1,0 +1,20 @@
+[22:28:45] [Server thread/INFO]: [STDOUT]: CLOCK true
+[22:28:45] [Server thread/INFO]: [STDOUT]: HANDOFF true true 8 3
+[22:28:57] [Server thread/ERROR]: Encountered an unexpected exception
+java.lang.IllegalStateException: unsafe handoff 238
+	at chronon.live.Handoff.boundary(Handoff.java:107) ~[chronon.jar:?]
+	at chronon.live.Life.next(Life.java:131) ~[chronon.jar:?]
+	at chronon.live.Retry.step(Retry.java:48) ~[chronon.jar:?]
+	at chronon.live.Loop.step(Loop.java:58) ~[chronon.jar:?]
+	at chronon.live.Probe.begin(Probe.java:26) ~[chronon.jar:?]
+[22:29:01] [Server thread/INFO]: ThreadedAnvilChunkStorage: All dimensions are saved
+[22:30:13] [Server thread/INFO]: [STDOUT]: CLOCK true
+[22:30:13] [Server thread/INFO]: [STDOUT]: HANDOFF true true 8 3
+[22:30:20] [Server thread/ERROR]: Encountered an unexpected exception
+java.lang.IllegalStateException: unsafe handoff 146
+	at chronon.live.Handoff.boundary(Handoff.java:107) ~[chronon.jar:?]
+	at chronon.live.Life.next(Life.java:131) ~[chronon.jar:?]
+	at chronon.live.Retry.step(Retry.java:48) ~[chronon.jar:?]
+	at chronon.live.Loop.step(Loop.java:58) ~[chronon.jar:?]
+	at chronon.live.Probe.begin(Probe.java:26) ~[chronon.jar:?]
+[22:30:23] [Server thread/INFO]: ThreadedAnvilChunkStorage: All dimensions are saved
