@@ -1,0 +1,7 @@
+0BM / first startup before the first trial / 02:16:12
+Watch.java.in SHA256 32160386CDD83A87F9B25B0267E27B86F8AC09BB56C3E2E996C983B6FD189FE7
+java.lang.VerifyError: Bad local variable type
+  Location: geb.l()V @194: aload_0
+  Reason: Type top (current frame, locals[0]) is not assignable to reference type
+  Stackmap Table: full_frame(@166,{Top,Object[#310]},{}), chop_frame(@194,2)
+The final RETURN no longer carries this. Sample after the superclass tick instead.

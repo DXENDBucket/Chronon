@@ -1,0 +1,129 @@
+public static final class Watch implements ClassFileTransformer {
+        static final String SELF="chronon/visit/Receive$Watch";
+        static final StringBuilder log=new StringBuilder(1<<18);
+        static PrintWriter file;
+        static int cx,id,tick,sites;
+        static boolean moving,done;
+        static Thread thread;
+        static void init(String path,Instrumentation vm)throws IOException{
+            file=new PrintWriter(new FileWriter(path));
+            file.println("ns,epoch,event,x,id,tick,y,value");
+            vm.addTransformer(new Watch());
+        }
+        static boolean live(){return !done && cx!=0 && Thread.currentThread()==thread;}
+        static void note(String name,double y,double v){
+            if(!live())return;
+            log.append(System.nanoTime()).append(',').append(epoch()).append(',').append(name)
+               .append(',').append(cx).append(',').append(id).append(',').append(tick)
+               .append(',').append(y).append(',').append(v).append('\n');
+        }
+        public static void pos(int seq,double px,double y){
+            if(done)return;
+            if(cx==224 && px==10.5){
+                note("end",px,sites);done=true;
+                file.print(log);
+                if(file.checkError())throw new IllegalStateException("client trace");
+                file.close();
+                return;
+            }
+            if(px<512 || px>3600)return;
+            thread=Thread.currentThread();
+            id=seq;cx=((int)px)>>4;
+            note("position",y,px);
+        }
+        public static void gate(boolean value){
+            if(!live())return;
+            tick++;
+            note("gate",0,value?1:0);
+        }
+        public static void player(double y,double dy,String op){
+            if(!live())return;
+            moving=op.equals("enter");
+            note(op,y,dy);
+        }
+        static boolean foot(int x,int y,int z){
+            return moving && live() && x==cx*16+10 && z==3 && y==-61;
+        }
+        public static void lookup(Object chunk,int x,int y,int z){
+            if(foot(x,y,z))note("collision",y,chunk==null?0:1);
+        }
+        public static void material(int state,int x,int y,int z){
+            if(foot(x,y,z))note("material",y,state);
+        }
+        public static void send(Object msg){
+            if(!live())return;
+            var type=msg.getClass();
+            String name=type.getName();
+            try{
+                if(name.equals("agk"))note("accept",0,(int)type.getMethod("b").invoke(msg));
+                if(name.equals("aie"))note("use",0,(int)type.getMethod("f").invoke(msg));
+                if(name.startsWith("ahg$") && (boolean)type.getMethod("e").invoke(msg))
+                    note("motion",(double)type.getMethod("b",double.class).invoke(msg,0d),
+                                  (double)type.getMethod("a",double.class).invoke(msg,0d));
+            }catch(ReflectiveOperationException ex){throw new IllegalStateException(ex);}
+        }
+        public byte[] transform(ClassLoader cl,String name,Class<?> c,ProtectionDomain domain,byte[] data){
+            if(!("geb".equals(name)||"dca".equals(name)||"vt".equals(name)||"fzg".equals(name)))return null;
+            var r=new ClassReader(data);
+            var w=new ClassWriter(r,ClassWriter.COMPUTE_MAXS);
+            r.accept(new ClassVisitor(ASM8,w){
+                public MethodVisitor visitMethod(int flags,String n,String d,String sign,String[] ex){
+                    var base=super.visitMethod(flags,n,d,sign,ex);
+                    int k=switch(name+"."+n+d){
+                        case "geb.l()V" -> 1;
+                        case "geb.a(Lbts;Lexc;)V" -> 2;
+                        case "dca.computeNext()Ljava/lang/Object;" -> 3;
+                        case "vt.a(Lzg;Lwg;Z)V" -> 4;
+                        case "fzg.a(Laec;)V" -> 5;
+                        default -> 0;
+                    };
+                    if(k==0)return base;
+                    sites++;
+                    return new MethodVisitor(ASM8,base){
+                        void method(String m,String desc){mv.visitMethodInsn(INVOKESTATIC,SELF,m,desc,false);}
+                        void call(String owner,String m,String desc){mv.visitMethodInsn(INVOKEVIRTUAL,owner,m,desc,false);}
+                        void coords(){for(int i=1;i<=3;i++)mv.visitVarInsn(ILOAD,i);}
+                        void player(String op){
+                            mv.visitVarInsn(ALOAD,0);call("geb","dv","()D");
+                            if(op.equals("enter"))mv.visitVarInsn(ALOAD,2);
+                            else{mv.visitVarInsn(ALOAD,0);call("geb","dr","()Lexc;");}
+                            mv.visitFieldInsn(GETFIELD,"exc","d","D");
+                            mv.visitLdcInsn(op);method("player","(DDLjava/lang/String;)V");
+                        }
+                        public void visitCode(){
+                            super.visitCode();
+                            if(k==2)player("enter");
+                            if(k==4){mv.visitVarInsn(ALOAD,1);method("send","(Ljava/lang/Object;)V");}
+                        }
+                        public void visitInsn(int op){
+                            if(op==RETURN && k==2)player("leave");
+                            super.visitInsn(op);
+                        }
+                        public void visitMethodInsn(int op,String o,String m,String sig,boolean itf){
+                            super.visitMethodInsn(op,o,m,sig,itf);
+                            String site=o+"."+m+sig;
+                            if(k==1 && site.equals("gdy.l()V"))player("physics");
+                            if(k==1 && site.equals("dcw.f(II)Z")){
+                                mv.visitInsn(DUP);method("gate","(Z)V");
+                            }
+                            if(k==3 && site.equals("dca.a(II)Ldcc;")){
+                                mv.visitInsn(DUP);coords();method("lookup","(Ljava/lang/Object;III)V");
+                            }
+                            if(k==3 && site.equals("dcc.a_(Ljd;)Ldtc;")){
+                                mv.visitInsn(DUP);
+                                mv.visitMethodInsn(INVOKESTATIC,"dfy","i","(Ldtc;)I",false);
+                                coords();method("material","(IIII)V");
+                            }
+                            if(k==5 && o.equals("zj") && m.equals("a")){
+                                mv.visitVarInsn(ALOAD,1);call("aec","i","()I");
+                                mv.visitVarInsn(ALOAD,1);call("aec","b","()D");
+                                mv.visitVarInsn(ALOAD,1);call("aec","e","()D");
+                                method("pos","(IDD)V");
+                            }
+                        }
+                    };
+                }
+            },0);
+            return w.toByteArray();
+        }
+    }
