@@ -1,0 +1,4 @@
+job,frames,spectator,candidate,asked,graph_pass,graph_reject,miss_without_graph,tests,writes,inhabited,simulated,draws,block,fluid,witness,edge,miss_per_player,west,forced,candidate_delta,asked_delta,inhabited_delta,simulated_delta,source,graph,promote,demote,ready,sendable,mismatch_steps
+0T,768,0,494592,410112,410112,0,0,664320,609,305250,252664,757992,47493,0,768,0,1914,0,0,0,0,0,0,0,0,0,0,0,0,0
+1T,768,0,227159,173635,173635,0,0,220747,1588,168029,168029,504087,31528,0,385,0,8,0,0,2161,1761,1393,1393,10,656,405,405,405,405,16
+2T,768,256,393984,326400,326400,0,0,496896,786,217472,181248,543744,33934,0,0,128,1792,5376,768,0,0,0,1792,0,0,0,0,0,0,256
