@@ -1,0 +1,15 @@
+job,x,size,records,centre_B,status,inhabited,full,unload,sim,sent
+0BM,256,0,0,0,absent,-1,0,0,0,0
+0BM,288,0,0,0,absent,-1,0,0,0,0
+0PM,256,0,0,0,absent,-1,0,0,0,0
+0PM,288,0,0,0,absent,-1,0,0,0,0
+1PM,256,0,0,0,absent,-1,0,0,0,0
+1PM,288,0,0,0,absent,-1,0,0,0,0
+1BM,256,0,0,0,absent,-1,0,0,0,0
+1BM,288,0,0,0,absent,-1,0,0,0,0
+2BM,256,0,0,0,absent,-1,0,0,0,0
+2BM,288,0,0,0,absent,-1,0,0,0,0
+2PM,256,0,0,0,absent,-1,0,0,0,0
+2PM,288,0,0,0,absent,-1,0,0,0,0
+0WM,256,1138688,276,589,minecraft:full,0,1,1,0,0
+0WM,288,598016,144,591,minecraft:full,0,1,1,0,0
