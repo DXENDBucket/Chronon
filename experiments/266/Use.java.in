@@ -1,0 +1,26 @@
+static final boolean[] used=new boolean[8];
+    static PrintWriter actions;
+    static long epoch(){
+        Instant t=Instant.now();
+        return t.getEpochSecond()*1_000_000_000L+t.getNano();
+    }
+    static void place(int x){
+        if(x<=0 || used[x/32])return;
+        used[x/32]=true;
+        long began=epoch();
+        try {
+            Class<?> mc=Class.forName("fgo"),vec=Class.forName("exc"),dir=Class.forName("ji"),
+                block=Class.forName("jd"),hit=Class.forName("ewy"),hand=Class.forName("bqq");
+            Object game=mc.getMethod("Q").invoke(null),player=mc.getField("s").get(game);
+            Object controller=mc.getField("q").get(game);
+            Object face=dir.getField("b").get(null);
+            Object pos=block.getConstructor(int.class,int.class,int.class).newInstance(x*16+11,-61,3);
+            Object v=vec.getConstructor(double.class,double.class,double.class).newInstance(x*16+11.5,-60.0,3.5);
+            Object target=hit.getConstructor(vec,dir,block,boolean.class).newInstance(v,face,pos,false);
+            double px=(double)player.getClass().getMethod("dt").invoke(player);
+            var click=Class.forName("fzo").getMethod("a",Class.forName("geb"),hand,hit);
+            long call=epoch();
+            Enum<?> value=(Enum<?>)click.invoke(controller,player,hand.getField("a").get(null),target);
+            actions.println(x+","+began+","+call+","+epoch()+","+px+","+value.ordinal());
+        }catch(ReflectiveOperationException e){throw new IllegalStateException(e);}
+    }
