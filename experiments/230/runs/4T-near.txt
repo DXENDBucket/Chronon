@@ -1,0 +1,10 @@
+NEAR class bsr verify
+NEAR class aqv verify
+NEAR class aqw verify
+NEAR class aqs verify
+NEAR class aqb verify
+NEAR class aqo verify
+Gamerule spectatorsGenerateChunks is now set to: false
+Marked chunk [-7, 0] in minecraft:overworld to be force loaded
+Gamerule spectatorsGenerateChunks is currently set to: false
+NEAR measured verify

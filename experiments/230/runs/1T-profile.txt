@@ -1,0 +1,2 @@
+simulation-distance=6
+view-distance=6

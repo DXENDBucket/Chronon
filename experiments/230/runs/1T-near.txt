@@ -1,0 +1,8 @@
+NEAR class bsr verify
+NEAR class aqv verify
+NEAR class aqw verify
+NEAR class aqs verify
+NEAR class aqb verify
+NEAR class aqo verify
+Gamerule spectatorsGenerateChunks is currently set to: true
+NEAR measured verify
