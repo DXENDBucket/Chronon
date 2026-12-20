@@ -1,0 +1,5 @@
+[22:40:08] [Server thread/INFO]: [STDERR]: LATE ns=42702300 budget=40681700
+[22:40:39] [Server thread/INFO]: [STDOUT]: LOOP measured 768
+[22:40:39] [Server thread/INFO]: [STDOUT]: LIVE measured 768
+java.lang.IllegalStateException: handoff sites 8 ports 3
+[22:40:40] [Server thread/INFO]: ThreadedAnvilChunkStorage: All dimensions are saved
