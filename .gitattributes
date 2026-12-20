@@ -7,6 +7,7 @@ experiments/10/control/*.csv -text
 # The Java exit hook writes platform line endings. Raw hashes cover the actual bytes.
 experiments/262/runs/*-proof.csv -text whitespace=cr-at-eol
 experiments/263/runs/*-proof.csv -text whitespace=cr-at-eol
+experiments/263/repeat/runs/*-proof.csv -text whitespace=cr-at-eol
 gradlew.bat text eol=crlf
 *.jar binary
 # These hashed source fragments include the separator before the next generated Java method.
