@@ -1,0 +1,7 @@
+source,job,end,last_failure,last_initial,last_eligible,last_removed,first_zero,elapsed_to_last_failure_ns,elapsed_to_last_activity_ns,quiet_suffix,observed_issue,observed_revive,observed_acq,observed_rel,observed_pending_check,observed_removed,observed_save,observed_accepted,observed_unload,observed_task,observed_run,observed_cancel,observed_wait,observed_exit
+234,0HM,896,0,773,773,773,769,,218086900,123,,,,,,,,,,,,,,
+234,0RM,896,896,896,896,896,769,6381495200,6381495200,0,,,,,,,,,,,,,,
+234,1RM,896,896,896,896,896,,6393290400,6393290400,0,,,,,,,,,,,,,,
+236,0RM,1152,1016,1018,1019,1019,769,12394697900,12506096500,133,1521,0,0,0,1521,1521,1521,1232,289,0,0,0,0,0
+236,0HM,1152,0,773,773,773,769,,215152700,379,1521,0,0,0,1521,1521,1521,1232,289,0,0,0,0,0
+236,1RM,1152,1011,1013,1013,1013,1012,12145444200,12233648600,139,1521,0,0,0,1521,1521,1521,1232,289,0,0,0,0,0
