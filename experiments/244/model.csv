@@ -1,0 +1,9 @@
+mode,inbox,wrong,resident,unacked,poll_queued,pop,capped,moves,same_level,other,posted_full,wrapped_full,remaining_full
+previous,0,0,128,128,0,0,0,0,0,0,0,0,128
+priority,0,0,128,0,0,128,0,0,0,128,0,0,128
+rotation,0,0,128,0,0,128,0,256,128,128,0,0,128
+mailbox,128,0,0,0,0,1,0,0,0,0,0,0,128
+channel,0,128,0,0,0,1,0,0,0,0,0,0,128
+asleep,0,0,128,0,0,0,0,0,0,0,0,0,128
+reloop,0,0,128,0,128,0,0,0,0,0,0,0,128
+quota,0,0,128,0,0,1,128,0,0,0,0,0,128
