@@ -1,0 +1,2 @@
+job,n,mean_us,p50_us,p95_us,p99_us,max_us,over50,cpu_us,alloc_B,peak_MiB,peak_debt_ms,end_debt_ms,sent,checks,available,get_ns,park_ns,gc_ns,clear,sim,both,until2,between,during3,until11,finish,unload_ns,submitted,unloads,ready,sent_chunks,simulations,net_B,tail_B,last10
+0BM,768,39496.578515625,48081.5,58495.5,81450.6,717502.5,253,35339.35546875,56188984.270833336,827.7656478881836,675.539,1.1759,40960,98304,0,2215714200,2172921200,9872000,7,4,4,36425000,2130036400,366800,48597700,288300,22336435300,165193197,1746,1559,2675,131970,30672952,14886205816,171
