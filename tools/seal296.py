@@ -12,7 +12,7 @@ def seal(cache,path):
     assert lab.manifest(path)==m["files"]
     m["planned"]=m["jobs"]
     m["jobs"]=m["jobs"][:2]
-    with (path/"manifest.json").open("x",encoding="utf8") as output:
+    with (path/"manifest.json").open("x",encoding="utf8",newline="\n") as output:
         json.dump(m,output,indent=2)
         output.write("\n")
 
