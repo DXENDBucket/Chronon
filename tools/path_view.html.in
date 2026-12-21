@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>一次到站，谁在等谁 · Chronon</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;max-width:1010px;background:#f3f3ee;color:#172623;font:15px/1.6 "Segoe UI","Microsoft YaHei",sans-serif;padding:26px}
+header,.line,.legend,nav{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap}header{border-bottom:2px solid;padding-bottom:12px;font:700 13px ui-monospace,monospace;letter-spacing:1px}
+a{color:inherit;text-underline-offset:4px}h1{font-size:clamp(27px,5vw,43px);letter-spacing:-1px;margin:26px 0 4px}h2{font-size:20px;margin:0}
+p{margin:8px 0;color:#43534e}section{padding:22px;margin-top:20px;border:1px solid #ccd2c9;background:#fff;border-radius:14px}
+small,footer{color:#515e59;font-size:13px}footer{margin-top:20px}nav{justify-content:start;margin-top:18px}
+button,select{color:inherit;cursor:pointer;background:white;border:1px solid #b1bcb6;border-radius:7px;font:inherit;font-size:14px;font-weight:600;padding:9px 15px}
+button:hover,select:hover{background:#e4eeea}button[aria-pressed=true]{background:#173b35;color:white;border-color:#173b35}
+strong,.num{font-variant-numeric:tabular-nums}.big{font-size:27px;line-height:1.2}.legend{justify-content:start;gap:15px;margin-top:14px;font-size:13px}
+em{display:inline-block;width:10px;height:10px;margin-right:6px;border-radius:2px}
+.bar{display:flex;overflow:hidden;border-radius:5px;height:23px;background:#e4e9e6;margin:16px 0 10px}
+.key{display:grid;grid-template-columns:repeat(3,1fr);margin:18px 0 12px;gap:8px}.key span{padding:12px;border-left:3px solid #226959;background:#f2f6f4}.key b{display:block;font-size:20px}
+.row{display:grid;grid-template-columns:1.8fr 1fr 1fr 2.6fr;align-items:center;border-bottom:1px solid #e3e9e6;gap:10px;padding:9px 0}
+.row:last-child{border-bottom:0}.row b{text-align:right;font-family:Consolas,monospace;font-weight:500}.row b:nth-child(2){color:#34517d}.row b:nth-child(3){color:#006b59}
+.pair{background:linear-gradient(90deg,#eef1ef 1px,transparent 1px) 0/25% 100%;display:grid;gap:3px}.pair i{display:block;height:7px;border-radius:0 4px 4px 0}
+#who{font-weight:600;margin-top:12px}.note{padding:10px 12px;border-radius:6px;background:#f6f6f1;margin-top:12px}
+@media(max-width:620px){body{padding:14px}section{padding:13px}button,select{padding:7px 9px}nav{gap:5px}.row{font-size:12px;grid-template-columns:1.45fr .95fr .95fr 1.1fr;gap:4px}.row b{font-size:11px}.key span{font-size:12px;padding:6px}.key b{font-size:15px}.legend{gap:7px}.big{font-size:22px}}
+</style>
+<header><span>CHRONON / 300–305</span><a href="stage-300-305.md">阶段报告 ↗</a></header>
+<h1>一次到站，谁在等谁</h1>
+<p>七个远站，两名生存玩家。选一站看同步读取被什么挡住，再看改动后两人的实际情况。</p>
+<nav aria-label="远站" id="sites"></nav>
+<section>
+<div class="line"><h2>01　原版读取的前置工作</h2><small>第 302 轮 · 独立诊断服</small></div>
+<div id="who"></div>
+<div class="bar" id="bar"></div>
+<div class="legend" id="legend"></div>
+<p class="note" id="cause"></p>
+<small>三段按时长组成，颜色顺序不代表执行顺序。跨区写入只累计读取请求已提交且同一邮箱正在处理其他区域实际写入的交集。包含回调，无法全部归因到设备。</small>
+</section>
+<section>
+<div class="line"><h2>02　逐格判空改变了什么</h2><small>第 304 轮 · 原时间门双人服</small></div>
+<nav><select id="pair" aria-label="实服配对"><option value="0">正常接收 · 0 / 1</option><option value="2" selected>正常接收 · 2 / 3</option><option value="4">正常接收 · 4 / 5</option><option value="8">后段慢接收 · 8 / 9</option></select>
+<select id="lap" aria-label="回访"><option value="0">首次到站</option><option value="1">第二圈回访</option></select></nav>
+<p id="stamp"></p>
+<div id="outcome" class="key"></div>
+<div class="row"><small>事件或耗时</small><b>原读</b><b>判空</b><small id="scale" style="text-align:right"></small></div>
+<div id="details"></div>
+<p class="note" id="note"></p>
+<small>前两行是持续时间。站稳从客户端首个位置算起，只测首圈。其他时间从传送命令发出算起，单位均为毫秒。中心发出只看当次驻留，应用和操作可能更晚。短横线表示没有对应事件。跨端时间有毫秒级校准误差。位置确认取本次操作需要的编号。服务器先处理用物包、后收到确认时，玩家仍可能建不成。</small>
+</section>
+<footer>两组记录来自不同进程。上图解释了一台诊断服中的等待，不能直接移作下图配对收益。慢接收在前两圈建设后才注入。<p><a href="../experiments/302/prior.csv">前驱证据</a>　<a href="../experiments/304/first.csv">到站明细</a>　<a href="../experiments/304/overview.csv">各组统计</a></p></footer>
+<script>
+const [blocked,points]=__EVIDENCE__;
+const el=id=>document.getElementById(id),ms=n=>n<0?"—":n>0&&n<10000?(n/1e6).toFixed(4):(n/1e6).toFixed(2);
+const names=["同步取列","留守方服务间距","中心 FULL","开始后处理","原结果已发布","中心发出","客户端应用","位置确认","站稳耗时","处理用物包","有效用物"];
+const colors=["#c45c2e","#217662","#c2ceca"],keys=["跨区写入","其他位图等待","其余同步读取"];
+let site=1;
+function show(){
+const [x,all,a,b,c,prior]=blocked[site],cost=[a,b,c];
+Array.from(el("sites").children).forEach((n,i)=>n.setAttribute("aria-pressed",i===site));
+el("who").innerHTML="区块 ("+x+", 0)　同步取列 <strong class='big'>"+ms(all)+" ms</strong>";
+el("bar").innerHTML=cost.map((v,i)=>'<div style="width:'+v/all*100+'%;background:'+colors[i]+'"></div>').join("");
+el("legend").innerHTML=cost.map((v,i)=>'<span><em style="background:'+colors[i]+'"></em>'+keys[i]+"　<b>"+ms(v)+" ms</b></span>").join("");
+el("cause").textContent=prior>0?"中心任务已经排队，前一批仍在等位图。前批阻塞了 "+ms(prior)+" ms，已包含在上述分段中。":"这次没有测到前批的位图阻塞。直接等待与旧地形查询按原任务身份配对。";
+const k=Number(el("pair").value),index=site+7*Number(el("lap").value),l=points[k][index],r=points[k+1][index];
+el("stamp").textContent="第 "+l[2]+" 刻玩家更新 · 两台服使用相同到站指令";
+const max=Math.max(1,...l.slice(3),...r.slice(3));
+el("scale").textContent="0 – "+Math.ceil(max/1e6)+" ms";
+el("outcome").innerHTML=[["同步取列差",((r[3]-l[3])/1e6).toFixed(2)+" ms"],["原读",l[13]<0?"未建成":"建成"],["判空",r[13]<0?"未建成":"建成"]].map(u=>"<span>"+u[0]+"<b>"+u[1]+"</b></span>").join("");
+el("details").innerHTML=names.map((name,i)=>{
+const vals=[l[i+3],r[i+3]];
+return '<div class="row">'+name+'<b>'+ms(vals[0])+'</b><b>'+ms(vals[1])+'</b><div class="pair">'+vals.map((v,j)=>'<i style="background:'+(j?"#047966":"#34517d")+';width:'+Math.max(v,0)/max*100+'%"></i>').join("")+"</div></div>"}).join("");
+const context=k===2&&site===1&&index===1?"判空侧碰撞修正产生了新的位置编号。用物处理结束 13.6 μs 后才确认该位置，建设失败。":k===4&&index===13?"普通侧离站前未发出中心，操作由更晚的一次到访触发，处理时已经超出距离。":"";
+el("note").textContent=context+"留守玩家的服务间距从 "+ms(l[4])+" 变为 "+ms(r[4])+" ms。它衡量相邻两次常规发送机会之间的空档，不能用来代替实际网络往返时间。";
+}
+blocked.forEach((_,i)=>{let b=document.createElement("button");b.textContent="站 "+(i+1);b.onclick=()=>{site=i;show()};el("sites").appendChild(b)});
+el("pair").onchange=el("lap").onchange=show;show();
+</script>
+</html>
