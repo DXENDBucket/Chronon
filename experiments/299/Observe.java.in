@@ -1,0 +1,70 @@
+public static final class Observe implements ClassFileTransformer {
+        static final String CLASS="chronon/visit/Receive$Observe";
+        static PrintWriter out;
+        static Object chunk;
+        static int current,last;
+        static final boolean[] delayed=new boolean[8];
+        static void install(String path,Instrumentation vm)throws IOException{
+            out=new PrintWriter(new FileWriter(path+".observe"),true);
+            out.println("epoch,x,source,version,delay");
+            vm.addTransformer(new Observe());
+        }
+        static void slow(int x,int z) {
+            if(z!=0 || x<32 || x>224 || x%32!=0 || delayed[x/32])return;
+            delayed[x/32]=true;
+            long start=System.nanoTime();
+            long remaining=100000000;
+            while(remaining>0){
+                java.util.concurrent.locks.LockSupport.parkNanos(remaining);
+                remaining=100000000-(System.nanoTime()-start);
+            }
+            out.println(epoch()+","+x+",0,-1,"+(System.nanoTime()-start));
+        }
+        static void received(int x,Object value) {
+            if(x==0)return;
+            current=x;chunk=value;last=-1;
+            inspect(1);
+        }
+        public static void inspect(int kind) {
+            if(chunk==null)return;
+            try{
+                Object pos=Layer.xyz.newInstance(current*16+13,-60,3);
+                String name=Layer.read.invoke(chunk,pos).toString();
+                int v=switch(name){
+                    case "Block{minecraft:glass}"->1;
+                    case "Block{minecraft:gold_block}"->2;
+                    case "Block{minecraft:air}"->0;
+                    default -> throw new IllegalStateException(name);
+                };
+                if(v!=last)out.println(epoch()+","+current+","+kind+","+v+",0");
+                last=v;
+                if(last==2)chunk=null;
+            }catch(ReflectiveOperationException e){throw new IllegalStateException(e);}
+        }
+        public byte[] transform(ClassLoader cl,String name,Class<?> c,ProtectionDomain pd,byte[] data){
+            if(!"fzg".equals(name))return null;
+            var r=new ClassReader(data);
+            var w=new ClassWriter(r,ClassWriter.COMPUTE_MAXS);
+            r.accept(new ClassVisitor(ASM8,w){
+                public MethodVisitor visitMethod(int flags,String n,String desc,String sign,String[] ex){
+                    var mv=super.visitMethod(flags,n,desc,sign,ex);
+                    int k=switch(n+desc){
+                        case "a(Lacd;)V"->2;
+                        case "a(Laek;)V"->3;
+                        default ->0;
+                    };
+                    if(k==0)return mv;
+                    return new MethodVisitor(ASM8,mv){
+                        public void visitInsn(int op){
+                            if(op==RETURN){
+                                mv.visitLdcInsn(k);
+                                mv.visitMethodInsn(INVOKESTATIC,CLASS,"inspect","(I)V",false);
+                            }
+                            super.visitInsn(op);
+                        }
+                    };
+                }
+            },0);
+            return w.toByteArray();
+        }
+    }
