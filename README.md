@@ -6,6 +6,10 @@
 
 两名生存玩家在相隔 512 格的工厂分送、过滤、提货。离开后工厂可以卸载，已经进入原生仓的砖仍可在另一端领取。需要独立的新世界，仅在本机 `127.0.0.1:25583` 使用。等服务端打印 `LIVE ready` 再操作。离线身份共享库存和配置权限，请勿对外开放。
 
+**[Beyond Churn · 第 289 至 293 轮](docs/stage-289-293.md)** · [回访时间线](docs/churn.html) · [时限](experiments/289/README.md) · [改建与版本](experiments/290/README.md) · [过期反例](experiments/291/README.md) · [九服对照](experiments/292/README.md) · [步行续建](experiments/293/README.md) · [离线复算](tools/beyond_churn.py)
+
+双客户端八地轮换，三对实服写后保留完整区块 NBT，命中 91.1%，每次目标读取分摊的存储成本 101.29 → 161.93 μs。写后和读时两次深复制的方案淘汰，保留原存储路径。四份世界回到常规服冷重开，双人在线，步行跨界返回后各放成一块新砖，库存与二次存档核对通过。
+
 **[Beyond Backlog · 第 285 至 288 轮](docs/stage-285-288.md)** · [工作与恢复图](docs/backlog.html) · [逐票跟踪](experiments/285/README.md) · [顺序反例](experiments/286/README.md) · [十服对照](experiments/287/README.md) · [四服重开](experiments/288/README.md) · [离线复算](tools/beyond_backlog.py)
 
 双客户端八地轮换，原碰撞三对整服均值 34.55 → 26.92 ms，恢复段累计主线程分配 53.35 → 0.72 GB。每站停两刻时，离站前已应用地形且中心参与模拟的回访 3/168 → 41/168。只停一刻时两侧都为零。首次放砖未改善，存在后续卸载顺序反例，提前结束空转只在隔离实验服使用。
