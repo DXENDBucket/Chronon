@@ -1,0 +1,12 @@
+job,metric,first,last,at_stop,late,maximum
+0BM,offered,313,594,0,0,1
+0BM,cut,-1,-1,0,0,0
+0BM,issued,147,772,0,3,2421
+0BM,refused,309,652,0,0,453220
+0BM,removed,148,772,0,3,3069
+0BM,saved,148,772,0,1,396
+0BM,expired,251,653,0,0,694
+0BM,unload,149,772,0,3,289
+0BM,open,147,652,0,0,2000
+0BM,pending,147,651,0,0,1990
+0BM,held,165,652,0,0,4069
