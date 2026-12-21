@@ -34,6 +34,13 @@ def flight(t,j,events):
 
 
 def actions(t,j,path,events):
+    schedule={i:3+int(i>8) for i in range(1,16) if i!=8}
+    scheduled_actions(t,j,path,events,schedule,expected)
+
+
+def scheduled_actions(t,j,path,events,schedule,trigger):
+    """The client and the audit derive each allowed click independently from its visit."""
+    bricks=len(schedule)
     flight(t,j,events)
     remote=list(frames(events,read(path/f"{j}-receive.csv.gz")))
     views=rows(path/f"{j}-view.csv")
@@ -53,7 +60,7 @@ def actions(t,j,path,events):
     seen=set()
     used={}
     for n,(e,f,w) in enumerate(zip(accepted,replace,views,strict=True),1):
-        z=expected(e,seen)
+        z=trigger(e,seen)
         check((f["visit"],f["x"],f["value"],f["serial"])==(e["visit"],e["x"],z,n),"wrong replacement")
         prior=sum(1<<(r["a"]-3) for r in faces if r["x"]==e["x"] and r["ns"]<e["sent"])
         check(int(w["x"])==e["x"] and int(w["epoch"])>=e["epoch"] and int(w["mask"])==prior,"stale edit")
@@ -63,16 +70,16 @@ def actions(t,j,path,events):
     outgoing=items(log,"use")
     clicks=rows(path/f"{j}-actions.csv")
     check(len(used)==len(outgoing)==len(clicks)==len(packets)==len({q["b"] for q in packets}),"unique click")
-    check([e["a"] for e in items(events,"equipped")]==[14],"paid")
+    check([e["a"] for e in items(events,"equipped")]==[bricks],"paid")
     stream=iter(zip(packets,outgoing,clicks))
     built=0
     state=defaultdict(int)
     corrections=resolve(events)
     observed=[r for r in t["flight"] if r["job"]==j]
-    for i in range(1,16):
-        if i==8:continue
+    check(used.keys()<=schedule.keys(),"unscheduled replacement")
+    for i,z in sorted(schedule.items()):
         cmd,stop=orders[i-1:i+1]
-        x,z=cmd["x"],3+int(i>8)
+        x=cmd["x"]
         now=cmd["ns"]
         row=dict(job=j,x=x,z=z,step=cmd["step"],visit=i,exit=stop["ns"]-now)
         if i not in used:
@@ -98,7 +105,7 @@ def actions(t,j,path,events):
             built+=1
             check(ack and ack["ns"]<p["ns"] and p["a"]==32*x+21 and
                   face["x"]==x and face["a"]==z and placed["a"]==x*32+21 and
-                  placed["b"]==14-built and placed["c"] in (0,2),"invalid effect")
+                  placed["b"]==bricks-built and placed["c"] in (0,2),"invalid effect")
             state[x]|=1<<(z-3)
         t["action"].append(dict(**row,status=status,saved=int(success),apply=frame["epoch"]-cmd["epoch"],
             predicted=c["result"],client_x=c["px"],server_x=p["a"]/2,seq=p["b"],number=p["c"],
@@ -123,10 +130,10 @@ def actions(t,j,path,events):
             both_before=int(bool(offer and reply and max(offer["start"],reply["start"])<min(offer["main"],reply["main"])))))
     left=sum(inventory((path/f"{j}-player{i}.bin").read_bytes()) for i in range(2))
     for i in range(1,8):
-        m=mask((path/f"{j}-site{i}.bin").read_bytes())
+        m=mask((path/f"{j}-site{i}.bin").read_bytes(),set(schedule.values()))
         check(m==state[32*i],"world mismatch")
         t["site"].append(dict(job=j,x=32*i,mask=m))
-    check(left+built==14 and len(faces)==built,"conservation")
+    check(left+built==bricks and len(faces)==built,"conservation")
     t["bricks"].append(dict(job=j,built=built,left=left,frames=len(views),attempts=len(used)))
 
 def movement(t,j,path):
