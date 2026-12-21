@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chronon · 从刷新到放砖</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:36px 20px 64px;max-width:990px;background:#f6f5f0;color:#1a2836;font:16px/1.65 "Microsoft YaHei UI",sans-serif;font-variant-numeric:tabular-nums}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;border-bottom:1px solid #bfc7c9;padding-bottom:12px;gap:12px}
+header span{font:bold 15px/24px Consolas,monospace;letter-spacing:1px}a{color:#1a5662}h1{font-size:clamp(27px,5vw,44px);margin:22px 0 5px;line-height:1.3}
+p{margin:6px 0 20px;color:#52616a}nav{display:flex;flex-wrap:wrap;align-items:end;gap:10px;margin:24px 0 12px}
+label{font-size:14px;flex:1 1 240px}select,button{font:inherit;color:inherit;cursor:pointer;border:1px solid #acb7b8;background:#fff;border-radius:7px;height:44px;padding:0 10px}
+select{display:block;width:100%;font-size:16px;margin-top:4px}button:hover{background:#e4ecea}#summary{font-size:15px;color:#253748}
+#pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+article{padding:19px;background:#fff;border:1px solid #d6dadd;border-radius:12px;min-width:0}
+h2{display:flex;justify-content:space-between;flex-wrap:wrap;font-size:18px;margin:0;gap:6px}
+h2 span{font-size:16px;color:#9b4025}h2 .ok{color:#126e5d}small{color:#52616a;display:block;margin:8px 0 13px}
+.row{font-size:14px;display:grid;grid-template-columns:6em minmax(0,1fr) 5em;align-items:center;gap:7px;padding:6px 0}
+.row strong{text-align:right;font-family:Consolas,monospace;font-size:15px}
+.track{position:relative;height:16px;background:#f2f4f4;border-radius:2px}
+.track:after{position:absolute;content:"";top:-7px;bottom:-7px;left:var(--end);border-left:1px dashed #a34832}
+.bar{height:100%;background:#8095aa;border-radius:2px}
+.good{background:#158574}.amber{background:#d18822}.host{background:#3b5782}.hint{margin:14px 0 0;font-size:14px}
+.meta{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #d6dadd;padding-top:12px;margin-top:6px}
+.meta b{font-family:Consolas,monospace}.keys{font-size:14px;margin:14px 0}footer{margin-top:22px}
+@media(max-width:710px){body{padding:20px 12px}#pair{grid-template-columns:1fr}article{padding:14px}label{flex-basis:100%}}
+</style>
+<header><span>CHRONON / BEYOND FLUSH</span><a href="stage-313-317.md">研究记录 ↗</a></header>
+<h1>地形先到了，砖能放下吗？</h1>
+<p>同一工厂、相同移动指令。两服都允许接续一批，候选服在需要时提前刷新整条连接。</p>
+<nav>
+<label>实服配对<select id="jobs"></select></label>
+<label>到站序号与位置<select id="visits"></select></label>
+<button id="back" aria-label="上次到站">←</button><button id="next" aria-label="下次到站">→</button>
+</nav>
+<p id="summary" aria-live="polite"></p>
+<div id="pair"></div>
+<p class="keys">每条从本次传送命令起算，单位 ms。红色虚线是下一条传送命令。两张图共用时间尺度。≈ 为跨进程估计，按 ±5 ms 解读。缺失或未启用的记录用短横线表示。</p>
+<p class="hint">“服端收用物”在单刻挑战中记录网络线程进入用物处理器的时刻。“所需位置”表示服务器何时发出本次处理所要求的位置编号。它可能晚于地形发送。进入区块模拟指中心进入 tickChunk，不代表实际交互授权。点击来自生存客户端脚本，服端传送，不补点。</p>
+<footer><a href="../experiments/314/attempt.csv">两圈原记录</a>　<a href="../experiments/316/challenge.csv">单刻用物记录</a></footer>
+<script>
+const data=__DATA__,el=id=>document.getElementById(id),jobs=el("jobs"),visits=el("visits");
+const fields=[["send","发送标记","host"],["edge","触发刷新","amber"],["wire","网络入口 ≈",""],["apply","地形应用 ≈",""],["posted","服端收用物","good"],["position","所需位置","host"],["ack","有效确认","host"],["packet","处理用物","host"],["use","实际放成","good"],["sim","区块模拟",""],["exit","下次传送",""]];
+const phase={before:"普通发送前接续",after:"普通发送后接续",inside:"普通发送",none:"未触发"};
+const status={awaiting:"等待位置确认",reach:"距离拒绝",missing:"未点击",use:"已放成",allowed:"权限拒绝",enabled:"物品禁用",face_or_height:"面或高度拒绝"};
+const option=(f,label,i)=>f.add(new Option(label,String(i)));
+data.forEach(([n,k],i)=>option(jobs,n+" · "+k+" / "+(k+1)+"  "+["正常","反序","缓冲记录","关细探针","后段慢接收"][k/2],i));
+function update(){
+ let [n,k,items]=data[+jobs.value], [seq,x,tick,a,b]=items[+visits.value];
+ let max=Math.max(...[a,b].flatMap(r=>fields.map(([k])=>r[k]||0)))*1.03;
+ let pct=v=>Math.max(0,v/max*100)+"%";
+ el("summary").textContent="第 "+tick+" 刻 · 第 "+seq+" 次到站 · 第 "+x+" 站　"+(seq>15?"只停一刻":"停留十六刻")+"　图宽 "+max.toFixed(1)+" ms";
+ el("pair").innerHTML=[a,b].map((r,i)=>{
+  let placed=r.status==="use",on=placed&&r.use<r.exit;
+  return '<article style="--end:'+pct(r.exit)+'"><h2>'+(i?"候选":"对照")+" · "+(k+i)+'BM <span class="'+(on?"ok":"")+'">'+(placed&&!on?"离站后放成":status[r.status]||r.status)+'</span></h2><small>'+phase[r.phase]+" · "+(r.changed?"本批提前刷新":"原有刷新时机")+'</small>'+
+  fields.map(([key,label,cls])=>'<div class="row"><span>'+label+'</span><div class="track">'+(r[key]==null?'':'<div class="bar '+cls+'" style="width:'+pct(r[key])+'"></div>')+'</div><strong>'+(r[key]==null?'—':r[key].toFixed(2))+'</strong></div>').join("")+
+  '<div class="meta">出站缓冲区等待 <b>'+(r.wait==null?'—':r.wait.toFixed(3)+' ms')+'</b></div></article>';
+ }).join("");
+}
+function change(){
+ let last=visits.value,items=data[+jobs.value][2];visits.length=0;
+ items.forEach(([i,x],n)=>option(visits,"第 "+i+" 次 · 站 "+x+" · "+(i>15?"单刻":i>8?"次圈":"首圈"),n));
+ visits.selectedIndex=last!==""&&+last<items.length?+last:Math.min(14,items.length-1);update();
+}
+jobs.onchange=change;visits.onchange=update;
+el("back").onclick=()=>{visits.selectedIndex=(visits.selectedIndex+visits.length-1)%visits.length;update()};
+el("next").onclick=()=>{visits.selectedIndex=(visits.selectedIndex+1)%visits.length;update()};
+jobs.selectedIndex=5;change();
+</script></html>

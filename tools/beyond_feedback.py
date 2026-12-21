@@ -36,8 +36,8 @@ def guards(n,count):
     print(n,"protected clients, intercepted grabs, warps",count,total(a,"grab"),total(a,"warp"))
 
 
-def signal(n,jobs):
-    worlds(n,jobs)
+def signal(n,jobs,**options):
+    worlds(n,jobs,**options)
     guards(n,jobs*2)
     remote=rows(n,"acknowledged")
     check(len(remote)==jobs and all(r["confirmed"]==r["centres"] for r in remote),"ending prefix")

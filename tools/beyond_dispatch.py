@@ -21,8 +21,8 @@ def total(data,k):
     return sum(int(r[k]) for r in data)
 
 
-def worlds(n,jobs):
-    clicks=rows(n,"action")
+def worlds(n,jobs,extra=(),supply=14):
+    clicks=rows(n,"action")+list(extra)
     blocks=rows(n,"bricks")
     frames=rows(n,"frame")
     inventory=rows(n,"stock")
@@ -36,8 +36,8 @@ def worlds(n,jobs):
         check((loop["n"],loop["sent"],loop["checks"])==("768","40960","98304") and
               (stock["routes"],stock["physical"],stock["native"])==("1024","40960","0"),"factory")
         attempts=[r for r in clicks if r["job"]==job]
-        check(len(attempts)==14 and len({(r["x"],r["z"]) for r in attempts})==14 and
-              total(attempts,"saved")==int(v["built"])==14-int(v["left"]),"build totals")
+        check(len(attempts)==supply and len({(r["x"],r["z"]) for r in attempts})==supply and
+              total(attempts,"saved")==int(v["built"])==supply-int(v["left"]),"build totals")
         check(sum(r["job"]==job for r in frames)==int(v["frames"]),"frame count")
         positions=[r for r in arrivals if r["job"]==job]
         check(len(positions)==217 and Counter(r["x"] for r in positions)=={str(i*32):31 for i in range(1,8)},"route")
