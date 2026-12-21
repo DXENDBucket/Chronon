@@ -1,0 +1,5 @@
+group,arm,n,elapsed,p50,p95,maximum,blocked,normal_sent,unacked,repeats,replies,frames
+ordinary,0,0,0,-1,-1,-1,0,3227,1,0,192,138
+ordinary,1,108,17881900,149100,295600,526100,0,2303,2,0,192,121
+slow,0,0,0,-1,-1,-1,0,2619,3,0,192,93
+slow,1,72,10749000,123800,371800,534800,0,4742,2,0,192,116
