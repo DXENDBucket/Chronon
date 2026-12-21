@@ -6,6 +6,8 @@
 
 两名生存玩家在相隔 512 格的工厂分送、过滤、提货。离开后工厂可以卸载，已经进入原生仓的砖仍可在另一端领取。需要独立的新世界，仅在本机 `127.0.0.1:25583` 使用。等服务端打印 `LIVE ready` 再操作。离线身份共享库存和配置权限，请勿对外开放。
 
+**[Beyond Feedback · 第 309 至 312 轮](docs/stage-309-312.md)** · [逐刻连接进度](docs/feedback.html) · [重放](experiments/309/README.md) · [全部位置确认](experiments/310/README.md) · [按需回声](experiments/311/README.md) · [恢复后再建](experiments/312/README.md) · [离线复算](tools/beyond_feedback.py)
+
 **[Beyond First Use · 第 306 至 308 轮](docs/stage-306-308.md)** · [两侧包序与建设](docs/first-use.html) · [首访重放](experiments/306/README.md) · [单中心交付与反馈](experiments/307/README.md) · [六服续建](experiments/308/README.md) · [离线复算](tools/beyond_first_use.py)
 
 **[Beyond the Critical Path · 第 300 至 305 轮](docs/stage-300-305.md)** · [七站交互图](docs/critical-path.html) · [首圈重放](experiments/300/README.md) · [投递](experiments/301/README.md) · [跨区域前驱](experiments/302/README.md) · [逐格判空](experiments/303/README.md) · [实服等待与建设](experiments/304/README.md) · [冷重开与步行](experiments/305/README.md) · [离线复算](tools/beyond_critical_path.py)
