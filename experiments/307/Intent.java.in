@@ -1,0 +1,44 @@
+static final class Intent {
+        static int visit,site=-1,position,attempt,serial;
+        static final StringBuilder rows=new StringBuilder(65536);
+        static void init(String file){
+            Runtime.getRuntime().addShutdownHook(new Thread(()->{
+                try(var out=new PrintWriter(new FileWriter(file))){
+                    out.println("ns,event,visit,x,position,serial,value");
+                    out.print(rows);
+                    if(out.checkError())throw new IOException();
+                }catch(IOException e){throw new UncheckedIOException(e);}
+            }));
+        }
+        static void mark(String key,int x,int value){
+            rows.append(System.nanoTime()).append(',').append(key).append(',').append(visit)
+                .append(',').append(x).append(',').append(position).append(',').append(serial)
+                .append(',').append(value).append('\n');
+        }
+        static void moved(int id,double x){
+            if(visit==0 && x!=522.5)return;
+            int c=(int)Math.floor(x/16);
+            if(c<0 || c>224 || c%32!=0 || x!=c*16+10.5)throw new IllegalStateException("unexpected target");
+            if(site!=c){site=c;visit++;}
+            position=id;
+            mark("position",site,id);
+        }
+        static int decide(int x){
+            serial++;
+            int z=0;
+            if(visit>0 && visit<=15 && visit!=8 && site==x && attempt!=visit){
+                attempt=visit;
+                z=visit<8?3:4;
+            }
+            mark("replace",x,z);
+            return z;
+        }
+        static void out(Object packet) {
+            if(visit==0)return;
+            String kind=packet.getClass().getName();
+            if(kind.equals("agk") || kind.equals("aie"))try {
+                boolean ack=kind.equals("agk");
+                mark(ack?"accept":"use",site,(int)packet.getClass().getMethod(ack?"b":"f").invoke(packet));
+            }catch(ReflectiveOperationException e){throw new IllegalStateException(e);}
+        }
+    }
