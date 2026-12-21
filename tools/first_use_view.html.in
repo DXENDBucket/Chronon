@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第一次用物，确认赶上了吗 · Chronon</title>
+<style>
+*{box-sizing:border-box}body{max-width:960px;margin:auto;background:#f6f5ef;color:#142724;padding:25px;font:15px/1.55 "Segoe UI","Microsoft YaHei",sans-serif}
+header,nav,.group{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{justify-content:space-between;border-bottom:2px solid;padding-bottom:12px;font:700 14px Consolas,monospace}
+a{color:inherit;text-underline-offset:4px}h1{font-size:clamp(26px,4vw,40px);line-height:1.3;letter-spacing:-.5px;margin:27px 0 9px}h2{font-size:18px;margin:0 0 8px}
+p{margin:7px 0}small,footer{font-size:13px;color:#495856}nav{margin:18px 0 12px}
+button,select{border:1px solid #97ada3;background:white;color:inherit;cursor:pointer;border-radius:7px;padding:7px 10px;font:inherit}
+button:hover,select:hover{background:#e6efeb}button[aria-pressed=true]{background:#203c36;color:white}
+#dots{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:6px}
+button span{display:block}i{display:inline-block;width:10px;height:10px;border-radius:50%;margin:2px 4px}
+.ok{background:#007755}.late{background:#cb501e}.other{background:#9f9889}
+.box{border:1px solid #d7d9d1;border-radius:12px;background:white;margin:16px 0;padding:18px}
+.rows{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{border-radius:10px;background:white;border:1px solid #d7d9d1;padding:16px;min-width:0}
+.card strong{display:block;font-size:22px;margin:3px 0}
+.good{color:#006044}.bad{color:#a33c13}
+.pair{display:grid;grid-template-columns:1.15fr 1fr 1fr;align-items:center;border-bottom:1px solid #ebede6;gap:10px;padding:8px 0}
+.pair:last-child{border:0}.pair b{text-align:right;font:600 15px Consolas,monospace}
+.rail{margin:7px 0;border-radius:4px;background:linear-gradient(90deg,#eff5f2 49.6%,#374842 49.6% 50.4%,#fcf1e8 50.4%);position:relative;height:15px}
+.rail div{position:absolute;top:3px;height:9px;border-radius:4px}
+.edge{display:flex;justify-content:space-between;font-size:12px;color:#566b68}
+.label{font-size:13px;display:flex;justify-content:space-between;gap:5px}
+footer{padding-bottom:20px}
+@media(max-width:610px){body{padding:14px}.rows{gap:6px}.box{padding:12px}.card{padding:10px;font-size:13px}.card strong{font-size:18px}i{margin:0 2px;width:8px;height:8px}button,select{font-size:13px;padding:7px 3px}.label{display:block}.label b{display:block}.pair b{font-size:13px}.pair{font-size:13px;gap:5px}.group{gap:8px}nav{gap:6px}}
+</style>
+<header>CHRONON / 306–308<a href="stage-306-308.md">阶段报告 ↗</a></header>
+<h1>第一次用物，确认赶上了吗</h1>
+<p>两台服，同一条路线。每站两点，左边是常规发送，右边允许提前发送一个已就绪的中心区块。</p>
+<nav><select id="pair" aria-label="配对"><option value="0">普通扫描 · 0 / 1</option><option value="2">普通扫描 · 2 / 3</option><option value="4">普通扫描 · 4 / 5</option><option value="6">逐格判空 · 6 / 7</option><option value="8">后段慢接收 · 8 / 9</option></select>
+<select id="lap" aria-label="到访"><option value="0">首次到站</option><option value="8">第二圈</option></select></nav>
+<div id="dots"></div>
+<div class="group"><small><i class="ok"></i>建成</small><small><i class="late"></i>等待确认</small><small><i class="other"></i>其他或未触发</small></div>
+<section class="box">
+<h2 id="title"></h2>
+<p>以同一处理阶段的用物包为零点，比较对应确认包的先后。左侧先确认，右侧先点击。三行各用自己的时钟。</p>
+</section>
+<div class="rows" id="cards"></div>
+<section class="box">
+<h2>玩家实际经历的时间 · ms</h2>
+<div class="pair"><small>事件或耗时</small><b>常规</b><b>单中心</b></div>
+<div id="times"></div>
+<small>前五行从命令发出算起。位置确认按服务端用物时所需编号。站稳从客户端收到首个位置算起，只测首圈。服务间距是留守方连续两次常规发送机会的间隔。跨端时间有毫秒级误差。短横线表示未观测到对应事件。</small>
+</section>
+<footer>线程交接从网络处理入口测到主线程处理入口，包含投递本身。慢接收从两圈之后才施加。单站结果不能代表整体收益。<p><a href="../experiments/307/order.csv">包序</a>　<a href="../experiments/307/first.csv">到站</a>　<a href="../experiments/307/groups.csv">完整间隔</a></p></footer>
+<script>
+const data=__DATA__, el=k=>document.getElementById(k), keys=['client_delta','post_delta','main_delta'];
+let site=1;
+function color(a){return a.state==='use'?'ok':a.state==='awaiting'?'late':'other'}
+const time=v=>v==null||v<0?'—':(v/1e6).toFixed(v>0&&v<10000?4:2);
+const label=v=>v==null?'—':(v>0?'+':'')+(v/1e6).toFixed(4)+' ms';
+const names=['客户端发出','服务端网络入口','主线程入口'];
+function card(a,i,max){
+ const name=['常规发送','单中心方案'][i];
+ let status={use:'建成',awaiting:'等待确认',reach:'超出距离',missing:'无匹配地形'}[a.state]||a.state;
+ let head='<b>'+name+'</b><strong class="'+(a.state==='use'?'good':'bad')+'">'+status+'</strong>';
+ if(a.state==='missing')return head+'保持原到访，不补点';
+ head+='<p>点击时位置号 '+a.current+'<br>服务端需要 '+a.required+'</p>';
+ return head+keys.map((k,j)=>{
+   const n=a[k],w=n==null?0:50*Math.abs(n)/max;
+   return '<div class="label">'+names[j]+'<b>'+label(n)+'</b></div><div class="rail"><div class="'+(n<0?'ok':'late')+'" style="width:'+w+'%;left:'+(n<0?50-w:50)+'%"></div></div>'
+ }).join('')+'<div class="edge"><span>确认先</span><span>点击先</span></div><p><small>用物包线程交接 '+time(a.use_wait)+' ms<br>确认包线程交接 '+time(a.ack_wait)+' ms</small></p>';
+}
+function draw(){
+ const pair=Number(el('pair').value),lap=Number(el('lap').value);
+ const pick=n=>[data[pair][lap+n],data[pair+1][lap+n]];
+ Array.from(el('dots').children).forEach((b,i)=>{
+   b.setAttribute('aria-pressed',i+1===site);
+   b.innerHTML='站 '+(i+1)+'<span>'+pick(i+1).map(a=>'<i class="'+color(a)+'"></i>').join('')+'</span>';
+ });
+ let g=pick(site);
+ el('title').textContent='区块 ('+site*32+', 0)　·　第 '+g[0].tick+' 刻玩家更新';
+ const max=Math.max(1,...g.flatMap(a=>keys.map(k=>Math.abs(a[k]||0))));
+ el('cards').innerHTML=g.map((a,i)=>'<div class="card">'+card(a,i,max)+'</div>').join('');
+ const fields=['send','applied','entry','needed','use','stand','service_gap'];
+ el('times').innerHTML=fields.map((k,j)=>'<div class="pair">'+['地形发出','地形应用','用物处理','位置确认','有效建成','站稳耗时','留守服务间距'][j]+g.map(a=>'<b>'+time(a[k])+'</b>').join('')+'</div>').join('');
+}
+for(let n=1;n<=7;n++){let b=document.createElement('button');b.onclick=()=>{site=n;draw()};el('dots').appendChild(b)}
+el('pair').onchange=el('lap').onchange=draw;draw();
+</script>
