@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-Hans">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>反馈赶得上玩家吗 · Chronon</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f5f0;color:#172a2b;font:16px/1.6 system-ui,sans-serif}
+main{margin:0 auto;padding:20px 16px 48px;max-width:1020px}
+header,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header{border-bottom:2px solid;padding-bottom:12px}
+a{color:#124d54}header,small,footer{font-size:14px}h1{font-size:clamp(26px,5vw,40px);letter-spacing:-.035em;line-height:1.2;margin:26px 0 8px}
+p{margin:8px 0 16px}small,footer{color:#485957}
+select,button{background:white;color:inherit;border:1px solid #9dada5;border-radius:6px;padding:9px;font:inherit;cursor:pointer}
+button:hover{background:#e4efea}section{background:white;padding:16px;margin:18px 0;border:1px solid #d4dcd8;border-radius:12px}
+output,b,strong{font-variant-numeric:tabular-nums}strong{font-size:24px}#chart{width:100%;height:282px;cursor:crosshair;display:block;margin:14px 0 0}
+input{accent-color:#005848;width:100%;cursor:pointer}label{font-size:14px}#cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:18px}
+#cards div{border-top:4px solid;padding-top:6px;font-size:14px}b{font-size:24px;display:block}footer{margin-top:16px}
+@media(max-width:550px){body{font-size:15px}section{padding:10px}main{padding:14px 12px}#chart{height:221px}#cards{grid-template-columns:1fr 1fr}label{display:block}select{font-size:14px}}
+</style>
+<main>
+<header><span>CHRONON　 /　309–312</span><a href="stage-309-312.md">阶段报告 ↗</a></header>
+<h1>批次已确认，地形用上了吗？</h1>
+<p>沿着旅行者的连接，查看每次常规发送前的进度。拖动时间轴或点图比较。</p>
+<div class="row">
+<label>实服　<select id="job"></select></label>
+<label>时段　<select id="part"><option value="5">最后 128 刻</option><option value="0">全部移动</option><option value="1">首圈</option><option value="2">次圈</option><option value="3">加速一</option><option value="4">加速二</option></select></label>
+<button id="peak">定位积压峰值</button>
+</div>
+<section>
+<div class="row"><strong id="caption"></strong><output id="busy"></output></div>
+<canvas id="chart" aria-label="每刻的远站中心未应用量与反馈估计"></canvas>
+<input aria-label="服务器刻" id="tick" type="range">
+<div id="cards"></div>
+</section>
+<p id="explain" aria-live="polite"></p>
+<small>蓝色面积为先前已发、仍未到达客户端替换记录点的远站中心，给跨端时钟留出正负 5 ms，卡片列出计数范围。未确认批次以批为单位。其余卡片按远站中心计数。位置和回声列表示服务器还不能确认已处理的份数，可能高于实际积压。零也不能证明碰撞可用或允许建造。</small>
+<footer>307 复用旧记录。310 起八刻回声与全部位置确认合用，307 只能与有效位置确认合用。311 另发按需回声。每组偶数服常规发送，奇数服在符合条件时尝试提前一个中心。307 的 6、7 开启逐格判空，310 的 6、7 改为慢接收。各轮 8、9 均在前两圈之后慢接收。<br>
+<a href="../experiments/309/prior.csv">旧记录</a>　<a href="../experiments/310/progress.csv">原始确认</a>　<a href="../experiments/311/pairedSignal.csv">按需回声</a></footer>
+</main>
+<script>
+const data=__STREAMS__;
+const el=id=>document.getElementById(id),job=el('job'),part=el('part'),tick=el('tick'),chart=el('chart');
+const names=['未应用范围','','未确认批次','有效位置推算','含八刻回声','全部位置推算','含按需回声'];
+const colors=['#1c66ad','','#ba4515','#91621d','#6f54a1','#08765f','#b92767'];
+let samples,left,right,topCount;
+Object.keys(data).sort().forEach(k=>job.add(new Option(k,k)));
+job.value='307 · 9BM';
+function select(go){
+ const n=Number(part.value);
+ left=n?128*n+1:129;right=n?left+127:768;
+ samples=data[job.value].slice(left-129,right-128);
+ topCount=Math.max(2,...samples.map(row=>Math.max(...row)));
+ const peak=Math.max(...samples.map(row=>row[0]));
+ tick.min=left;tick.max=right;
+ tick.value=go?left+samples.findIndex(row=>row[0]===peak):right;
+ draw();
+}
+function draw(){
+ const t=Number(tick.value),a=samples[t-left];
+ const w=chart.clientWidth,h=chart.clientHeight,d=devicePixelRatio||1;
+ chart.width=w*d;chart.height=h*d;
+ const g=chart.getContext('2d');g.scale(d,d);
+ const x=i=>32+(w-46)*i/(right-left),y=v=>h-30-(h-50)*v/topCount;
+ g.strokeStyle='#d5ded9';g.lineWidth=1;g.fillStyle='#53615e';g.font='12px system-ui';
+ for(let v of [0,Math.ceil(topCount/2),topCount]){
+   g.beginPath();g.moveTo(30,y(v));g.lineTo(w-12,y(v));g.stroke();g.fillText(v,3,y(v)+4);
+ }
+ for(let i of [0,Math.floor((right-left)/2),right-left])g.fillText(left+i,x(i)-11,h-7);
+ for(let k of [0,3,4,2,5,6]){
+   if(k>=a.length)continue;
+   g.beginPath();g.lineWidth=k===0?2.5:1.6;g.strokeStyle=colors[k];
+   g.setLineDash(k===2?[5,3]:k===3?[3,3]:[]);
+   samples.forEach((r,i)=>{if(i)g.lineTo(x(i),y(samples[i-1][k]));g.lineTo(x(i),y(r[k]))});
+   g.stroke();
+   if(!k){g.lineTo(x(right-left),y(0));g.lineTo(x(0),y(0));g.fillStyle='#2475c133';g.fill()}
+ }
+ g.setLineDash([]);g.strokeStyle='#172a2b';g.lineWidth=1;g.beginPath();g.moveTo(x(t-left),6);g.lineTo(x(t-left),h-23);g.stroke();
+ el('caption').textContent='第 '+t+' 刻';
+ const count=samples.filter(r=>r[0]>=2&&r[2]===0).length;
+ el('busy').textContent='批数为零且至少两份未应用　'+count+' / '+samples.length+' 刻';
+ el('cards').innerHTML=a.map((v,k)=>k===1?'':'<div style="border-color:'+colors[k]+'">'+names[k]+'<b>'+(!k&&a[1]!==v?v+'–'+a[1]:v)+'</b></div>').join('');
+ el('explain').textContent=a[0]>0&&a[2]===0?'服务器收到了所有已发批次的回执，客户端仍有至少 '+a[0]+' 份远站中心没应用。':a[1]===0&&a[3]>0?'客户端已处理完这些中心。有效位置确认还无法证明这一点。':'看竖线所在刻的卡片。切换实服可以检查相同压力下的另一条轨迹。';
+}
+chart.onclick=e=>{tick.value=left+Math.round((e.offsetX-32)/(chart.clientWidth-46)*(right-left));draw()};
+job.onchange=part.onchange=()=>select(false);
+tick.oninput=draw;el('peak').onclick=()=>select(true);window.onresize=draw;select(false);
+</script>
+</html>
