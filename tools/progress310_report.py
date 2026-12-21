@@ -13,6 +13,11 @@ from first307_report import (prev,core,v,span,items,actions,check,window,read,ha
 FAMILIES={"ordinary":prev.old.PAIRS[:3],"slow":prev.old.PAIRS[3:]}
 
 
+def retain(latest,number,actual,previous):
+    check(0<number<=latest,"unknown position")
+    return actual if latest-number<64 else previous
+
+
 def progress(t,j,path,events):
     positions={}
     remote=0
@@ -24,16 +29,22 @@ def progress(t,j,path,events):
     log=v.parse(path/f"{j}-intent.csv.gz")
     issued=items(log,"accept")
     accepted=items(events,"receipt")
-    check([(r["value"],r["serial"]) for r in issued]==[(e["x"],e["b"]) for e in accepted],
-          "connection order or centre count")
+    check([r["value"] for r in issued]==[e["x"] for e in accepted]==
+          [e["a"] for e in items(events,"position")],"connection order")
+    actual=iter(issued)
+    latest=0
     for e in events:
         k=e["event"]
         if k=="position":
-            check(e["a"] not in positions,"reused id")
+            check(e["a"]>0 and (not latest or e["a"]==latest+1),"position sequence")
+            latest=e["a"]
             positions[e["a"]]=remote
         if k=="send" and e["x"]:remote+=1
         if k=="receipt":
-            confirmed=positions[e["x"]]
+            # The client can process a reply after its slot was overwritten. Verify both truths.
+            number=e["x"]
+            check(next(actual)["serial"]==positions[number],"client centre count")
+            confirmed=retain(latest,number,positions[number],confirmed)
             check((e["a"],e["b"],e["c"])==(remote,confirmed,remote-confirmed),"raw ack")
         if k=="ack" and e["b"] in positions:current=positions[e["b"]]
         if k=="ping" and e["x"]==1:pings[e["a"]]=remote

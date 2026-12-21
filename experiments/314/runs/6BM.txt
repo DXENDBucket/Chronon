@@ -1,0 +1,13 @@
+LIVE module=kiln provider=example.Kiln
+LIVE module=mill provider=example.Mill
+LIVE module=breaker provider=example.Breaker
+LIVE module=panel provider=example.Panel
+LIVE module=outlet provider=example.Outlet
+LIVE module=cable provider=example.Cable
+LIVE module=warehouse provider=example.Warehouse
+LIVE tickHook=1
+LIVE ready ports=1024 in=20480,20480,40960 out=20480,20480 active=0 records=0 players=0 mode=empty cells=128 put=20480,20480 pick=0,0 meanUs=0
+LIVE measured 768
+LIVE reply ports=1024 in=20480,20480,40960 out=20480,20480 active=0 records=0 players=2 mode=empty cells=0 put=20480,20480 pick=20480,20480 meanUs=2587
+All dimensions are saved
+All dimensions are saved
