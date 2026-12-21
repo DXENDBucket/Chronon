@@ -33,7 +33,7 @@ def path_check(points):
         end_z=z[-1],distance=sum(map(abs,changes)),peak=max(map(abs,changes)),crossed=cross)
 
 
-def verify(root,out,ref):
+def verify(root,out,ref,*,slots=(3,4),supply=14):
     path=root/"runs"
     prev=ref/"runs"
     m=json.loads((path/"manifest.json").read_text(encoding="utf8"))
@@ -80,14 +80,14 @@ def verify(root,out,ref):
             left+=before[0]
         built=0
         for i in range(1,8):
-            a=mask((prev/f"{j}-site{i}.bin").read_bytes())
-            b=mask((path/f"{key}-site{i}.bin").read_bytes(),(3,4,6))
+            a=mask((prev/f"{j}-site{i}.bin").read_bytes(),slots)
+            b=mask((path/f"{key}-site{i}.bin").read_bytes(),(*slots,6))
             check(b==(a|(8 if i==7 else 0)) and
                   f"Teleported ChrononTwo to {512*i+10}.500000, -60.000000, 3.500000" in log,"site")
             expected.append(f"RETURN_{i}_{a}")
             built+=a.bit_count()
             tables["site"].append(dict(job=key,x=32*i,before=a,after=b))
-        check(expected+["WALK_OVER","WALK_BACK","WALK_BUILT"]==markers and built+left==14,"effects")
+        check(expected+["WALK_OVER","WALK_BACK","WALK_BUILT"]==markers and built+left==supply,"effects")
         trajectory=path_check(rows(path/f"{key}-path.csv"))
         tables["restart"].append(dict(job=key,trial=j,built=built,left=left,after=built+1,**trajectory))
     write(tables,out)
