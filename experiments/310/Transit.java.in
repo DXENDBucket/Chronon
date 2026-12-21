@@ -1,0 +1,73 @@
+public static final class Transit implements ClassFileTransformer {
+        static final String SELF="chronon/visit/Receive$Transit";
+        static final java.util.IdentityHashMap<Object,Integer> live=new java.util.IdentityHashMap<>();
+        static final StringBuilder entries=new StringBuilder(196608);
+        static final java.lang.management.ThreadMXBean cpu=java.lang.management.ManagementFactory.getThreadMXBean();
+        static final com.sun.management.OperatingSystemMXBean os=
+            (com.sun.management.OperatingSystemMXBean)java.lang.management.ManagementFactory.getOperatingSystemMXBean();
+        static int number,current;
+        static Thread net,game;
+        static void setup(String arg,Instrumentation vm){
+            stamp("init",0,0,0);
+            Runtime.getRuntime().addShutdownHook(new Thread(()->{
+                try(var out=new PrintWriter(new FileWriter(arg+".transit"))){
+                    out.println("event,id,x,ns,epoch,thread,cpu,process,cost");
+                    out.print(entries);
+                    if(out.checkError())throw new IOException();
+                }catch(IOException e){throw new UncheckedIOException(e);}
+            }));
+            vm.addTransformer(new Transit());
+        }
+        static synchronized void stamp(String k,int id,int x,long cost){
+            long t=System.nanoTime(),wall=epoch();
+            entries.append(k).append(',').append(id).append(',').append(x).append(',').append(t)
+                .append(',').append(wall).append(',').append(Thread.currentThread().threadId())
+                .append(',').append(cpu.getCurrentThreadCpuTime()).append(',').append(os.getProcessCpuTime())
+                .append(',').append(cost).append('\n');
+        }
+        public static synchronized void packet(Object p,int x,int z){
+            if(z!=0 || x<32 || x>224 || x%32!=0)return;
+            Integer id=live.remove(p);
+            if(id==null){
+                if(net==null)net=Thread.currentThread();
+                if(net!=Thread.currentThread())throw new IllegalStateException("network lane");
+                live.put(p,++number);
+                stamp("wire",number,x,0);
+            }else{
+                if(game==null)game=Thread.currentThread();
+                if(game!=Thread.currentThread() || game==net)throw new IllegalStateException("game lane");
+                current=id;
+                stamp("main",id,x,0);
+            }
+        }
+        static void at(String k,int x,long cost){
+            if(x>=32 && x<=224 && x%32==0)stamp(k,current,x,cost);
+        }
+        public static void batch(){stamp("batch",number,0,0);}
+        public byte[] transform(ClassLoader cl,String name,Class<?> c,ProtectionDomain pd,byte[] data){
+            if(!name.equals("fzg"))return null;
+            var r=new ClassReader(data);
+            var w=new ClassWriter(r,ClassWriter.COMPUTE_MAXS);
+            r.accept(new ClassVisitor(ASM8,w){
+                public MethodVisitor visitMethod(int flags,String n,String d,String s,String[] ex){
+                    var mv=super.visitMethod(flags,n,d,s,ex);
+                    boolean terrain=(n+d).equals("a(Ladg;)V");
+                    if(!terrain && !(n+d).equals("a(Laci;)V"))return mv;
+                    return new MethodVisitor(ASM8,mv){
+                        public void visitCode(){
+                            super.visitCode();
+                            if(terrain){
+                                mv.visitVarInsn(ALOAD,1);
+                                for(String m:new String[]{"b","e"}){
+                                    mv.visitVarInsn(ALOAD,1);
+                                    mv.visitMethodInsn(INVOKEVIRTUAL,"adg",m,"()I",false);
+                                }
+                                mv.visitMethodInsn(INVOKESTATIC,SELF,"packet","(Ljava/lang/Object;II)V",false);
+                            }else mv.visitMethodInsn(INVOKESTATIC,SELF,"batch","()V",false);
+                        }
+                    };
+                }
+            },0);
+            return w.toByteArray();
+        }
+    }
