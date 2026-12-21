@@ -1,0 +1,34 @@
+LIVE module=kiln provider=example.Kiln
+LIVE module=mill provider=example.Mill
+LIVE module=breaker provider=example.Breaker
+LIVE module=panel provider=example.Panel
+LIVE module=outlet provider=example.Outlet
+LIVE module=cable provider=example.Cable
+LIVE module=warehouse provider=example.Warehouse
+LIVE tickHook=1
+LIVE ready ports=1024 in=20480,20480,40960 out=20480,20480 active=0 records=0 players=0 mode=empty cells=0 put=20480,20480 pick=20480,20480 meanUs=0
+ChrononTest joined the game
+ChrononTwo joined the game
+Teleported ChrononTwo to 522.500000, -60.000000, 3.500000
+[Server] RETURN_1_3
+Teleported ChrononTwo to 1034.500000, -60.000000, 3.500000
+[Server] RETURN_2_2
+Teleported ChrononTwo to 1546.500000, -60.000000, 3.500000
+[Server] RETURN_3_3
+Teleported ChrononTwo to 2058.500000, -60.000000, 3.500000
+[Server] RETURN_4_3
+Teleported ChrononTwo to 2570.500000, -60.000000, 3.500000
+[Server] RETURN_5_2
+Teleported ChrononTwo to 3082.500000, -60.000000, 3.500000
+[Server] RETURN_6_3
+Teleported ChrononTwo to 3594.500000, -60.000000, 3.500000
+[Server] RETURN_7_3
+Replaced a slot on ChrononTwo with [Stone Bricks]
+[Server] WALK_OVER
+[Server] WALK_BACK
+[Server] WALK_BUILT
+LIVE reply ports=1024 in=20480,20480,40960 out=20480,20480 active=0 records=0 players=2 mode=empty cells=0 put=20480,20480 pick=20480,20480 meanUs=31225
+All dimensions are saved
+ChrononTwo left the game
+ChrononTest left the game
+All dimensions are saved
