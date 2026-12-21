@@ -1,0 +1,14 @@
+for(int i:new int[]{1,31,32,33,511,512,1023}){
+            var pos=new Pos(i%32,i/32);
+            for(int shift:new int[]{-1,0}){
+                var scenario="write_"+i+"_"+(shift+1);
+                Path dir=Path.of(scenario);
+                try(var w=new Worker(dir)){
+                    Holes.consumed=k->{if(k==i+shift)w.put(pos,data("old"));};
+                    probe(w,scenario,"during",pos,0);
+                    Holes.consumed=null;
+                    probe(w,scenario,"cached",pos,0);
+                }
+                try(var w=new Worker(dir)){probe(w,scenario,"cold",pos,0);}
+            }
+        }

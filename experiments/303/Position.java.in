@@ -1,0 +1,54 @@
+public static volatile java.util.function.IntConsumer consumed;
+    // The caller presents the actual position and the still-unconsumed visitor at each original call.
+    public static boolean empty(Object worker,Object pos,int x,int z) {
+        Pass p=building.get();
+        if(p==null || p.position!=pos || p.worker!=worker)return false;
+        p.position=null;
+        int k=p.count++;
+        if(x!=32*p.rx+(k&31) || z!=32*p.rz+(k>>5) || k>=1024)
+            throw new IllegalStateException("unexpected scan order");
+        if(k==0 || !p.accepted || p.revoked>0)return false;
+        if(issued.get(p.stripe)!=p.epoch || entered.get(p.stripe)!=p.epoch){
+            p.revoked=k;
+            return false;
+        }
+        if(p.occupied.get(k))return false;
+        p.possible++;
+        if(!mode.equals("E"))return false;
+        p.served++;
+        return true;
+    }
+    static <T> void cell(Pass p,T value,Consumer<T> original,BitSet bits){
+        int before=p.count;
+        p.position=value;
+        original.accept(value);
+        if(p.position!=null || before+1!=p.count)throw new IllegalStateException("missing original visit");
+        if(before>0 && p.accepted && p.revoked==0 && !p.occupied.get(before) && bits.get(before))p.aborted++;
+        var hook=consumed;if(hook!=null)hook.accept(before);
+    }
+    public static <T> void walk(Stream<T> stream,Consumer<T> original,Object worker,int rx,int rz,BitSet bits){
+        var p=new Pass(worker,rx,rz);
+        var cursor=stream.spliterator();
+        if(building.get()!=null)throw new IllegalStateException("nested scan");
+        building.set(p);
+        try {
+            Consumer<T> next=v->cell(p,v,original,bits);
+            if(!cursor.tryAdvance(next))throw new IllegalStateException("empty scan");
+            var a=beforeDecision;if(a!=null)a.run();
+            if(issued.get(p.stripe)!=p.epoch || entered.get(p.stripe)!=p.epoch)p.reason="writer";
+            p.accepted=p.reason.equals("blank") || p.reason.equals("present");
+            a=afterDecision;if(a!=null)a.run();
+            cursor.forEachRemaining(next);
+            if(p.count!=1024)throw new IllegalStateException("incomplete scan");
+        } finally {building.remove();}
+        p.old=bits.cardinality();
+        p.ns=System.nanoTime()-p.start;log.add(p);
+    }
+    static void save(){
+        try(var w=new PrintWriter(output,"UTF-8")){
+            w.println("mode,rx,rz,reason,seen,eligible,total,possible,served,revoked,old,aborted,ns");
+            for(var p:log)w.println(mode+","+p.rx+","+p.rz+","+p.reason+","+p.slots+","+(p.accepted?1:0)+","+
+                p.count+","+p.possible+","+p.served+","+p.revoked+","+p.old+","+p.aborted+","+p.ns);
+            if(w.checkError())throw new IOException();
+        }catch(IOException e){throw new UncheckedIOException(e);}
+    }

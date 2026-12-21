@@ -6,6 +6,7 @@ experiments/**/results/** -text
 experiments/10/control/*.csv -text
 # The Java exit hook writes platform line endings. Raw hashes cover the actual bytes.
 experiments/262/runs/*-proof.csv -text whitespace=cr-at-eol
+experiments/303/runs/*-proof.csv -text whitespace=cr-at-eol
 experiments/263/runs/*-proof.csv -text whitespace=cr-at-eol
 experiments/263/repeat/runs/*-proof.csv -text whitespace=cr-at-eol
 experiments/**/runs/*-cursor.csv -text whitespace=cr-at-eol
