@@ -1,5 +1,6 @@
 import unittest
 from admission318_report import chain
+from beyond_admission import check_arrivals,rows
 
 def record(name,time,poll,b=0):
     return dict(event=name,ns=time,a=poll,b=b,c=7,x=2,step=662)
@@ -35,5 +36,23 @@ class AdmissionTest(unittest.TestCase):
     def test_no_removal_from_another_poll(self):
         self.events[5]["a"]=12
         with self.assertRaises(ValueError):chain(self.events)
+
+class AttributionTest(unittest.TestCase):
+    def setUp(self):
+        self.click=rows(318,"service")[0]
+        self.witness=next(r for r in rows(318,"blind") if r["task"]==self.click["task"])
+
+    def test_same_task_must_have_same_visit(self):
+        self.assertEqual(check_arrivals([self.click],[self.witness]),1)
+        self.witness["visit"]="142"
+        with self.assertRaises(ValueError):check_arrivals([self.click],[self.witness])
+
+    def test_no_silent_poll(self):
+        self.click["remaining_polls"]="1"
+        with self.assertRaises(ValueError):check_arrivals([self.click],[self.witness])
+
+    def test_total_cost_not_just_overlap(self):
+        self.witness["full_unload"]=self.click["overlap"]
+        with self.assertRaises(ValueError):check_arrivals([self.click],[self.witness])
 
 if __name__=="__main__":unittest.main()
