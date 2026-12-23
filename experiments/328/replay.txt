@@ -1,0 +1,10 @@
+enabled=false separate order cancel fallback throw custom reject nested OK
+n=100000 bytes=13614720 B/op=136.1472
+n=250000 bytes=34000000 B/op=136.0
+n=250000 bytes=34000000 B/op=136.0
+n=250000 bytes=34000000 B/op=136.0
+enabled=true separate order cancel fallback throw custom reject nested OK
+n=100000 bytes=12014720 B/op=120.1472
+n=250000 bytes=30000000 B/op=120.0
+n=250000 bytes=30000000 B/op=120.0
+n=250000 bytes=30000000 B/op=120.0
