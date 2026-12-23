@@ -1,0 +1,15 @@
+path,add,move,pick,ask
+experiments\325\runs\0BM-dispatch.csv.gz,83903,861,83896,83903
+experiments\325\runs\1BM-dispatch.csv.gz,13295,27012,7578,13295
+experiments\325\wide\runs\0BM-dispatch.csv.gz,80775,1092,80744,80775
+experiments\325\wide\runs\1BM-dispatch.csv.gz,50970,27701,46979,50970
+transferred 56636 appended 34
+items=1 loops=250000 raw_B=26000000 trial_B=0
+items=1 loops=250000 raw_B=26000000 trial_B=0
+items=1 loops=250000 raw_B=26000000 trial_B=0
+items=8 loops=250000 raw_B=32000000 trial_B=0
+items=8 loops=250000 raw_B=32000000 trial_B=0
+items=8 loops=250000 raw_B=32000000 trial_B=0
+items=32 loops=250000 raw_B=78000000 trial_B=0
+items=32 loops=250000 raw_B=78000000 trial_B=0
+items=32 loops=250000 raw_B=78000000 trial_B=0
