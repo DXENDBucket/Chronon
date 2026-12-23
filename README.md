@@ -6,6 +6,10 @@
 
 两名生存玩家在相隔 512 格的工厂分送、过滤、提货。离开后工厂可以卸载，已经进入原生仓的砖仍可在另一端领取。需要独立的新世界，仅在本机 `127.0.0.1:25583` 使用。等服务端打印 `LIVE ready` 再操作。离线身份共享库存和配置权限，请勿对外开放。
 
+**[Beyond Admission · 第 318 至 320 轮](docs/stage-318-320.md)** · [100 次点击时间线](docs/admission.html) · [主线程入队](experiments/318/README.md) · [卸载重试](experiments/319/README.md) · [冷启动步行](experiments/320/README.md) · [离线复核](tools/beyond_admission.py)
+
+新机重建八地工厂。98 次单刻建设中，40 次点击在换站前已排队，主线程均在换站后才看到它们。三对实服简化失败重试，完整间隔均值 26.95 → 20.68 ms，32 秒内建成 42 → 42。第二对末段重试反增 50.2%。撤下实验改动后，两份存档都能步行折返、续建和保存。未改 Demo 12。
+
 **[Beyond Flush · 第 313 至 317 轮](docs/stage-313-317.md)** · [两服操作时间线](docs/flush.html) · [发送相位](experiments/313/README.md) · [提前刷新](experiments/314/README.md) · [冷重开](experiments/315/README.md) · [单刻放砖](experiments/316/README.md) · [拒绝后续建](experiments/317/README.md) · [离线复算](tools/beyond_flush.py)
 
 两服都接续单中心，只改变完整接续批的刷新时机。正常三对前置中心在出站缓冲区等待的中位从 42.34 ms 降到 13.3 μs。另三对每侧 42 次单刻建设，23 次用物包提前赶到服务端，主线程检查时已经换站。两侧均未放成。撤掉实验后六个世界冷启动，原库存与新建设核验通过。未改 Demo 12。
