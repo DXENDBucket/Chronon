@@ -6,6 +6,10 @@
 
 两名生存玩家在相隔 512 格的工厂分送、过滤、提货。离开后工厂可以卸载，已经进入原生仓的砖仍可在另一端领取。需要独立的新世界，仅在本机 `127.0.0.1:25583` 使用。等服务端打印 `LIVE ready` 再操作。离线身份共享库存和配置权限，请勿对外开放。
 
+**[Beyond Retry · 第 321 至 324 轮](docs/stage-321-324.md)** · [14 服逐刻对照](docs/retry.html) · [首次分化](experiments/321/README.md) · [引用与派发](experiments/322/README.md) · [三对队列实测](experiments/323/README.md) · [冷启动续建](experiments/324/README.md) · [离线复核](tools/beyond_retry.py)
+
+诊断服末段，旧票反复遇到已撤回登记、却仍被生成任务占用的区块。17 次长等待中，至少 99.58% 的时间与 FULL 工作派发前的等待重叠。换同步数组队列后三对末段主线程分配平均少 11.6%，卸载处理仍约 47 ms/刻，均无实际卸载。保留原队列，Demo 12 未改。
+
 **[Beyond Admission · 第 318 至 320 轮](docs/stage-318-320.md)** · [100 次点击时间线](docs/admission.html) · [主线程入队](experiments/318/README.md) · [卸载重试](experiments/319/README.md) · [冷启动步行](experiments/320/README.md) · [离线复核](tools/beyond_admission.py)
 
 新机重建八地工厂。98 次单刻建设中，40 次点击在换站前已排队，主线程均在换站后才看到它们。三对实服简化失败重试，完整间隔均值 26.95 → 20.68 ms，32 秒内建成 42 → 42。第二对末段重试反增 50.2%。撤下实验改动后，两份存档都能步行折返、续建和保存。未改 Demo 12。
