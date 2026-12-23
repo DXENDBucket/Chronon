@@ -1,0 +1,76 @@
+"""Use the locally rebuilt factory as an independent baseline. No historical reference override."""
+import argparse, importlib, json, os, platform, re, shutil, subprocess, sys
+from pathlib import Path
+from unittest.mock import patch
+
+here = Path(__file__).resolve().parent
+sys.path.insert(0, str(here.parent / "tools"))
+import cover219_runs as base
+import traffic213_report as audit
+import layer276_runs
+import qa_pointer
+from cover219_runs import lab, check
+
+folder = here / "baseline-9950x3d"
+state = folder / "loop214a/state.json"
+world = state.parent / "seed/world"
+results = folder / "214/runs"
+identity = "67474412bf1ef550db1baaf68d1777d972d7b2a8557a51118b378d7f8e0e3b28"
+
+def verify():
+    check(lab.digest(state)==identity, "changed local record")
+    data=json.loads(state.read_bytes())
+    check(lab.manifest(world)==data["snapshot"], "changed original world")
+    check(lab.manifest(results)==data["files"], "changed production records")
+    check(all(lab.digest(state.parent/"seed"/k)==v for k,v in data["server"].items()
+              if k not in ("sdk","compiler")), "changed original installation")
+    print(audit.seed(results))
+    print(layer276_runs.contract(world))
+    return data
+
+def prepare(runner, dest, port):
+    data=verify()
+    check(1024<=port<=65535, "port")
+    check(runner.base is base and runner.pointer is qa_pointer and
+          base.online.client.Client.__enter__.__module__=="qa_pointer","expected guarded client")
+    check(runner.JOBS and len(set(runner.JOBS))==len(runner.JOBS), "schedule")
+    check(not dest.exists() and dest.resolve().parent==folder.resolve(), "choose a fresh local location")
+    root=dest/"cache"
+    out=dest/"runs"
+    root.mkdir(parents=True)
+    out.mkdir()
+    seed=root/"seed"
+    with patch.dict(os.environ,JDK_JAVA_OPTIONS="--add-exports="+base.q.build.base.EXPORT):
+        server=base.q.build.install(seed,extra=runner.instrument)
+    shutil.copyfile(base.prev.SITES,seed/"sites214.txt")
+    vc,sdk=base.phase.native(root)
+    shutil.copyfile(root/"counter.dll",seed/"counter.dll")
+    server.update({"sites214.txt":lab.digest(base.prev.SITES),"counter.dll":lab.digest(root/"counter.dll"),
+                   "compiler":vc,"sdk":sdk})
+    shutil.copytree(world,seed/"world")
+    check(lab.manifest(seed/"world")==data["snapshot"], "world copy")
+    (seed/"prepared").write_text("Chronon live 1.21.1\n",encoding="ascii")
+    for k in data["files"]:
+        shutil.copyfile(results/k,out/k)
+    check(lab.manifest(out)==data["files"], "record copy")
+    audit.seed(out)
+    info=dict(base=subprocess.check_output(["git","rev-parse","HEAD"],cwd=lab.ROOT,text=True).strip(),
+              java=subprocess.check_output([lab.BIN/"java","-version"],stderr=subprocess.STDOUT,text=True),
+              os=platform.platform(),cpu=platform.processor(),server=server,flags=lab.FLAGS,
+              rebuilt_seed_sha256=identity,preparation_sha256=lab.digest(Path(__file__)),
+              snapshot=data["snapshot"],clients={},port=port,files=lab.manifest(out),
+              sources=runner.sources(),jobs=runner.JOBS)
+    (root/"state.json").write_text(json.dumps(info,indent=2),encoding="utf8")
+    print("Prepared",dest)
+
+if __name__=="__main__":
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--prepare",nargs=2,metavar=("RUNNER","NEW_FOLDER"))
+    p.add_argument("--port",type=int,default=25318)
+    a=p.parse_args()
+    if not a.prepare:
+        verify()
+    else:
+        module,name=a.prepare
+        check(re.fullmatch(r"[a-z0-9_]+_runs",module) and re.fullmatch(r"[a-zA-Z0-9_-]+",name), "names")
+        prepare(importlib.import_module(module),folder/name,a.port)
