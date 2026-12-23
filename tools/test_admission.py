@@ -1,6 +1,6 @@
 import unittest
 from admission318_report import chain
-from beyond_admission import check_arrivals,rows
+from beyond_admission import check_arrivals,rows,ROOT
 
 def record(name,time,poll,b=0):
     return dict(event=name,ns=time,a=poll,b=b,c=7,x=2,step=662)
@@ -50,6 +50,16 @@ class AttributionTest(unittest.TestCase):
     def test_no_silent_poll(self):
         self.click["remaining_polls"]="1"
         with self.assertRaises(ValueError):check_arrivals([self.click],[self.witness])
+
+    def test_walk_clock_in_report(self):
+        report=(ROOT/"experiments/320/README.md").read_text(encoding="utf8")
+        clicks=rows(320,"click")
+        for key in ("tickEnd","wait","added","head","main","waitEnd"):
+            times=[]
+            for c in clicks:
+                origin=int(c["posted"]) if key in ("added","head","main") else 0
+                times.append(f'{(int(c[key])-origin)/1e6:.4f}'.replace("-","−"))
+            self.assertIn("|"+"|".join(times)+"|",report)
 
     def test_total_cost_not_just_overlap(self):
         self.witness["full_unload"]=self.click["overlap"]
